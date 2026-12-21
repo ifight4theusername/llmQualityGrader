@@ -128,6 +128,7 @@ b05 = {"interpretation": "HIGH_RESISTANCE_BACKFEED", "can_power_the_lamp": False
        "next_step": "PULL_OTHER_FUSES_ONE_AT_A_TIME", "bright_test_light_would_mean": "LOW_RESISTANCE_ALTERNATE_FEED"}
 item("B05", "Backfeed with the fuse removed", """
 With the parking-lamp fuse removed and the lamp switch on, a 10 MΩ digital voltmeter reads 9.1 V between the lamp feed wire and ground. A 21 W incandescent test light connected in the same place does not glow, and with it connected the voltmeter reads 0.3 V.
+You need to find where this voltage is coming from.
 
 Answer with allowed values only:
 - interpretation: HIGH_RESISTANCE_BACKFEED | FULL_CURRENT_ALTERNATE_FEED | FUSE_STILL_INSTALLED | METER_FAULT
@@ -172,7 +173,7 @@ A high-speed CAN bus has two 120 Ω termination resistors, one at each end. Resi
 
 Answer with allowed values only:
 - expected_ohms: healthy bus resistance
-- measured_120_means: NORMAL | ONE_TERMINATOR_OR_BUS_OPEN | CAN_H_SHORTED_TO_CAN_L | CAN_H_SHORTED_TO_GROUND
+- measured_120_means: what a reading of 120 Ω would mean: NORMAL | ONE_TERMINATOR_OR_BUS_OPEN | CAN_H_SHORTED_TO_CAN_L | CAN_H_SHORTED_TO_GROUND
 - three_terminators_ohms: reading if a third 120 Ω terminator were wrongly fitted
 - recessive_differential_v: CAN-H minus CAN-L, recessive
 - dominant_differential_v: CAN-H minus CAN-L, dominant

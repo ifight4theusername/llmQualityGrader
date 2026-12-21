@@ -166,9 +166,10 @@ class TestUltra(unittest.TestCase):
         self.assertIsNotNone(run.tier_error(""))
 
     def test_older_results_keep_their_suite_hash(self):
-        """Adding a tier must not make existing core+hard results look like a different suite."""
-        from suite import suite_hash
-        self.assertEqual(suite_hash([i for i in ITEMS if i["tier"] != "ultra"]), "a04fa3c3e0edbbe3")
+        """Every earlier question set stays recognisable, so old results can be refreshed."""
+        from suite import history
+        self.assertIn("a04fa3c3e0edbbe3", history.V1_SUITE_HASHES)  # core + hard, before ultra existed
+        self.assertIn("98f24da963015514", history.V1_SUITE_HASHES)  # all three tiers
 
 
 class TestExtraction(unittest.TestCase):
@@ -353,6 +354,77 @@ class TestTokenLimit(unittest.TestCase):
         self.assertEqual(ls({"answer": "", "finish_reason": "stop"}), "empty")
         self.assertIsNone(ls({"answer": "ok", "finish_reason": "stop"}))
         self.assertIsNone(ls({"answer": "", "error": "timeout"}))
+
+
+class TestQuestionUpdate(unittest.TestCase):
+    """Rewording a question: old results can tell which answers are stale, and refresh asks only those."""
+    V1 = "98f24da963015514"
+
+    def _result(self, d, meta_extra):
+        import run
+        os.makedirs(d)
+        meta = {"label": os.path.basename(d), "model": "m", "effort": None, "n_runs": 2, "notes": None,
+                "settings": {"max_tokens": 100, "temperature": 0, "seed": 1, "timeout": 5, "concurrency": 1, "extra_body": None},
+                "only": ["A16", "B05", "B07"], "tiers": None, "grader": "lqg-1.0", "run_timing": [], **meta_extra}
+        with open(os.path.join(d, "meta.json"), "w") as f:
+            json.dump(meta, f)
+        with open(os.path.join(d, "responses.jsonl"), "w") as f:
+            for run_ in (1, 2):
+                for iid in meta["only"]:
+                    f.write(json.dumps({"run": run_, "id": iid, "answer": golden_text(BY_ID[iid]), "error": None}) + "\n")
+        return run, meta
+
+    def test_a16_accepts_either_rounding(self):
+        it = BY_ID["A16"]
+        for code, ok in ((3633, True), (3634, True), (3635, False), (3632, False)):
+            g = dict(it["golden"], code_at_80c=code)
+            check = [c for c in grade_item(it, json.dumps(g))["checks"] if "code_at_80c" in c["check"]][0]
+            self.assertIs(check["ok"], ok, code)
+
+    def test_empty_answer_says_so(self):
+        res = grade_item(BY_ID["F08"], "")
+        self.assertEqual(res["score"], 0)
+        self.assertTrue(all(c["got"].startswith("no answer found") for c in res["checks"] if not c["ok"]))
+
+    def test_changed_questions(self):
+        import run
+        self.assertEqual(run.changed_questions({"suite_hash": self.V1}, ITEMS), ["B05", "B07"])
+        self.assertEqual(run.changed_questions({"suite_hash": "a04fa3c3e0edbbe3"}, ITEMS), ["B05", "B07"])
+        self.assertEqual(run.changed_questions({"prompt_hashes": run.prompt_hashes(ITEMS)}, ITEMS), [])
+        self.assertIsNone(run.changed_questions({"suite_hash": "0000000000000000"}, ITEMS))
+
+    def test_stale_result_keeps_its_old_suite_id(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as t:
+            d = os.path.join(t, "r")
+            run, _ = self._result(d, {"suite_hash": self.V1})
+            S = run.grade_dir(d, 2)
+            self.assertEqual(S["meta"]["suite_hash"], self.V1)
+            with open(os.path.join(d, "scores.json")) as f:
+                self.assertEqual(json.load(f)["changed_questions"], ["B05", "B07"])
+
+    def test_refresh_asks_only_the_reworded_questions(self):
+        import tempfile
+        from unittest import mock
+        from suite import suite_hash
+        with tempfile.TemporaryDirectory() as t:
+            d = os.path.join(t, "r")
+            run, _ = self._result(d, {"suite_hash": self.V1})
+            seen = []
+            with mock.patch.object(run, "cmd_run", lambda ra: seen.append(ra)):
+                run.cmd_refresh(run.build_parser().parse_args(["refresh", d]))
+            self.assertEqual(len(seen), 1)
+            self.assertEqual((seen[0].resume, seen[0].refresh, seen[0].ntfy), (d, True, "none"))
+            with open(os.path.join(d, "responses.jsonl")) as f:
+                self.assertEqual({json.loads(x)["id"] for x in f}, {"A16"})
+            with open(os.path.join(d, "responses_superseded.jsonl")) as f:
+                self.assertEqual(sorted(json.loads(x)["id"] for x in f), ["B05", "B05", "B07", "B07"])
+            with open(os.path.join(d, "meta.json")) as f:
+                meta = json.load(f)
+            items = [BY_ID[i] for i in ("A16", "B05", "B07")]
+            self.assertEqual(meta["suite_hash"], suite_hash(items))
+            self.assertEqual(meta["refreshed"][0]["asked_again"], ["B05", "B07"])
+            self.assertEqual(run.changed_questions(meta, items), [])
 
 
 if __name__ == "__main__":

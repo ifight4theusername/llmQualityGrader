@@ -1,7 +1,7 @@
 """Hard tier — A. Electrical and B. Automotive."""
 import math
 
-from lqg.checks import B, E, F, I, N
+from lqg.checks import B, E, F, N, to_num
 
 CAT_A = "A. Electrical / circuit design"
 CAT_B = "B. Automotive diagnostics"
@@ -119,7 +119,9 @@ Compute:
 Return JSON:
 {"v_at_code":0,"r_ntc_ohms":0,"temp_c":0,"r_at_80c_ohms":0,"code_at_80c":0,"self_heat_power_mw":0,"self_heat_error_c":0}
 """, a16, [N("v_at_code", v, 0.001), N("r_ntc_ohms", r_ntc, 1.0), N("temp_c", a16["temp_c"], 0.05, w=2),
-           N("r_at_80c_ohms", r80, 1.0), I("code_at_80c", code80, w=2), N("self_heat_power_mw", p25 * 1e3, 0.001),
+           N("r_at_80c_ohms", r80, 1.0),
+           # true code is 3633.4; any R80 within the ±1 Ω allowed above may round to 3634, so both are correct
+           F("code_at_80c = 3633 or 3634", lambda o: to_num(o.get("code_at_80c")) in (code80, code80 + 1), w=2), N("self_heat_power_mw", p25 * 1e3, 0.001),
            N("self_heat_error_c", a16["self_heat_error_c"], 0.001)])
 
 # ---------------------------------------------------------------- A17 buck: inductor choice, DCM boundary, output ripple

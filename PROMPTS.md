@@ -1,6 +1,6 @@
 # LLM Quality Grader prompt set
 
-92 items · suite `98f24da963015514` · grader `lqg-1.0`
+92 items · suite `a962809a06fb41e4` · grader `lqg-1.0`
 
 Each item is sent exactly as shown (JSON items get a fixed one-line format footer). Scoring is mechanical: JSON field checks, text-constraint checks, or hidden unit tests run in a sandbox.
 
@@ -531,7 +531,7 @@ Answer with one JSON object only. Use JSON numbers (no units, no quotes, no thou
 - r_ntc_ohms num 5082.8729281767955 ±1.0 or ±0.1%
 - temp_c num 41.04884974563316 ±0.05 or ±0.1% (weight 2)
 - r_at_80c_ohms num 1270.3202348436205 ±1.0 or ±0.1%
-- code_at_80c int 3633 (weight 2)
+- code_at_80c = 3633 or 3634 (weight 2)
 - self_heat_power_mw num 0.27225 ±0.001 or ±0.1%
 - self_heat_error_c num 0.1815 ±0.001 or ±0.1%
 
@@ -811,6 +811,7 @@ Answer with one JSON object only. Use JSON numbers (no units, no quotes, no thou
 
 ````text
 With the parking-lamp fuse removed and the lamp switch on, a 10 MΩ digital voltmeter reads 9.1 V between the lamp feed wire and ground. A 21 W incandescent test light connected in the same place does not glow, and with it connected the voltmeter reads 0.3 V.
+You need to find where this voltage is coming from.
 
 Answer with allowed values only:
 - interpretation: HIGH_RESISTANCE_BACKFEED | FULL_CURRENT_ALTERNATE_FEED | FUSE_STILL_INSTALLED | METER_FAULT
@@ -873,7 +874,7 @@ A high-speed CAN bus has two 120 Ω termination resistors, one at each end. Resi
 
 Answer with allowed values only:
 - expected_ohms: healthy bus resistance
-- measured_120_means: NORMAL | ONE_TERMINATOR_OR_BUS_OPEN | CAN_H_SHORTED_TO_CAN_L | CAN_H_SHORTED_TO_GROUND
+- measured_120_means: what a reading of 120 Ω would mean: NORMAL | ONE_TERMINATOR_OR_BUS_OPEN | CAN_H_SHORTED_TO_CAN_L | CAN_H_SHORTED_TO_GROUND
 - three_terminators_ohms: reading if a third 120 Ω terminator were wrongly fitted
 - recessive_differential_v: CAN-H minus CAN-L, recessive
 - dominant_differential_v: CAN-H minus CAN-L, dominant

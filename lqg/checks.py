@@ -93,6 +93,8 @@ def _norm(s):
 def run_check(obj, c) -> tuple[bool, str]:
     """Return (passed, got_repr)."""
     op = c["op"]
+    if obj is None:  # no answer at all (e.g. the model ran out of tokens before writing one)
+        return False, "no answer found (empty, or no JSON in it)"
     if op == "fn":
         try:
             return bool(c["fn"](obj)), "fn"

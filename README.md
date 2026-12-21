@@ -52,6 +52,7 @@ python3 run.py run --url llm-box.example.net --port 8000 --effort high --tier al
 - Other flags: `--temperature` (default 0), `--seed`, `--extra-body '{"chat_template_kwargs":{...}}'`, `--only A01,C03`, `--api-key`.
 - **API key**: if the server needs one, pass `--api-key`, or set `LQG_API_KEY` or `OPENAI_API_KEY`. When running interactively, a server that answers 401/403 makes the tool ask for the key with hidden input. The key is sent only as a `Bearer` header, is never written to disk, and is scrubbed from outputs if a model ever echoes it.
 - An interrupted run continues with `python3 run.py run --resume results/<dir>`.
+- After a question is reworded, `python3 run.py refresh results/<dir>` asks just the changed questions again (see [When questions change](#when-questions-change)).
 
 Each result goes to `results/<timestamp>_<model>_<effort>/`:
 
@@ -148,10 +149,27 @@ The self-tests check that:
 
 Change the suite only together with its golden answer (`suite/golden/` for code, the `golden` dict in each `suite/*.py` for JSON/text). Then rerun `selftest`. Any suite change alters the suite hash recorded in each result, and `compare` flags mixed versions.
 
+## When questions change
+
+Each result records a fingerprint of every question it asked. If a question is later reworded, its saved answers are to the old wording:
+
+- `grade` warns and names the changed questions. The result keeps its old suite hash, so the leaderboard never pools it with results for the new wording.
+- `python3 run.py refresh results/<dir> [more dirs]` asks **only the changed questions** again, with the result's saved settings, then regrades. The old answers move to `responses_superseded.jsonl`, nothing is deleted, and `meta.json` logs the refresh. Run times stay as measured; tokens include the new answers. Use `--url` if the server isn't remembered for that result.
+- If no wording changed (only how a question is graded), `refresh` just regrades.
+
+Question-set history:
+
+| Suite | What changed |
+|---|---|
+| v1 (`98f24da963015514` with all tiers) | first release with core, hard and ultra |
+| v2 (`a962809a06fb41e4` with all tiers) | B05 now states the goal (find the source of the voltage); B07 says what the 120 Ω reading is; A16 accepts 3633 or 3634 for the ADC code, both within the allowed resistance tolerance. Results from v1 need `refresh` (B05 and B07 only). |
+
+Releasing a change: add the previous set's fingerprints to `suite/history.py` before editing any question.
+
 ## Layout
 
 ```
-run.py                 CLI: run / grade / compare / prompts / selftest
+run.py                 CLI: run / grade / refresh / compare / leaderboard / prompts / selftest / audit
 lqg/                 client, JSON+code extraction, check primitives, sandbox, reports, images, privacy
 lqg/framework/       tiny test frameworks used by hidden tests (py / mjs / hpp)
 suite/a_…g_*.py        core-tier prompts, reference values and checks

@@ -14,6 +14,7 @@ read-only host filesystem).
 """
 import argparse
 import concurrent.futures as cf
+import hashlib
 import json
 import os
 import re
@@ -28,6 +29,7 @@ sys.path.insert(0, HERE)
 from lqg import GRADER_VERSION, claude_code, client, notify, privacy, report, sandbox, visual  # noqa: E402
 from lqg.grade import grade_item, prompt_text  # noqa: E402
 from suite import TIERS, load, suite_hash  # noqa: E402
+from suite import history  # noqa: E402
 
 RESULTS = os.path.join(HERE, "results")
 COMMON_EFFORTS = ["none", "minimal", "low", "medium", "high", "xhigh"]
@@ -256,7 +258,7 @@ def run_suite(a):
                 "settings": {"max_tokens": a.max_tokens, "temperature": a.temperature, "seed": a.seed,
                              "timeout": a.timeout, "concurrency": a.concurrency, "extra_body": extra},
                 "only": [i["id"] for i in items] if a.only else None,
-                "tiers": tiers, "suite_hash": suite_hash(items), "grader": GRADER_VERSION, "toolchain": toolchain_versions(tools),
+                "tiers": tiers, "suite_hash": suite_hash(items), "prompt_hashes": prompt_hashes(items), "grader": GRADER_VERSION, "toolchain": toolchain_versions(tools),
                 "started": time.strftime("%Y-%m-%d %H:%M:%S"), "run_timing": []}
         write_json(os.path.join(rdir, "meta.json"), meta, privacy.sensitive_terms([base]))
         print(f"\n{len(items)} prompts × {n_runs} run(s) · {model} · effort={effort or 'default'} · {base or 'Claude Code login'}\n→ {rdir}\n")
@@ -319,7 +321,9 @@ def run_suite(a):
                     meta["served_model"], meta["system_fingerprint"] = r.get("served_model"), r.get("system_fingerprint")
         wall = time.monotonic() - t0
         prev = next((t for t in meta["run_timing"] if t["run"] == run), None)
-        if prev:
+        if getattr(a, "refresh", False):
+            pass  # re-asked questions replace answers already timed; a run's time stays as measured
+        elif prev:
             prev["wall_clock_s"] += wall
             prev["segments"] += 1
         else:
@@ -375,7 +379,12 @@ def grade_dir(rdir, jobs=None):
         print(f"note: grading the {len(asked & set(items))} items that were asked (of {len(items)})")
         items = {k: v for k, v in items.items() if k in asked}
     graded_hash = suite_hash([items[k] for k in sorted(items)])  # identifies exactly the questions graded
-    if meta.get("suite_hash") != graded_hash:
+    changed = changed_questions(meta, list(items.values()))
+    if changed:  # answers to an older wording: keep the old suite id so they never pool with current results
+        print(f"warning: {len(changed)} question(s) were reworded after these answers were collected: {', '.join(changed)}.\n"
+              f"         Ask just those again with: python3 run.py refresh {rdir}")
+        graded_hash = meta.get("suite_hash")
+    elif meta.get("suite_hash") != graded_hash:
         print(f"note: answers were collected with question set {meta.get('suite_hash')}, grading as {graded_hash}")
     by_key = {(r["run"], r["id"]): r for r in responses}
     tasks = [(run, iid) for run in range(1, meta["n_runs"] + 1) for iid in items]
@@ -389,7 +398,7 @@ def grade_dir(rdir, jobs=None):
     with cf.ThreadPoolExecutor(jobs or os.cpu_count() or 2) as ex:
         for t, res in ex.map(g, tasks):
             out[t] = res
-    scores = {"grader": GRADER_VERSION, "suite_hash": graded_hash,
+    scores = {"grader": GRADER_VERSION, "suite_hash": graded_hash, "changed_questions": changed or [],
               "items": {i: {"category": v["category"], "title": v["title"], "kind": v["kind"], "tier": v.get("tier", "core")} for i, v in items.items()},
               "runs": [{"run": run, "items": {iid: out[(run, iid)] for iid in items}}
                        for run in range(1, meta["n_runs"] + 1)]}
@@ -417,6 +426,69 @@ def write_images(svg, base, terms):
         print(f"warning: could not write image: {e}")
         return None
     return paths[-1]
+
+
+def prompt_hashes(items):
+    """Fingerprint of the exact text each question sends to the model."""
+    return {i["id"]: hashlib.sha256(prompt_text(i).encode()).hexdigest()[:16] for i in items}
+
+
+def changed_questions(meta, items):
+    """IDs of questions whose wording changed since this result's answers were collected.
+    None when that can't be told (a result from a question set this version doesn't know)."""
+    asked = meta.get("prompt_hashes")
+    if asked is None:
+        asked = next((p for hashes, p in history.RELEASES if meta.get("suite_hash") in hashes), None)
+    if asked is None:
+        return None
+    now = prompt_hashes(items)
+    return sorted(i for i in now if asked.get(i) != now[i])
+
+
+def cmd_refresh(a):
+    """Ask again only the questions reworded since a result was collected, then regrade it."""
+    if a.unsafe_no_sandbox:
+        sandbox.UNSAFE_NO_SANDBOX = True
+    for rdir in (d.rstrip("/") for d in a.result_dirs):
+        mpath = os.path.join(rdir, "meta.json")
+        with open(mpath) as f:
+            meta = json.load(f)
+        items = load()
+        items = [i for i in items if i["id"] in set(meta["only"])] if meta.get("only") else \
+            [i for i in items if i["tier"] in (meta.get("tiers") or ("core", "hard"))]
+        changed = changed_questions(meta, items)
+        if changed is None:
+            print(f"{rdir}: can't tell which questions changed (unknown question set {meta.get('suite_hash')}); "
+                  f"skipped. Rerun it, or regrade it with: python3 run.py grade {rdir}")
+            continue
+        old_suite = meta.get("suite_hash")
+        if changed:
+            keep, gone = [], []
+            with open(os.path.join(rdir, "responses.jsonl")) as f:
+                for line in f:
+                    if line.strip():
+                        (gone if json.loads(line)["id"] in changed else keep).append(line.rstrip("\n") + "\n")
+            with open(os.path.join(rdir, "responses_superseded.jsonl"), "a") as f:
+                f.writelines(gone)  # kept, not deleted: the answers to the old wording
+            with open(os.path.join(rdir, "responses.jsonl"), "w") as f:
+                f.writelines(keep)
+            print(f"{rdir}: asking again {len(changed)} reworded question(s) × {meta['n_runs']} run(s): {', '.join(changed)}")
+        else:
+            print(f"{rdir}: no reworded questions; regrading only")
+        meta["prompt_hashes"] = prompt_hashes(items)
+        meta["suite_hash"] = suite_hash(items)
+        if old_suite != meta["suite_hash"]:
+            meta.setdefault("refreshed", []).append({"at": time.strftime("%Y-%m-%d %H:%M:%S"), "asked_again": changed,
+                                                    "previous_suite_hash": old_suite})
+        write_json(mpath, meta, privacy.sensitive_terms())
+        if not changed:
+            grade_dir(rdir, a.jobs)
+            continue
+        ra = build_parser().parse_args(["run", "--resume", rdir])
+        for k in ("url", "port", "api_key", "ntfy", "jobs", "unsafe_no_sandbox"):
+            setattr(ra, k, getattr(a, k))
+        ra.refresh = True
+        cmd_run(ra)
 
 
 def cmd_grade(a):
@@ -574,7 +646,7 @@ def cmd_selftest(a):
     sys.exit(0 if r.wasSuccessful() else 1)
 
 
-def main():
+def build_parser():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd")
     r = sub.add_parser("run", help="query a model and grade (default)")
@@ -620,11 +692,23 @@ def main():
     au.add_argument("--regrade", action="store_true", help="with --fix: also regrade (rebuilds reports)")
     s = sub.add_parser("selftest", help="verify the grader with golden/wrong answers")
     s.add_argument("--unsafe-no-sandbox", action="store_true")
+    f = sub.add_parser("refresh", help="ask again only the questions reworded since a result was collected, then regrade")
+    f.add_argument("result_dirs", nargs="+")
+    f.add_argument("--url", help="server URL, if it isn't remembered for this result")
+    f.add_argument("--port")
+    f.add_argument("--api-key", default=os.environ.get("LQG_API_KEY") or os.environ.get("OPENAI_API_KEY"))
+    f.add_argument("--ntfy", default="none", metavar="TOPIC", help="notify when done (default none)")
+    f.add_argument("--jobs", type=int)
+    f.add_argument("--unsafe-no-sandbox", action="store_true")
+    return ap
+
+
+def main():
     argv = sys.argv[1:] or ["run"]
     if argv[0].startswith("-"):
         argv = ["run"] + argv
-    a = ap.parse_args(argv)
-    {"run": cmd_run, "grade": cmd_grade, "compare": cmd_compare, "leaderboard": cmd_leaderboard, "prompts": cmd_prompts, "selftest": cmd_selftest,
+    a = build_parser().parse_args(argv)
+    {"run": cmd_run, "grade": cmd_grade, "refresh": cmd_refresh, "compare": cmd_compare, "leaderboard": cmd_leaderboard, "prompts": cmd_prompts, "selftest": cmd_selftest,
      "audit": cmd_audit}[a.cmd](a)
 
 
