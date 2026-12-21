@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 from xml.sax.saxutils import escape
 
-from lqg.report import COUNT_KEYS, fmt_dur, fmt_int, fmt_pct, leaderboard_warnings, tier_of, total
+from lqg.report import COUNT_KEYS, fmt_dur, fmt_int, fmt_pct, leaderboard_warnings, tier_of, total, TIERS
 
 # Default categorical palette (validated order, light surface). Assigned in fixed order.
 SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
@@ -144,13 +144,14 @@ def result_card_svg(S):
         colw = (W - 2 * PAD) / 2
         for k, (v, i) in enumerate(worst):
             cx, cy = PAD + (k % 2) * colw, yb + 36 + (k // 2) * 24
-            tier = " · hard" if tier_of(S["items_meta"][i]) == "hard" else ""
+            tier = tier_of(S["items_meta"][i])
+            tier = "" if tier == "core" else f" · {tier}"
             body.append(_t(cx, cy, f"{v:.2f}", 13, INK, 600))
             body.append(_t(cx + 44, cy, _fit(f"{i} {S['items_meta'][i]['title']}{tier}", 13, colw - 60), 13, INK2))
         yb += 36 + ((len(worst) + 1) // 2) * 24 + 10
     h = yb + 44
     body += _footer(h - 20, f"LLM Quality Grader · deterministic grading, no LLM judge · grader {m.get('grader')} · suite {m.get('suite_hash')} · "
-                            f"temperature {(m.get('settings') or {}).get('temperature')}")
+                            + ("via Claude Code" if m.get("provider") else f"temperature {(m.get('settings') or {}).get('temperature')}"))
     return _svg(h, body)
 
 
@@ -173,7 +174,7 @@ def comparison_card_svg(sums):
         x += wlab
     groups = [("Overall", [s["overall"] for _, s in sums])]
     multi_tier = any(len(s.get("tiers", [])) > 1 for _, s in sums)
-    for t in (("core", "hard") if multi_tier else ()):
+    for t in (TIERS if multi_tier else ()):
         if any(t in s.get("per_tier", {}) for _, s in sums):
             groups.append((f"{t.capitalize()} tier", [s.get("per_tier", {}).get(t) for _, s in sums]))
     cats = sorted({c for _, s in sums for c in s["categories"]})

@@ -1,22 +1,23 @@
 # LLM Quality Grader — deterministic local-LLM eval
 
-A local-LLM quality eval that needs **no human and no LLM judge**. It has 74 prompts on practical engineering, automotive, software and business topics, and every prompt was written to be graded mechanically.
+A local-LLM quality eval that needs **no human and no LLM judge**. It has 92 prompts on practical engineering, automotive, software and business topics, and every prompt was written to be graded mechanically.
 
-The items come in two tiers:
+The items come in three tiers, and you choose which to run:
 - **core** (53 items): everyday tasks a capable model should get right.
 - **hard** (21 items): multi-step problems that separate strong configurations. Examples: a loaded Wheatstone bridge, CAN signal decoding in both byte orders, an ISO-TP/OBD-II decoder, an event-driven scheduler, a fixed-point PID, DST-correct timesheets, and service-bulletin precedence.
+- **ultra** (18 items): long exact bookkeeping, searches with one provable optimum, and code with unforgiving edge cases. Examples: a spreadsheet engine with cycle detection, an aligned memory pool with in-place resize, an async cache with races, a resource-constrained schedule, and three simultaneous wiring faults. **Ultra is all-or-nothing**: an answer with any mistake scores 0. The report still shows which checks were missed.
 
 Reports give overall, per-tier and per-category scores.
 
-| Section | Items (core + hard) | How it is graded |
+| Section | Items (core + hard + ultra) | How it is graded |
 |---|---:|---|
-| A. Electrical / circuit design | 13 + 4 | JSON fields: numbers with tolerances (references computed from formulas in code), enums, booleans |
-| B. Automotive diagnostics | 7 + 3 | JSON fields; diagnostic reasoning as fixed choices; procedure order graded by precedence constraints |
-| C. Software: write code | 12 + 4 | Hidden unit tests (TypeScript, Python, SQLite, C++) run in a sandbox; score = tests passed / total |
-| D. Software: find the bug | 6 + 3 | Buggy code + required behaviour; hidden tests target each bug (the original buggy code fails them) |
-| E. Business math | 6 + 3 | JSON numeric fields |
-| F. Instruction following | 5 + 2 | Strict-JSON, exact CSV, and mechanically checkable writing constraints (word limits, required facts, forbidden numbers/words, line formats) |
-| G. Rules, lookup & honesty | 4 + 2 | Rulebook application, points tables, and abstention (inventing an answer where `INSUFFICIENT_INFORMATION`/null is required caps the item at 0.5) |
+| A. Electrical / circuit design | 13 + 4 + 3 | JSON fields: numbers with tolerances (references computed from formulas in code), enums, booleans |
+| B. Automotive diagnostics | 7 + 3 + 2 | JSON fields; diagnostic reasoning as fixed choices; procedure order graded by precedence constraints |
+| C. Software: write code | 12 + 4 + 4 | Hidden unit tests (TypeScript, Python, SQLite, C++) run in a sandbox; score = tests passed / total (ultra: all must pass) |
+| D. Software: find the bug | 6 + 3 + 3 | Buggy code + required behaviour; hidden tests target each bug (the original buggy code fails them) |
+| E. Business math | 6 + 3 + 2 | JSON numeric fields |
+| F. Instruction following | 5 + 2 + 2 | Strict-JSON, exact CSV, and mechanically checkable writing constraints (word limits, required facts, forbidden numbers/words, line formats) |
+| G. Rules, lookup & honesty | 4 + 2 + 2 | Rulebook application, points tables, and abstention (inventing an answer where `INSUFFICIENT_INFORMATION`/null is required caps the item at 0.5) |
 
 The full prompt text and every check: [`PROMPTS.md`](PROMPTS.md) (regenerate with `python3 run.py prompts`).
 
@@ -26,23 +27,27 @@ The full prompt text and every check: [`PROMPTS.md`](PROMPTS.md) (regenerate wit
 
 ```bash
 cd llmQualityGrader
-python3 run.py            # asks for: server URL/host, port, reasoning level, runs, concurrency, max tokens, notes
+python3 run.py            # asks for: server URL/host, port, reasoning level, question set, runs, concurrency, max tokens, notes, notification
 ```
 
 Or non-interactively:
 
 ```bash
-python3 run.py run --url llm-box.example.net --port 8000 --effort high --runs 3 \
+python3 run.py run --url llm-box.example.net --port 8000 --effort high --tier all --runs 3 \
                    --notes "Q5_K_M, llama.cpp b6123, 1×5090"
 ```
 
 - **URL**: a host, `host:port`, or full URL. `/v1` is added if missing. Without a scheme, https is tried first, then http.
 - **Port**: overrides any port in the URL. Leave it blank to use the URL's port or the scheme default.
 - **Reasoning level**: if the server lists the model's supported efforts, only those are offered. `default` sends no `reasoning_effort` at all.
+- **Question set** (`--tier`, default all): `core`, `hard`, `ultra`, `all`, or a mix such as `core,hard`. The overall score covers only the questions asked, so compare results that used the same set; `compare` and `leaderboard` warn when they differ.
 - **Runs**: full passes over the suite. Each run's score is kept, and the report shows the median and every run.
 - **Concurrent requests** (`--concurrency`, default 1): how many prompts are sent at once. Runs themselves still go one after another. Use 1 for wall-clock and latency figures you want to compare; higher values finish sooner but slow each request.
-- **Max output tokens** (`--max-tokens`, default 32768): the limit per answer, reasoning included. If a model hits it, the live log, terminal summary and report name the item and say whether it ran out while still reasoning (no answer) or was cut off partway through the answer. Replies that stop with no answer at all are listed too.
+- **Max output tokens** (`--max-tokens`, default 32768, or 65536 when ultra is included): the limit per answer, reasoning included. If a model hits it, the live log, terminal summary and report name the item and say whether it ran out while still reasoning (no answer) or was cut off partway through the answer. Replies that stop with no answer at all are listed too.
 - **Notes**: free text such as quantization, GPU or backend version (`--notes` when non-interactive). It is shown at the top of the report, on the result image and in comparisons.
+- **Notification** (`--ntfy`, default off): get a push message when the run is done, through [ntfy](https://ntfy.sh). Subscribe to a topic in the ntfy app, then enter the same topic name, or a full URL such as `https://ntfy.example.net/my-topic` for your own server. The message has the model name, reasoning level, scores, question and run counts, time, and how many requests failed. You also get one if the run stops on an error, but not if you stop it yourself.
+  - Anyone who knows an ntfy.sh topic can read it, so pick a name that is hard to guess. The topic is never written to disk.
+  - Set `LQG_NTFY` to have a default topic, and `LQG_NTFY_TOKEN` if your topic needs an access token.
 - The model is auto-selected if the server serves only one. Otherwise it asks, or use `--model`.
 - Other flags: `--temperature` (default 0), `--seed`, `--extra-body '{"chat_template_kwargs":{...}}'`, `--only A01,C03`, `--api-key`.
 - **API key**: if the server needs one, pass `--api-key`, or set `LQG_API_KEY` or `OPENAI_API_KEY`. When running interactively, a server that answers 401/403 makes the tool ask for the key with hidden input. The key is sent only as a `Bearer` header, is never written to disk, and is scrubbed from outputs if a model ever echoes it.
@@ -57,6 +62,21 @@ Each result goes to `results/<timestamp>_<model>_<effort>/`:
 | `scores.json` | per run, per item: score and every check/test result |
 | `summary.json` / `report.md` | overall, per-tier and per-category **median + each run's score + spread**, usage (tokens, wall clock, tok/s, latency, errors, truncations), per-item scores, and which checks were missed |
 | `card.png` / `card.svg` | a shareable one-image summary: score tiles, per-category bars (median) with a dot for each run, usage, and the lowest-scoring items |
+
+## Testing Claude with your Claude Code login
+
+If [Claude Code](https://code.claude.com) is installed and signed in, the same questions can be asked to Claude without an API key:
+
+```bash
+python3 run.py run --url claude-code --model sonnet --effort high --tier ultra --runs 1
+```
+
+Or enter `claude-code` when asked for the server. Models: `sonnet`, `opus`, `haiku`, `fable`, or a full model name.
+
+- It uses up your Claude plan's limits. If a limit is reached the run pauses without grading; continue later with `--resume`.
+- Every question is a fresh session with no tools, project files, settings or memory. Claude Code still adds a few hundred tokens of its own instructions, so results are marked "Claude Code" and are never pooled with others.
+- Temperature and seed can't be set, so expect some variation between runs. API keys in the environment are ignored.
+- The model can see the account's email address, so it is removed from everything that is saved.
 
 ## Comparing results
 
@@ -73,7 +93,7 @@ This writes `comparisons/compare_<timestamp>.md`, with one column per result:
 
 It also writes a matching `compare_<timestamp>.png`/`.svg` chart: grouped bars per category (one colour per result, up to 8), a dot for each run, and a usage table.
 
-It warns if the results used different suite or grader versions. Results collected before the hard tier existed are graded on the items they were actually asked.
+It warns if the results used different suite or grader versions. Older results are graded on the items they were actually asked, so results from before the ultra tier stay valid and comparable with new `core,hard` runs.
 
 ## Leaderboard
 
@@ -119,6 +139,7 @@ The self-tests check that:
 - perturbing any numeric field, or flipping any enum or boolean, in a JSON answer loses points;
 - fabricated answers on the abstention items are capped;
 - the text-constraint checks catch their violations;
+- ultra answers with any mistake score 0, and the ultra search problems have the optimum claimed;
 - grading twice gives identical output.
 
 Change the suite only together with its golden answer (`suite/golden/` for code, the `golden` dict in each `suite/*.py` for JSON/text). Then rerun `selftest`. Any suite change alters the suite hash recorded in each result, and `compare` flags mixed versions.
@@ -131,6 +152,7 @@ lqg/                 client, JSON+code extraction, check primitives, sandbox, re
 lqg/framework/       tiny test frameworks used by hidden tests (py / mjs / hpp)
 suite/a_…g_*.py        core-tier prompts, reference values and checks
 suite/hard_*.py        hard-tier prompts
+suite/ultra_*.py       ultra-tier prompts
 suite/tests/           hidden tests for C and D items
 suite/golden/          reference solutions for C and D items
 selftest/              grader self-tests

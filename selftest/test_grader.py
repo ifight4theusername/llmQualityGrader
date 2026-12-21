@@ -129,6 +129,48 @@ class TestWrongAnswersLose(unittest.TestCase):
         self.assertLess(grade_item(f03, f03["golden"].replace("about every", "about 16 times a day, every"))["score"], 1.0)
 
 
+class TestUltra(unittest.TestCase):
+    def test_scoring_is_all_or_nothing(self):
+        ultra = [i for i in ITEMS if i["tier"] == "ultra"]
+        self.assertGreaterEqual(len(ultra), 15)
+        self.assertTrue(all(i.get("exact") for i in ultra))
+        self.assertFalse(any(i.get("exact") for i in ITEMS if i["tier"] != "ultra"))
+        g = dict(BY_ID["E10"]["golden"], first_payment=1.0)
+        r = grade_item(BY_ID["E10"], json.dumps(g))
+        self.assertEqual((r["score"], r["partial"]), (0.0, 0.75))
+
+    def test_best_order_is_unique(self):
+        from suite.ultra_efg import E11_BEST, best_orders
+        first, second = best_orders()[:2]
+        self.assertEqual(first[1], E11_BEST)
+        self.assertGreater(first[0], second[0])
+
+    def test_schedule_checker(self):
+        from suite.ultra_efg import F09_OPT, F09_START, f09_makespan
+        self.assertEqual(f09_makespan(F09_START), F09_OPT)
+        self.assertIsNone(f09_makespan(dict(F09_START, T11=22)))  # starts before a predecessor ends
+        self.assertIsNone(f09_makespan(dict(F09_START, T6=2)))  # needs more workers than there are
+        self.assertEqual(f09_makespan(dict(F09_START, T11=24)), F09_OPT + 1)
+
+    def test_logic_puzzle_has_all_three_answers(self):
+        from suite.ultra_efg import g08_worlds
+        self.assertGreater(len(g08_worlds()), 1)
+        self.assertEqual(set(BY_ID["G08"]["golden"]["answers"]), {"TRUE", "FALSE", "UNDETERMINED"})
+
+    def test_question_set_choice(self):
+        import run
+        self.assertEqual(run.parse_tiers("all"), ["core", "hard", "ultra"])
+        self.assertEqual(run.parse_tiers("Ultra, core"), ["core", "ultra"])
+        self.assertIsNone(run.tier_error("core hard"))
+        self.assertIsNotNone(run.tier_error("medium"))
+        self.assertIsNotNone(run.tier_error(""))
+
+    def test_older_results_keep_their_suite_hash(self):
+        """Adding a tier must not make existing core+hard results look like a different suite."""
+        from suite import suite_hash
+        self.assertEqual(suite_hash([i for i in ITEMS if i["tier"] != "ultra"]), "a04fa3c3e0edbbe3")
+
+
 class TestExtraction(unittest.TestCase):
     def test_json_variants(self):
         self.assertEqual(extract_json('{"a":1}'), ({"a": 1}, "strict"))
@@ -183,6 +225,53 @@ class TestLeaderboard(unittest.TestCase):
                                  s("a", [70.0], "Q4", items=("A01", "A02"))])
         self.assertEqual([r["rank"] for r in rows], [1, 1, 1, 4])
         self.assertEqual(len(leaderboard_warnings(rows)), 2)
+
+
+class TestClaudeCode(unittest.TestCase):
+    @staticmethod
+    def result(**k):
+        return json.dumps({"result": "42", "stop_reason": "end_turn", "num_turns": 1, "is_error": False, "duration_api_ms": 1500,
+                           "usage": {"input_tokens": 2, "cache_creation_input_tokens": 600, "output_tokens": 50,
+                                     "output_tokens_details": {"thinking_tokens": 20}},
+                           "modelUsage": {"claude-x": {"outputTokens": 50}}, **k})
+
+    def test_result_is_converted(self):
+        from lqg.claude_code import parse
+        r = parse(self.result())
+        self.assertEqual((r["answer"], r["finish_reason"], r["prompt_tokens"], r["completion_tokens"], r["reasoning_tokens"],
+                          r["served_model"], r["elapsed_s"]), ("42", "stop", 602, 50, 20, "claude-x", 1.5))
+
+    def test_continued_answer_counts_as_token_limit(self):
+        from lqg.claude_code import parse
+        r = parse(self.result(num_turns=3), max_tokens=30)
+        self.assertEqual((r["answer"], r["finish_reason"], r["completion_tokens"]), ("", "length", 30))
+
+    def test_errors(self):
+        from lqg.claude_code import PlanLimit, parse
+        with self.assertRaises(PlanLimit):
+            parse(self.result(is_error=True, result="You've hit your session limit"))
+        with self.assertRaises(PlanLimit):
+            parse(self.result(is_error=True, api_error_status=429, result=""))
+        with self.assertRaises(OSError):
+            parse(self.result(is_error=True, result="model not found"))
+        with self.assertRaises(OSError):
+            parse("", "crashed")
+
+
+class TestNotification(unittest.TestCase):
+    def test_targets(self):
+        from lqg.notify import parse_target, target_error
+        self.assertEqual(parse_target(" my-topic_1 "), ("https://ntfy.sh/", "my-topic_1"))
+        self.assertEqual(parse_target("http://box:8080/sub/abc/"), ("http://box:8080/sub/", "abc"))
+        self.assertEqual(parse_target("ntfy.example.net/abc"), ("https://ntfy.example.net/", "abc"))
+        for off in (None, "", "none"):
+            self.assertIsNone(parse_target(off))
+        for bad in ("two words", "https://ntfy.sh/", "ftp://x/abc", "a" * 65):
+            self.assertIsNotNone(target_error(bad))
+
+    def test_unreachable_server_is_reported_not_raised(self):
+        from lqg.notify import send
+        self.assertIsNotNone(send(("http://127.0.0.1:9/", "abc"), "t", "m"))
 
 
 class TestTokenLimit(unittest.TestCase):

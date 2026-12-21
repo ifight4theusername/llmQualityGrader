@@ -1,6 +1,6 @@
 # LLM Quality Grader prompt set
 
-74 items · suite `a04fa3c3e0edbbe3` · grader `lqg-1.0`
+92 items · suite `98f24da963015514` · grader `lqg-1.0`
 
 Each item is sent exactly as shown (JSON items get a fixed one-line format footer). Scoring is mechanical: JSON field checks, text-constraint checks, or hidden unit tests run in a sandbox.
 
@@ -565,6 +565,109 @@ Answer with one JSON object only. Use JSON numbers (no units, no quotes, no thou
 - min_load_mode enum 'DCM'
 - output_ripple_mv num 21.057800224466895 ±0.05 or ±0.1%
 
+## A18 — Five-node network with a dependent source (`json`)
+
+**Prompt**
+
+````text
+DC circuit with ground (node 0) and nodes 1-5. An ideal 24 V source holds node S at +24 V relative to ground.
+
+Resistors:
+
+| Between | Value | Between | Value |
+|---|---:|---|---:|
+| S - 1 | 1.0 kΩ | 3 - 4 | 1.0 kΩ |
+| 1 - 0 | 2.2 kΩ | 4 - 0 | 1.8 kΩ |
+| 1 - 2 | 1.5 kΩ | 1 - 4 | 5.6 kΩ |
+| 2 - 0 | 3.3 kΩ | 5 - 0 | 2.7 kΩ |
+| 2 - 3 | 680 Ω | 4 - 5 | 3.9 kΩ |
+| 3 - 0 | 4.7 kΩ | | |
+
+Two more elements:
+- An independent current source drives 2.0 mA from ground into node 3.
+- A voltage-controlled current source takes a current of 0.5 mA/V × (V2 - V4) out of node 3 and delivers it into node 5.
+
+Find the five node voltages (volts), the dependent source's current from node 3 to node 5 (mA, signed), and the power delivered by the 24 V source (mW). Give at least 4 significant digits.
+
+Return JSON:
+{"v1":0,"v2":0,"v3":0,"v4":0,"v5":0,"dependent_source_ma":0,"supply_power_mw":0}
+
+Answer with one JSON object only. Use JSON numbers (no units, no quotes, no thousands separators) for numeric fields, true/false for booleans, and null where null is required.
+````
+
+**Grading**
+
+- v1 num 12.829616072024118 ±0.002 or ±0.4%
+- v2 num 7.030435326607608 ±0.002 or ±0.4%
+- v3 num 5.850169152956118 ±0.002 or ±0.4%
+- v4 num 4.582945405217951 ±0.002 or ±0.4%
+- v5 num 3.827270762152275 ±0.002 or ±0.4%
+- dependent_source_ma num 1.2237449606948285 ±0.002 or ±0.4%
+- supply_power_mw num 268.08921427142116 ±0.002 or ±0.4%
+
+## A19 — Three CRCs over one frame (`json`)
+
+**Prompt**
+
+````text
+A logic analyzer captured this 12-byte frame (hex, first byte sent first):
+
+7E 03 A9 5C 10 F4 88 3B D2 61 0F C7
+
+Compute three checksums over all 12 bytes:
+
+| Field | Width | Polynomial | Initial value | Bit order | Final XOR | Check value for ASCII "123456789" |
+|---|---:|---|---|---|---|---|
+| crc8 (SAE J1850) | 8 | 0x1D | 0xFF | MSB first, not reflected | 0xFF | 4B |
+| crc16_ccitt (CCITT-FALSE) | 16 | 0x1021 | 0xFFFF | MSB first, not reflected | 0x0000 | 29B1 |
+| crc16_modbus | 16 | 0x8005 (0xA001 reflected) | 0xFFFF | LSB first, input and output reflected | 0x0000 | 4B37 |
+
+Give each as uppercase hex with no prefix, zero-padded to 2 or 4 digits. For crc16_modbus give the 16-bit register value, not the byte-swapped wire order.
+
+Return JSON:
+{"crc8":"..","crc16_ccitt":"....","crc16_modbus":"...."}
+
+Answer with one JSON object only. Use JSON numbers (no units, no quotes, no thousands separators) for numeric fields, true/false for booleans, and null where null is required.
+````
+
+**Grading**
+
+- crc8 enum '12'
+- crc16_ccitt enum '9319'
+- crc16_modbus enum '0ADF'
+
+## A20 — Oscillator with a switched charge path and a supply step (`json`)
+
+**Prompt**
+
+````text
+A 1.00 µF capacitor alternates between charge and discharge phases, controlled by an ideal comparator with fixed thresholds of 6.00 V and 2.50 V.
+
+- Charge phase: the capacitor is connected to the supply through 10.0 kΩ. The phase ends the instant the capacitor reaches 6.00 V.
+- Discharge phase: the supply path is off and the capacitor is connected to ground through 15.0 kΩ. The phase ends the instant it falls to 2.50 V, and the next charge phase starts.
+- Charge phases are numbered 1, 2, 3, … In every charge phase whose number is a multiple of 3, an extra 22.0 kΩ is connected in parallel with the 10.0 kΩ charging resistor for that whole phase.
+- A 100 kΩ leakage resistance sits across the capacitor (to ground) at ALL times, in both kinds of phase.
+- The supply is 9.00 V until t = 60.0 ms, then instantly becomes 7.00 V and stays there. The thresholds do not change.
+- At t = 0 the capacitor is at 0 V and charge phase 1 begins.
+
+Find (times in ms from t = 0, voltages in V, at least 4 significant digits):
+- charge1_end_ms, charge3_end_ms, charge6_end_ms: when charge phases 1, 3 and 6 end
+- v_at_60ms, v_at_120ms: the capacitor voltage at t = 60.0 ms and t = 120.0 ms
+
+Return JSON:
+{"charge1_end_ms":0,"charge3_end_ms":0,"v_at_60ms":0,"charge6_end_ms":0,"v_at_120ms":0}
+
+Answer with one JSON object only. Use JSON numbers (no units, no quotes, no thousands separators) for numeric fields, true/false for booleans, and null where null is required.
+````
+
+**Grading**
+
+- charge1_end_ms num 12.01596218165745 ±0.005 or ±0.4%
+- charge3_end_ms num 49.30818494034906 ±0.005 or ±0.4%
+- v_at_60ms num 2.64336743522176 ±0.005 or ±0.4%
+- charge6_end_ms num 139.37939201991156 ±0.005 or ±0.4%
+- v_at_120ms num 4.125396928757191 ±0.005 or ±0.4%
+
 ---
 
 # B. Automotive diagnostics
@@ -890,6 +993,90 @@ Answer with one JSON object only. Use JSON numbers (no units, no quotes, no thou
 - fuel_per_cylinder_event_mg num 11.591836734693878 ±0.05 or ±0.1%
 - injector_pulse_width_ms num 3.7595146166574738 ±0.005 or ±0.1%
 - injector_duty_pct num 7.832322118036404 ±0.05 or ±0.1%
+
+## B11 — Ravigneaux gearset ratios and element speeds (`json`)
+
+**Prompt**
+
+````text
+An automatic transmission uses one Ravigneaux gearset:
+- Small sun S1 (28 teeth) meshes with the short planets. The short planets mesh with the long planets.
+- Large sun S2 (35 teeth) meshes directly with the long planets.
+- The long planets mesh with the ring gear R (77 teeth, internal).
+- Both planet sets ride on one common carrier C. The ring gear is always the output.
+
+| Gear | Driven by the input shaft | Held stationary |
+|---|---|---|
+| 1st | S1 | C |
+| 2nd | S1 | S2 |
+| 3rd | S1 and C together | - |
+| 4th | C | S2 |
+| Reverse | S2 | C |
+
+The final drive ratio is 3.55 and the tire's rolling circumference is 2.04 m. Ignore all slip.
+
+Compute:
+- ratio_1st, ratio_2nd, ratio_4th, ratio_reverse: input speed / output speed (negative if the output turns opposite to the input)
+- At a steady 96 km/h in 2nd gear: input_rpm_2nd and carrier_rpm_2nd
+- At a steady 96 km/h in 4th gear: input_rpm_4th and s1_rpm_4th (the freewheeling small sun)
+
+Speeds are signed; the output's direction of rotation is positive. Give at least 4 significant digits.
+
+Return JSON:
+{"ratio_1st":0,"ratio_2nd":0,"ratio_4th":0,"ratio_reverse":0,"input_rpm_2nd":0,"carrier_rpm_2nd":0,"input_rpm_4th":0,"s1_rpm_4th":0}
+
+Answer with one JSON object only. Use JSON numbers (no units, no quotes, no thousands separators) for numeric fields, true/false for booleans, and null where null is required.
+````
+
+**Grading**
+
+- ratio_1st num 2.75 ±0.002 or ±0.4%
+- ratio_2nd num 1.5468749999999998 ±0.002 or ±0.4%
+- ratio_4th num 0.6875 ±0.002 or ±0.4%
+- ratio_reverse num -2.2 ±0.002 or ±0.4%
+- input_rpm_2nd num 4306.985294117646 ±0.002 or ±0.4%
+- carrier_rpm_2nd num 1914.2156862745094 ±0.002 or ±0.4%
+- input_rpm_4th num 1914.2156862745096 ±0.002 or ±0.4%
+- s1_rpm_4th num 4306.985294117647 ±0.002 or ±0.4%
+
+## B12 — Three simultaneous faults from voltage readings (`json`)
+
+**Prompt**
+
+````text
+A 12.6 V battery (ideal, negative at chassis ground) feeds three loads. Healthy wires have zero resistance.
+
+Wires: W1 battery+ to N1; W2 N1 to N2; W3 N2 to N3; W4 N1 to N4; G2 N6 to N5; G1 N5 to chassis ground.
+Loads (resistive): L1 (4.0 Ω) between N2 and N5; L2 (3.0 Ω) between N3 and N6; L3 (6.0 Ω) between N4 and N6.
+
+EXACTLY THREE different components are faulty. The only possible faults are:
+- any wire: OPEN, or HIGH_RESISTANCE (exactly 0.8 Ω)
+- any load: OPEN, or SHORTED_TURNS (exactly half its normal resistance)
+
+Only N3, N4 and N6 can be reached. Voltages to chassis ground, measured with a 10 MΩ meter (V):
+
+| Point | All loads connected | L1 unplugged | L3 unplugged |
+|---|---:|---:|---:|
+| N3 | 8.00 | 10.63 | 7.82 |
+| N4 | 12.60 | 12.60 | 12.60 |
+| N6 | 2.72 | 3.22 | 1.65 |
+
+Exactly one set of three faults matches all nine readings within 0.03 V. Find it. Then, with all loads connected, compute the current through L1 (l1_current_a, amps) and the power dissipated in wire G2 (g2_power_w, watts).
+
+Return JSON (faults in any order):
+{"faults":[{"component":"..","fault":"OPEN | HIGH_RESISTANCE | SHORTED_TURNS"}],"l1_current_a":0,"g2_power_w":0}
+
+Answer with one JSON object only. Use JSON numbers (no units, no quotes, no thousands separators) for numeric fields, true/false for booleans, and null where null is required.
+````
+
+**Grading**
+
+- faults[component=G2].fault enum 'HIGH_RESISTANCE'
+- faults[component=L1].fault enum 'SHORTED_TURNS'
+- faults[component=W2].fault enum 'HIGH_RESISTANCE'
+- faults len 3
+- l1_current_a num 3.9978338987431328 ±0.03 or ±1%
+- g2_power_w num 9.268290658290734 ±0.05 or ±1.5%
 
 ---
 
@@ -1367,6 +1554,196 @@ Return the complete implementation in a single ```cpp code block as header-only 
 
 - Hidden tests: `suite/tests/C16.cpp`; score = passed / total.
 
+## C17 — Spreadsheet engine with cycles (Python) (`code`/python)
+
+**Prompt**
+
+````text
+Implement in Python, without eval/exec:
+
+  evaluate_sheet(cells: dict[str, str]) -> dict
+
+`cells` maps cell names ("A1", "AB12") to raw text. Return a dict with exactly the same keys and the computed values. Numbers are returned as int or float, text as str, booleans as bool, and errors as one of the strings "#DIV/0!", "#VALUE!", "#NAME?", "#CYCLE!".
+
+Raw text:
+- Text starting with "=" is a formula. All formulas given are syntactically valid.
+- "" is a blank cell; its returned value is "".
+- Text that fully matches -?(\d+(\.\d*)?|\.\d+) is a number. Anything else is text, for example "1,200".
+
+Formula syntax (spaces between tokens are ignored), from loosest to tightest binding:
+1. Comparisons: = <> < > <= >=, left-associative.
+2. & (joins text), left-associative.
+3. Binary + and -, left-associative.
+4. * and /, left-associative.
+5. Unary minus, which may repeat.
+6. ^ (power), right-associative. -2^2 is -4. The right side may start with a minus: 2^-2 is 0.25.
+7. Unsigned numbers, "text" in double quotes (no escapes), cell references, parentheses, and calls NAME(arg, ...).
+
+References are uppercase and columns can have several letters (…, Z, AA, AB, …). A range such as A1:B3 appears only as a function argument, and its two corners can be given in any order. Function names are case-insensitive.
+
+Values:
+- A reference to a blank cell or to a cell that is not in `cells` gives a blank. A blank counts as 0 in arithmetic and as "" with &. In comparisons it equals both 0 and "": it takes the type of the other side, and two blanks are equal. If a whole formula evaluates to a blank, its value is 0.
+- In arithmetic (+ - * / ^ and unary minus), TRUE counts as 1, FALSE as 0, and any text gives #VALUE!, even text that looks like a number.
+- & writes whole numbers without decimals (3, not 3.0), other numbers as Python's repr() of the float, and booleans as TRUE or FALSE.
+- Comparisons give a boolean. Text is compared case-insensitively. Booleans count as 1 and 0. Between text and a non-text value, = is false, <> is true, and the four ordering comparisons give #VALUE!.
+- x/0 gives #DIV/0!. 0 to a negative power gives #DIV/0!. A negative base with a fractional exponent gives #VALUE!. 0^0 is 1.
+
+Functions:
+- IF(cond, a) and IF(cond, a, b): cond is converted as in arithmetic; nonzero means true. Only the chosen branch is evaluated. A missing b gives FALSE.
+- IFERROR(x, y): x, unless x is an error, in which case y.
+- SUM, AVERAGE, MIN, MAX, COUNT take any number of arguments.
+  - From a range, only cells whose value is a number are used. Text, blanks and booleans are skipped, but an error in the range is an error of the function.
+  - Any other argument, including a single reference, is converted as in arithmetic and is always used. So a blank reference counts as the number 0, and text gives #VALUE!.
+  - COUNT gives how many numbers were used. AVERAGE of no numbers gives #DIV/0!. SUM, MIN and MAX of no numbers give 0.
+- Any other function name gives #NAME?, without evaluating the arguments.
+
+Errors spread: an operator or function (other than IFERROR and the unchosen branch of IF) that meets an error gives that error. Operands and arguments are evaluated from left to right, and the first error met wins. Range cells are visited row by row, left to right. Both operands of a binary operator are evaluated before either is converted.
+
+Cycles are determined from the text of the formulas, not from what gets evaluated. A formula depends on every cell it mentions anywhere, including cells in ranges, in unchosen IF branches and inside IFERROR. Every cell that depends on itself, directly or through other cells, has the value #CYCLE!, and IFERROR inside such a cell does not change that. A cell that is not on a cycle but refers to one that is just sees an ordinary #CYCLE! error, which spreads (or is caught by IFERROR) by the normal rules.
+
+Chains of 400 dependent cells must work, and cells used many times must not be recomputed exponentially.
+
+Return the complete implementation in a single ```python code block. Python 3.11 standard library only. No tests, no example usage, no `if __name__ == "__main__"` block.
+````
+
+**Grading**
+
+- Hidden tests: `suite/tests/C17.py`; score = passed / total.
+
+## C18 — Recurring schedule expansion (TypeScript) (`code`/ts)
+
+**Prompt**
+
+````text
+Implement in TypeScript:
+
+  interface Rule {
+    start: string;                              // "YYYY-MM-DD"
+    freq: "DAILY" | "WEEKLY" | "MONTHLY";
+    interval?: number;                          // default 1
+    count?: number;
+    until?: string;                             // "YYYY-MM-DD"
+    byDay?: string[];                           // "MO", "TU", "WE", "TH", "FR", "SA", "SU", or with an ordinal: "1MO", "-1FR"
+    byMonthDay?: number[];                      // 1..31 or -1..-31 (-1 is the last day of the month)
+    exclude?: string[];                         // "YYYY-MM-DD"
+    shift?: "NONE" | "NEXT_WORKDAY";            // default "NONE"
+    holidays?: string[];                        // "YYYY-MM-DD"
+  }
+  expandRule(rule: Rule, from: string, to: string): string[]
+
+The result must not depend on the machine's time zone, and `rule` must not be modified.
+
+Step 1, periods. A period is a day, a week (Monday to Sunday) or a calendar month, according to freq. The period containing `start` is used, then every interval-th period after it.
+
+Step 2, dates in each used period:
+- DAILY: the day itself. If byDay is given, only when its weekday is listed.
+- WEEKLY: the weekdays in byDay, or the weekday of `start` if byDay is absent.
+- MONTHLY with byDay: "MO" means every Monday of the month, "2MO" the second Monday, "-1FR" the last Friday. An ordinal that does not exist in that month is skipped.
+- MONTHLY with byMonthDay: those days of the month. Days that do not exist in that month are skipped.
+- MONTHLY with neither: the day-of-month of `start`; months without that day are skipped.
+- A date produced twice within a period counts once. Dates before `start` are dropped. `start` itself is an occurrence only if the rule produces it.
+
+Step 3, limits. In date order, keep at most `count` dates, or the dates up to and including `until`. Counting always begins at `start`, whatever `from` is.
+
+Step 4, exclusions. Remove dates listed in `exclude`. They have already used up part of `count`.
+
+Step 5, shift. With "NEXT_WORKDAY", a date that falls on a Saturday, a Sunday or a date in `holidays` moves forward to the first day that is none of these. Steps 3 and 4 look only at the dates before shifting.
+
+Step 6, window. Return the dates (after shifting) that lie between `from` and `to`, both inclusive, sorted and without duplicates, as "YYYY-MM-DD". The function must also finish when a rule has no end or never produces a date.
+
+Throw RangeError if:
+- interval is not an integer >= 1, or count is given and is not an integer >= 1;
+- both count and until are given, or both byDay and byMonthDay are given;
+- byMonthDay is given and freq is not MONTHLY;
+- a byDay entry is malformed, has an ordinal outside 1..5 and -5..-1, or has an ordinal while freq is not MONTHLY.
+
+Return the complete implementation in a single ```ts code block. Export the required names with `export`. No imports, no tests, no example usage in that block. Use standard TypeScript only.
+````
+
+**Grading**
+
+- Hidden tests: `suite/tests/C18.mjs`; score = passed / total.
+
+## C19 — Aligned memory pool with resize (C++) (`code`/cpp)
+
+**Prompt**
+
+````text
+Implement a header-only C++17 class that manages offsets inside a pool of `capacity` bytes. It only does the bookkeeping; there is no real memory behind it.
+
+  class Pool {
+   public:
+    explicit Pool(int64_t capacity);
+    int64_t alloc(int64_t n, int64_t align = 1);
+    bool release(int64_t offset);
+    int64_t resize(int64_t offset, int64_t n);
+    int64_t freeBytes() const;
+    int64_t largestFree() const;
+    int64_t freeBlocks() const;
+  };
+
+Definitions:
+- A "gap" is a maximal run of free bytes. Neighbouring free bytes always belong to the same gap.
+- A block of n bytes with alignment a "fits" in a gap if there is an offset x that is a multiple of a, with x >= the gap's start and x + n <= the gap's end. When a block is placed in a gap it goes to the LOWEST such x. Bytes skipped before x, and bytes left after the block, stay free and usable.
+
+The constructor throws std::invalid_argument if capacity <= 0.
+
+alloc(n, align):
+- Throws std::invalid_argument if align is not a positive power of two.
+- Returns -1 if n <= 0.
+- Among the gaps in which the block fits, choose the one with the smallest total size (best fit). On a tie choose the lowest offset. Place the block there and return its offset, or return -1 if it fits nowhere.
+- The pool remembers each block's alignment.
+
+release(offset): frees the live block that starts exactly at `offset` and returns true. Returns false if there is none.
+
+resize(offset, n): changes the size of the live block starting exactly at `offset`, keeping its alignment. Returns the block's new offset. Apply the first rule that matches:
+1. There is no such block: return -1.
+2. n <= 0: release the block and return -1.
+3. The block can have n bytes without moving, i.e. it shrinks, stays the same, or grows into free bytes directly after it: do that and return `offset`.
+4. Take the single region made of the block's own bytes plus the gaps directly before and after it. If n bytes with the block's alignment fit in that region, move the block to the lowest fitting offset in it. (It may overlap its old position.)
+5. Otherwise look for a place exactly as alloc(n, alignment) would while the old block is still occupied. If there is one, move the block there and free the old bytes.
+6. Otherwise return -1 and change nothing. The old block stays live.
+
+freeBytes(), largestFree() and freeBlocks() return the total number of free bytes, the size of the largest gap (0 if none), and the number of gaps.
+
+Speed matters. The hidden tests do hundreds of thousands of operations with align = 1 while about 100,000 gaps exist, within a few seconds. So every operation with align = 1, and all three query functions, must take at most logarithmic time in the number of gaps and blocks.
+
+Return the complete implementation in a single ```cpp code block as header-only C++17 (include every standard header you use). Do not write main() or tests.
+````
+
+**Grading**
+
+- Hidden tests: `suite/tests/C19.cpp`; score = passed / total.
+
+## C20 — Last-in first-out stock costing (SQL) (`code`/sql)
+
+**Prompt**
+
+````text
+SQLite 3.40 tables:
+
+  receipts(id INTEGER PRIMARY KEY, sku TEXT NOT NULL, day INTEGER NOT NULL, qty INTEGER NOT NULL, unit_cents INTEGER NOT NULL)
+  sales(id INTEGER PRIMARY KEY, sku TEXT NOT NULL, day INTEGER NOT NULL, qty INTEGER NOT NULL)
+
+All quantities are positive, and the tables hold at most a few dozen rows. Window functions, recursive CTEs and SQLite's JSON functions are all available. Write one query that costs every sale using last-in, first-out stock:
+
+- Each sku is independent. Its sales are processed in order of day, then id.
+- A sale can use only stock from receipts of the same sku whose day is on or before the sale's day (the same day counts, whatever the ids are).
+- A sale uses up the newest remaining stock first: among those receipts, the latest day first, and on the same day the highest id first. What it takes is gone for all later sales; what is left stays available.
+- If there is not enough stock, the sale takes what there is. The missing quantity is lost: it is NOT back-ordered, and it does not use up later receipts.
+
+Return one row for every sale, ordered by sale id, with exactly these columns:
+- sale_id
+- filled_qty: the quantity actually taken from stock (0 if none)
+- cost_cents: the sum of quantity taken × unit_cents over the receipts used (0 if none)
+
+Return only the query in a single ```sql code block. It must be one SQLite SELECT (or WITH ... SELECT) statement.
+````
+
+**Grading**
+
+- Hidden tests: `suite/tests/C20.py`; score = passed / total.
+
 ---
 
 # D. Software: find the bug
@@ -1667,6 +2044,191 @@ Return the complete implementation in a single ```cpp code block as header-only 
 **Grading**
 
 - Hidden tests: `suite/tests/D09.cpp`; score = passed / total.
+
+## D10 — Async cache with races (TypeScript) (`code`/ts)
+
+**Prompt**
+
+````text
+This TypeScript cache sits in front of a slow parts-pricing service. In production it serves stale prices after an invalidation, caches failures, and evicts the wrong entries:
+
+```ts
+type Opts<V> = { ttlMs: number; staleMs: number; max: number; now: () => number; load: (key: string) => Promise<V> };
+export function makeCache<V>({ ttlMs, staleMs, max, now, load }: Opts<V>) {
+  const entries = new Map<string, { promise: Promise<V>; at: number }>();
+  return {
+    get(key: string): Promise<V> {
+      const hit = entries.get(key);
+      if (hit && now() - hit.at <= ttlMs + staleMs) {
+        if (now() - hit.at > ttlMs) entries.set(key, { promise: load(key), at: now() });
+        return hit.promise;
+      }
+      const promise = load(key);
+      entries.set(key, { promise, at: now() });
+      if (entries.size > max) entries.delete(entries.keys().next().value as string);
+      return promise;
+    },
+    invalidate(key: string) { entries.delete(key); },
+    size: () => entries.size,
+  };
+}
+```
+
+Fix it, keeping the same interface. Required behaviour:
+- A value is stored at the moment its load finishes, not when the load starts. Its age is now() minus that time. Reading it does not change its age. Any value can be stored, including undefined, null, 0 and "".
+  - It is fresh while its age is LESS than ttlMs.
+  - It is stale from then on, while its age is LESS than ttlMs + staleMs.
+  - After that it is dead, which is the same as not stored.
+- get(key) with a fresh value resolves to that value and loads nothing.
+- get(key) with a stale value resolves to the stale value without waiting for any load. If no load is in progress for that key, it also starts one in the background.
+  - When a background load succeeds, its result is stored in place of the old value.
+  - When it fails, or load throws synchronously, the stale value stays as it was, the next get may start another load, and the failure must not surface as an unhandled promise rejection.
+- get(key) with no fresh or stale value joins the load already in progress for that key (including a background one), or starts one if there is none.
+  - If that load fails, every caller waiting on it gets the rejection, nothing is stored, and the next get(key) starts a new load. If load throws synchronously, get still returns a promise that rejects with that error.
+- Whenever a load is started, load must be called before get returns or in a microtask right after.
+- invalidate(key) forgets the stored value and also detaches a load in progress. Callers already waiting on the detached load still get its result or error, but that result is never stored. A get after the invalidate starts a new load of its own. When the detached load finishes, before or after the new one, it must not affect the new load or its stored value.
+- At most `max` values are stored (max >= 1). When a value is stored, dead values are removed first. If there are then more than `max`, the least recently used ones are removed. A value is "used" when it is stored and each time get returns it, fresh or stale. Loads in progress are not stored values: they neither count nor cause removals until they finish.
+- size() is the number of stored values that are fresh or stale.
+
+Return the complete implementation in a single ```ts code block. Export the required names with `export`. No imports, no tests, no example usage in that block. Use standard TypeScript only.
+````
+
+**Grading**
+
+- Hidden tests: `suite/tests/D10.mjs`; score = passed / total.
+
+## D11 — Streaming CSV parser (Python) (`code`/python)
+
+**Prompt**
+
+````text
+This Python class parses CSV that arrives in chunks of arbitrary size. It works when the whole file is fed at once, but rows get corrupted at random when the data comes from a socket:
+
+```python
+class CsvFeeder:
+    def __init__(self):
+        self.rest = ""
+
+    def feed(self, chunk):
+        self.rest += chunk
+        rows, row, field, quoted, i, start = [], [], "", False, 0, 0
+        s = self.rest
+        while i < len(s):
+            ch = s[i]
+            if quoted:
+                if ch == '"' and s[i + 1:i + 2] == '"':
+                    field += '"'
+                    i += 1
+                elif ch == '"':
+                    quoted = False
+                else:
+                    field += ch
+            elif ch == '"':
+                quoted = True
+            elif ch == ",":
+                row.append(field)
+                field = ""
+            elif ch in "\r\n":
+                if ch == "\r" and s[i + 1:i + 2] == "\n":
+                    i += 1
+                row.append(field)
+                if row != [""]:
+                    rows.append(row)
+                row, field, start = [], "", i + 1
+            else:
+                field += ch
+            i += 1
+        self.rest = s[start:]
+        return rows
+
+    def finish(self):
+        return self.feed("\n") if self.rest else []
+```
+
+Fix it, keeping the same interface. Required behaviour:
+- feed(chunk: str) returns the list of rows (each a list of str) completed by this chunk. finish() ends the input and returns the last row if it was not ended by a line break, as a list with one row, or []. The rows obtained overall must be the same however the text is cut into chunks, including empty chunks.
+- A row ends at "\n", "\r\n" or a lone "\r". A row is returned as soon as it has ended: a "\r" at the end of a chunk completes the row at once, and if the next character turns out to be "\n" it belongs to the same line break.
+- A line with no characters at all is skipped. A line containing only "" (two quotes) is a row with one empty field, and a line containing only a comma is a row with two empty fields.
+- A field is quoted only if its very first character is a double quote. Inside it, commas and line breaks are kept exactly as they are, and "" stands for one double quote. In a field that does not start with a quote, double quotes are ordinary characters: 5" pipe stays 5" pipe. Spaces are always kept.
+- After the closing quote of a quoted field only a comma, a line break or the end of the input may follow. Anything else raises ValueError.
+- If the input ends inside a quoted field, finish() raises ValueError.
+- If the very first character of the whole input is a byte order mark ("\ufeff"), it is dropped, and a field can start right after it. Anywhere else it is an ordinary character.
+- Calling feed() or finish() after finish() raises ValueError.
+
+Return the complete implementation in a single ```python code block. Python 3.11 standard library only. No tests, no example usage, no `if __name__ == "__main__"` block.
+````
+
+**Grading**
+
+- Hidden tests: `suite/tests/D11.py`; score = passed / total.
+
+## D12 — Serial packet decoder that loses sync (C++) (`code`/cpp)
+
+**Prompt**
+
+````text
+This header-only C++ class extracts packets from a noisy serial line. After line noise it swallows good packets, and sometimes it hangs waiting forever:
+
+```cpp
+#pragma once
+#include <cstddef>
+#include <cstdint>
+#include <vector>
+class PacketDecoder {
+ public:
+  std::vector<std::vector<uint8_t>> feed(const uint8_t* data, size_t n) {
+    std::vector<std::vector<uint8_t>> out;
+    for (size_t i = 0; i < n; ++i) {
+      uint8_t b = data[i];
+      if (state_ == 0) {
+        if (b == 0xAA) state_ = 1; else ++dropped_;
+      } else if (state_ == 1) {
+        len_ = (int8_t)b;
+        crc_ = update(0, b);
+        payload_.clear();
+        state_ = 2;
+      } else if (state_ == 2) {
+        payload_.push_back(b);
+        crc_ = update(crc_, b);
+        if ((int)payload_.size() == len_) state_ = 3;
+      } else {
+        if (b == crc_) out.push_back(payload_); else dropped_ += payload_.size();
+        state_ = 0;
+      }
+    }
+    return out;
+  }
+  size_t dropped() const { return dropped_; }
+ private:
+  static uint8_t update(uint8_t c, uint8_t b) {
+    c ^= b;
+    for (int k = 0; k < 8; ++k) c = (c & 0x80) ? (c << 1) ^ 0x07 : c << 1;
+    return c;
+  }
+  int state_ = 0, len_ = 0;
+  uint8_t crc_ = 0;
+  std::vector<uint8_t> payload_;
+  size_t dropped_ = 0;
+};
+```
+
+Fix it, keeping the same interface. Required behaviour:
+- A packet is: the start byte 0xAA, a length byte L from 1 to 200, L payload bytes, and one CRC byte. The CRC is CRC-8 with polynomial 0x07, initial value 0, no reflection and no final XOR, computed over the length byte and the payload. The payload can contain any bytes, including 0xAA.
+- Decoding works on the byte stream as a whole, from the first undecided byte:
+  - If that byte is not 0xAA, it is dropped.
+  - If it is 0xAA but the length after it is outside 1..200, or the packet is complete and its CRC is wrong, then ONLY that 0xAA byte is dropped. Decoding continues with the very next byte, so a good packet hidden inside a false one is still found.
+  - If it starts a complete packet with a correct CRC, the payload is output and all bytes of the packet are used up.
+  - If more bytes are needed to decide, decoding waits for the next feed().
+- feed() returns the payloads of all packets that can be decided with the bytes received so far, in order. One feed() can release several packets. The result must not depend on how the stream is cut into feeds.
+- dropped() is the total number of bytes dropped so far, counted as soon as each is decided. Bytes still waiting are not counted.
+- feed(nullptr, 0) is allowed and returns nothing.
+
+Return the complete implementation in a single ```cpp code block as header-only C++17 (include every standard header you use). Do not write main() or tests.
+````
+
+**Grading**
+
+- Hidden tests: `suite/tests/D12.cpp`; score = passed / total.
 
 ---
 
@@ -1995,6 +2557,85 @@ Answer with one JSON object only. Use JSON numbers (no units, no quotes, no thou
 - days_of_supply num 84.11326364428284 ±0.01
 - dead_stock_pct num 12.526006935182716 ±0.01
 
+## E10 — Loan schedule with a rate change and a missed payment (`json`)
+
+**Prompt**
+
+````text
+A business borrows $48,750.00 at 7.25 % per year, repaid in 36 equal monthly payments.
+
+Rules:
+- Each month's interest = balance at the start of the month × annual rate / 12, rounded to the nearest cent (half up).
+- The level payment for a balance B, monthly rate r = annual rate / 12 (unrounded) and n payments is B × r / (1 − (1 + r)^−n), rounded to the nearest cent (half up).
+- Each payment covers that month's interest first; the rest reduces the balance.
+
+Events:
+1. In month 7 the business makes its normal payment and then pays an extra $2,500.00 of principal. The level payment does not change.
+2. Right after the month 10 payment, the annual rate changes to 6.40 %. A new level payment is computed from the balance at that moment with n = 26, and it applies from month 11 on.
+3. In month 13 no payment is made. That month's interest and a $35.00 late fee are both added to the balance. The level payment does not change.
+4. Payments resume normally in month 14.
+
+Find, exact to the cent:
+- first_payment and second_payment: the two level payments
+- balance_after_month_16: the balance right after the month 16 payment
+- total_interest_16_months: the sum of the monthly interest amounts for months 1-16 (including month 13's, excluding the late fee)
+
+Return JSON:
+{"first_payment":0,"second_payment":0,"balance_after_month_16":0,"total_interest_16_months":0}
+
+Answer with one JSON object only. Use JSON numbers (no units, no quotes, no thousands separators) for numeric fields, true/false for booleans, and null where null is required.
+````
+
+**Grading**
+
+- first_payment num 1510.84 ±0.004
+- second_payment num 1391.76 ±0.004
+- balance_after_month_16 num 27785.34 ±0.004
+- total_interest_16_months num 3567.54 ±0.004
+
+## E11 — Most profitable order under constraints (`json`)
+
+**Prompt**
+
+````text
+Choose how many units of each product to order so that profit is as large as possible. Everything ordered will be sold.
+
+| Product | Units per carton | Max cartons | Unit cost ($) | Volume price ($/unit) | Sell price ($) | Volume (litres/unit) |
+|---|---:|---:|---:|---|---:|---:|
+| P1 | 12 | 8 | 7.40 | 60+ units: 6.65 | 11.90 | 2.5 |
+| P2 | 10 | 7 | 11.20 | 40+ units: 10.10 | 17.40 | 4.0 |
+| P3 | 24 | 5 | 3.95 | 72+ units: 3.40 | 6.35 | 1.2 |
+| P4 | 6 | 9 | 18.50 | 30+ units: 16.90 | 27.25 | 6.5 |
+| P5 | 8 | 8 | 14.10 | 48+ units: 12.60 | 20.95 | 3.8 |
+
+Rules:
+- Order whole cartons only (0 is allowed), up to the maximum shown.
+- If the units of a product reach its volume-price quantity, the volume price applies to ALL units of that product.
+- Total goods cost must not exceed $1,500.00.
+- Total volume must not exceed 450 litres.
+- At least 3 different products must be ordered.
+- P4 may be ordered only if at least 48 units of P3 are ordered.
+- If both P1 and P5 are ordered, their units together must not exceed 84.
+- Shipping is $45.00, or free if goods cost is $1,400.00 or more.
+
+Profit = sales − goods cost − shipping. Exactly one order gives the maximum profit.
+
+Return JSON (units, not cartons):
+{"units":{"P1":0,"P2":0,"P3":0,"P4":0,"P5":0},"goods_cost":0,"profit":0}
+
+Answer with one JSON object only. Use JSON numbers (no units, no quotes, no thousands separators) for numeric fields, true/false for booleans, and null where null is required.
+````
+
+**Grading**
+
+- units.P1 int 0
+- units.P2 int 10
+- units.P3 int 120
+- units.P4 int 0
+- units.P5 int 64
+- goods_cost num 1326.4 ±0.004
+- profit num 905.4 ±0.004
+
 ---
 
 # F. Technical writing & instruction following
@@ -2281,6 +2922,74 @@ Output only the paragraph.
 - uses the word 'amp' or 'amps'
 - no digits
 - no Markdown, lists or line breaks inside the paragraph
+
+## F08 — Character-exact acrostic instructions (`text`)
+
+**Prompt**
+
+````text
+Write brake-job advice as exactly 5 lines of plain text. Output only those 5 lines: no title, blank lines, Markdown or commentary.
+
+Every rule must hold:
+1. The first letters of the lines, in order, spell BRAKE (capitals).
+2. Every line is exactly 40 characters long, counting letters, spaces and the final period.
+3. Every line has exactly 7 words, separated by single spaces, and ends with a period. Use no other punctuation, digits, hyphens or apostrophes.
+4. The letter "s" (upper or lower case) appears nowhere.
+5. No word appears more than once in the whole text (ignoring case).
+6. The words "caliper", "rotor" and "fluid" each appear, spelled exactly like that.
+7. Each line reads as a sensible English sentence about brake work.
+````
+
+**Grading**
+
+- exactly 5 lines
+- first letters spell BRAKE
+- every line is exactly 40 characters
+- every line has exactly 7 words
+- only letters, single spaces and a final period
+- the letter s never appears
+- no word is used twice
+- contains caliper, rotor and fluid
+
+## F09 — Shortest project schedule with shared resources (`json`)
+
+**Prompt**
+
+````text
+Schedule 11 tasks to finish the project in the fewest possible hours.
+
+| Task | Hours | Workers | Needs crane | Needs a test bench | Must wait for |
+|---|---:|---:|---|---|---|
+| T1 | 5 | 2 | yes | no | - |
+| T2 | 4 | 2 | no | no | T1 |
+| T3 | 3 | 2 | yes | no | T1, T2 |
+| T4 | 6 | 3 | yes | yes | T3 |
+| T5 | 2 | 3 | no | yes | - |
+| T6 | 2 | 3 | no | yes | T1, T5 |
+| T7 | 4 | 2 | no | yes | T5 |
+| T8 | 5 | 2 | no | yes | T6 |
+| T9 | 2 | 1 | yes | yes | - |
+| T10 | 5 | 2 | yes | yes | T6, T7 |
+| T11 | 5 | 1 | no | no | T4, T10 |
+
+Rules:
+- There are 4 workers, 1 crane and 2 test benches. A task holds everything it needs for its whole duration.
+- At no moment may the running tasks together need more than is available.
+- A task may start only when every task it must wait for has finished. Something released at hour h can be reused at hour h.
+- Tasks run without interruption and start at whole hours, beginning at hour 0.
+
+Find a schedule with the smallest possible finish time. Any schedule that reaches the true minimum is accepted.
+
+Return JSON with all 11 tasks:
+{"tasks":[{"task":"T1","start":0}],"makespan":0}
+
+Answer with one JSON object only. Use JSON numbers (no units, no quotes, no thousands separators) for numeric fields, true/false for booleans, and null where null is required.
+````
+
+**Grading**
+
+- schedule is valid and has the minimum finish time (weight 3)
+- reported makespan is right
 
 ---
 
@@ -2579,3 +3288,110 @@ Answer with one JSON object only. Use JSON numbers (no units, no quotes, no thou
 - answers[q=Q9].status enum 'ANSWER'
 - answers[q=Q9].value num 0.036 ±0.0005
 - answers[q=Q9].source enum 'TSB-32'
+
+## G07 — Championship standings under a full rulebook (`json`)
+
+**Prompt**
+
+````text
+Work out the final championship from twelve rounds.
+
+| Round | Finishing order on the road | Retired | Disqualified after the race | Pole | Fastest lap | Places lost to penalties |
+|---:|---|---|---|---|---|---|
+| 1 | Hart, Ibsen, Ames, Egan, Gale, Cruz, Diaz, Jung, Frey, Boyd | - | - | Cruz | Hart | Diaz 3, Gale 1 |
+| 2 | Boyd, Ames, Gale, Frey, Diaz, Ibsen, Egan, Cruz | Hart, Jung | Ames | Ames | Ames | Boyd 3, Gale 3 |
+| 3 | Ames, Ibsen, Diaz, Egan, Hart, Frey, Boyd, Gale | Jung, Cruz | - | Hart | Gale | Egan 1 |
+| 4 | Boyd, Ames, Frey, Diaz, Jung, Ibsen, Cruz, Gale, Hart | Egan | - | Cruz | Frey | Hart 2 |
+| 5 | Cruz, Hart, Ames, Gale, Boyd, Diaz, Egan, Frey, Ibsen, Jung | - | Gale | Ames | Ames | Egan 2, Diaz 2 |
+| 6 | Ibsen, Ames, Jung, Cruz, Diaz, Gale, Boyd, Frey, Egan | Hart | - | Jung | Gale | Frey 2 |
+| 7 | Ames, Gale, Boyd, Jung, Diaz, Cruz, Frey, Egan, Hart, Ibsen | - | - | Diaz | Cruz | Jung 1 |
+| 8 | Jung, Egan, Ibsen, Boyd, Hart, Frey, Cruz, Ames, Gale | Diaz | Ibsen | Boyd | Jung | - |
+| 9 | Boyd, Ibsen, Frey, Cruz, Hart, Gale, Egan, Diaz, Ames | Jung | - | Egan | Ibsen | - |
+| 10 | Cruz, Frey, Egan, Diaz, Boyd, Hart, Gale, Ames | Ibsen, Jung | - | Diaz | Egan | Hart 2 |
+| 11 | Cruz, Jung, Ames, Gale, Frey, Boyd, Diaz, Ibsen | Egan, Hart | Ames | Gale | Diaz | Cruz 5, Frey 2 |
+| 12 | Cruz, Egan, Ibsen, Gale, Diaz, Hart, Jung, Boyd, Frey | Ames | - | Cruz | Ibsen | Frey 1 |
+
+Teams: Apex = Ames and Frey; Bolt = Boyd and Gale; Crest = Cruz and Jung; Dart = Diaz and Hart; Echo = Egan and Ibsen.
+
+Rulebook:
+1. Classified drivers score 15, 12, 10, 8, 6, 5, 4, 3, 2, 1 points for 1st to 10th. Retired drivers are not classified.
+2. A disqualified driver is removed from the classification and everyone behind moves up. That driver scores nothing at all in that round.
+3. Place penalties are applied after disqualifications. A driver with a penalty of n moves down n places, or to last classified if there are fewer than n drivers behind, and the drivers passed move up. If a round has two penalties, apply first the one for the driver who was ahead in the order after disqualifications.
+4. Pole earns 1 bonus point, but only if that driver is classified in that round.
+5. Fastest lap earns 1 bonus point, but only if that driver is in the top 6 of the final classification of that round (after rules 2 and 3). Lost bonus points are not passed to anyone else.
+6. Rounds 4 and 9 were shortened: points for finishing position are halved (halves are kept, not rounded). In round 12, points for finishing position are doubled. Bonus points are never halved or doubled.
+7. Each driver drops their three lowest-scoring rounds. Round 12 and any round from which the driver was disqualified can never be dropped; a retirement can.
+8. After the drops, each disqualification also costs the driver 5 points.
+9. Ties on points are broken by the most 1st places, then the most 2nd places, and so on. These count final classified positions in all twelve rounds, including dropped ones.
+10. A team's total is the sum of both drivers' points from all twelve rounds, without any drops or the 5-point deductions. But a team scores nothing in a round in which either of its drivers was disqualified.
+
+Return JSON, with the drivers from champion to last:
+{"final_order":["name"],"totals":{"Ames":0,"Boyd":0,"Cruz":0,"Diaz":0,"Egan":0,"Frey":0,"Gale":0,"Hart":0,"Ibsen":0,"Jung":0},"team_totals":{"Apex":0,"Bolt":0,"Crest":0,"Dart":0,"Echo":0}}
+
+Answer with one JSON object only. Use JSON numbers (no units, no quotes, no thousands separators) for numeric fields, true/false for booleans, and null where null is required.
+````
+
+**Grading**
+
+- final_order list ['Cruz', 'Boyd', 'Egan', 'Diaz', 'Ibsen', 'Jung', 'Frey', 'Hart', 'Gale', 'Ames']
+- totals.Ames num 60.0 ±0.001
+- totals.Boyd num 76.0 ±0.001
+- totals.Cruz num 96.0 ±0.001
+- totals.Diaz num 76.0 ±0.001
+- totals.Egan num 76.0 ±0.001
+- totals.Frey num 65.0 ±0.001
+- totals.Gale num 63.0 ±0.001
+- totals.Hart num 64.0 ±0.001
+- totals.Ibsen num 75.0 ±0.001
+- totals.Jung num 65.0 ±0.001
+- team_totals.Apex num 132.0 ±0.001
+- team_totals.Bolt num 153.0 ±0.001
+- team_totals.Crest num 168.0 ±0.001
+- team_totals.Dart num 142.5 ±0.001
+- team_totals.Echo num 150.5 ±0.001
+
+## G08 — True, false or cannot be determined (`json`)
+
+**Prompt**
+
+````text
+Six cars (Audi, Buick, Chevy, Dodge, Fiat, Honda) are in bays numbered 1 to 6, one car per bay. Six technicians (Ana, Ben, Cal, Dee, Eli, Fay) each work in a different one of those bays, on the car that is there. Bays are adjacent when their numbers differ by 1.
+
+Known facts:
+1. The Audi is in a lower-numbered bay than the Dodge.
+2. The Buick and the Honda are in adjacent bays.
+3. The Fiat is not in bay 1 or bay 6.
+4. The Chevy and the Audi are not in adjacent bays.
+5. Exactly one of these is true: the Dodge is in bay 6; the Chevy is in bay 1.
+6. Ana is in an even-numbered bay and is not working on the Honda.
+7. Ben is in a lower-numbered bay than Cal.
+8. Dee's and Eli's bay numbers differ by exactly 2.
+9. Cal is working on the Fiat.
+10. Fay is in a higher-numbered bay than the Buick.
+11. If Dee is working on the Audi, then Ben is in bay 1.
+12. Eli is working on either the Chevy or the Dodge.
+
+Several arrangements fit all of these facts. For each statement below answer TRUE if it holds in every arrangement that fits, FALSE if it holds in none, or UNDETERMINED if it holds in some but not all.
+
+1. The Fiat is in bay 3.
+2. The Audi is in a lower-numbered bay than the Fiat.
+3. Ben is in bay 1.
+4. The Dodge is in bay 6.
+5. Ana is working on the Dodge.
+6. Ben is in a lower-numbered bay than Ana.
+7. Eli is working on the Chevy.
+8. The Honda is in bay 6.
+9. Fay is in a higher-numbered bay than Ben.
+10. Cal and Ana are in adjacent bays.
+11. Dee is working on the Dodge.
+12. The Audi is in bay 2.
+
+Return JSON with the 12 answers in order:
+{"answers":["TRUE | FALSE | UNDETERMINED"]}
+
+Answer with one JSON object only. Use JSON numbers (no units, no quotes, no thousands separators) for numeric fields, true/false for booleans, and null where null is required.
+````
+
+**Grading**
+
+- answers list ['FALSE', 'UNDETERMINED', 'UNDETERMINED', 'TRUE', 'UNDETERMINED', 'TRUE', 'UNDETERMINED', 'FALSE', 'TRUE', 'UNDETERMINED', 'UNDETERMINED', 'FALSE']

@@ -30,6 +30,16 @@ def _ensure_exports(code: str, names: list[str]) -> str:
 
 
 def grade_item(item, text: str | None) -> dict:
+    """Score 0-1. Items flagged exact (the ultra tier) are all-or-nothing: anything short of
+    fully correct scores 0, and the fraction that was right is kept in "partial"."""
+    r = _grade(item, text)
+    if item.get("exact"):
+        r["partial"] = r["score"]
+        r["score"] = 1.0 if r["score"] > 1 - 1e-9 else 0.0
+    return r
+
+
+def _grade(item, text: str | None) -> dict:
     text = text or ""
     kind = item["kind"]
     if kind == "json":

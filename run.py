@@ -25,9 +25,9 @@ import urllib.error
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-from lqg import GRADER_VERSION, client, privacy, report, sandbox, visual  # noqa: E402
+from lqg import GRADER_VERSION, claude_code, client, notify, privacy, report, sandbox, visual  # noqa: E402
 from lqg.grade import grade_item, prompt_text  # noqa: E402
-from suite import load, suite_hash  # noqa: E402
+from suite import TIERS, load, suite_hash  # noqa: E402
 
 RESULTS = os.path.join(HERE, "results")
 COMMON_EFFORTS = ["none", "minimal", "low", "medium", "high", "xhigh"]
@@ -49,6 +49,22 @@ def connect(url, port, a):
         except ConnectionError as e:
             sys.exit(str(e))
     sys.exit("giving up after 3 rejected keys")
+
+
+def parse_tiers(text):
+    parts = [t for t in re.split(r"[,\s+]+", text.strip().lower()) if t]
+    return list(TIERS) if "all" in parts else [t for t in TIERS if t in parts]
+
+
+def tier_error(text):
+    parts = [t for t in re.split(r"[,\s+]+", text.strip().lower()) if t]
+    if parts and all(t in TIERS or t == "all" for t in parts):
+        return None
+    return f"choose {', '.join(TIERS)}, all, or a mix like core,hard"
+
+
+def default_max_tokens(items):
+    return 65536 if any(i["tier"] == "ultra" for i in items) else 32768
 
 
 def ask(q, default=None, validate=None):
@@ -92,13 +108,62 @@ def slug(s):
 
 
 # ------------------------------------------------------------------ run
+def pick_claude(a):
+    """Choose a Claude model and make one tiny request: proves the login works and gives the exact model name."""
+    if a.extra_body:
+        sys.exit("--extra-body does not work with claude-code")
+    model = a.model
+    if not model:
+        for n, i in enumerate(claude_code.MODELS, 1):
+            print(f"  {n}. {i}")
+        pick = ask("Model number", "1", lambda x: None if x.isdigit() and 1 <= int(x) <= len(claude_code.MODELS) else "pick a listed number")
+        model = claude_code.MODELS[int(pick) - 1]
+    print("checking the Claude Code login …", flush=True)
+    try:
+        return claude_code.chat(model, "Reply with OK.", effort="low", timeout=120)["served_model"] or model
+    except (OSError, claude_code.PlanLimit) as e:
+        sys.exit(f"Claude Code is not ready: {e}\nTo sign in, start `claude` and enter /login.")
+
+
 def cmd_run(a):
+    if notify.target_error(a.ntfy):
+        sys.exit(f"--ntfy: {notify.target_error(a.ntfy)}")
+    a.ntfy_target = None  # set once the questions are answered
+    try:
+        title, message, ok = run_suite(a)
+    except Exception as e:
+        send_notification(a, "LLM Quality Grader: run stopped", f"Stopped by an error ({type(e).__name__}). See the terminal.", False)
+        raise
+    send_notification(a, title, message, ok)
+
+
+def send_notification(a, title, message, ok):
+    if not a.ntfy_target:
+        return
+    err = notify.send(a.ntfy_target, title, message, ok, os.environ.get("LQG_NTFY_TOKEN"))
+    print(f"warning: could not send the ntfy notification: {err}" if err else "ntfy notification sent")
+
+
+def ask_ntfy(a):
+    """--ntfy wins; otherwise ask, offering LQG_NTFY as the default."""
+    text = a.ntfy if a.ntfy is not None else ask(
+        "ntfy.sh topic to notify when the run is done (or the full topic URL on your own server; 'none' = off)",
+        os.environ.get("LQG_NTFY") or "none", notify.target_error)
+    try:
+        a.ntfy_target = notify.parse_target(text)
+    except ValueError as e:
+        sys.exit(f"ntfy topic: {e}")
+
+
+def run_suite(a):
     if a.unsafe_no_sandbox:
         sandbox.UNSAFE_NO_SANDBOX = True
     try:
         tools = sandbox.require_toolchains()
     except sandbox.ToolchainError as e:
         sys.exit(f"cannot grade code items: {e}")
+    if a.tier and tier_error(a.tier):
+        sys.exit(f"--tier: {tier_error(a.tier)}")
     items = load()
     if a.only:
         keep = {x.strip().upper() for x in a.only.split(",")}
@@ -109,8 +174,11 @@ def cmd_run(a):
         with open(os.path.join(rdir, "meta.json")) as f:
             meta = json.load(f)
         model, effort, n_runs = meta["model"], meta["effort"], meta["n_runs"]
+        claude = meta.get("provider") == claude_code.NAME
         base = privacy.load_endpoints().get(meta["label"])
-        if not base:
+        if claude:
+            base = None
+        elif not base:
             url = a.url or ask("Model server URL or host for this result (not stored in results/)")
             port = a.port if a.port is not None else ask("Port (blank = from URL / scheme default)", "")
             base, _ = connect(url, port, a)
@@ -122,11 +190,21 @@ def cmd_run(a):
         extra = s.get("extra_body")
         if meta.get("only"):
             items = [i for i in items if i["id"] in set(meta["only"])]
+        else:  # results from before the ultra tier existed asked core + hard
+            items = [i for i in items if i["tier"] in (meta.get("tiers") or ("core", "hard"))]
+        ask_ntfy(a)
         print(f"resuming {rdir}: {model} effort={effort or 'default'} runs={n_runs}")
     else:
-        url = a.url or ask("Model server URL or host (e.g. llm-box.example.net or http://127.0.0.1)")
-        port = a.port if a.port is not None else ask("Port (blank = from URL / scheme default)", "")
-        base, models = connect(url, port, a)
+        url = a.url or ask("Model server URL or host (e.g. llm-box.example.net or http://127.0.0.1), "
+                           "or claude-code to test Claude with your Claude Code login")
+        claude = claude_code.is_target(url)
+        if claude:
+            a.model = pick_claude(a)
+            a.temperature = a.seed = None
+            base, models = None, [{"id": a.model, "owned_by": "Claude Code", "capabilities": {"reasoning_efforts": claude_code.EFFORTS}}]
+        else:
+            port = a.port if a.port is not None else ask("Port (blank = from URL / scheme default)", "")
+            base, models = connect(url, port, a)
         ids = [m.get("id") for m in models]
         if a.model:
             model = a.model
@@ -142,7 +220,17 @@ def cmd_run(a):
         choices = ["default"] + list(efforts)
         effort = a.effort or ask(f"Reasoning level ({' / '.join(choices)}; 'default' sends nothing)", "default",
                                  lambda x: None if x in choices else f"choose one of {choices}")
+        if claude and effort not in choices:
+            sys.exit(f"--effort: choose one of {choices}")
         effort = None if effort == "default" else effort
+        if not a.only:
+            counts = {t: sum(1 for i in items if i["tier"] == t) for t in TIERS}
+            tiers = parse_tiers(a.tier or ask(
+                "Question set: " + " / ".join(f"{t} ({counts[t]})" for t in TIERS) + f" / all ({len(items)}), or a mix like core,hard",
+                "all", tier_error))
+            items = [i for i in items if i["tier"] in tiers]
+        else:
+            tiers = None
         n_runs = a.runs or int(ask("Number of runs", "3", lambda x: None if x.isdigit() and int(x) >= 1 else "integer >= 1"))
         if a.concurrency is None:
             a.concurrency = int(ask("Concurrent requests (1 = cleanest timing; higher finishes sooner if the server supports it)", "1",
@@ -150,25 +238,28 @@ def cmd_run(a):
         if a.concurrency < 1:
             sys.exit("--concurrency must be at least 1")
         if a.max_tokens is None:
-            a.max_tokens = int(ask("Max output tokens per answer, reasoning included", "32768",
+            a.max_tokens = int(ask("Max output tokens per answer, reasoning included",
+                                   str(default_max_tokens(items)),
                                    lambda x: None if x.isdigit() and int(x) >= 1 else "integer >= 1"))
         notes = a.notes
         if notes is None:
             notes = ask("Notes shown in the report and image (quantization, GPU, backend, anything; blank = none)", "") or None
+        ask_ntfy(a)
         extra = json.loads(a.extra_body) if a.extra_body else None
         stamp = time.strftime("%Y%m%d-%H%M%S")
         rdir = os.path.join(a.out or RESULTS, f"{stamp}_{slug(model)}_{effort or 'default'}")
         os.makedirs(rdir, exist_ok=True)
-        privacy.save_endpoint(os.path.basename(rdir), base)
-        meta = {"label": os.path.basename(rdir), "model": model, "model_info": info,
+        if base:
+            privacy.save_endpoint(os.path.basename(rdir), base)
+        meta = {"label": os.path.basename(rdir), "model": model, "model_info": info, "provider": claude_code.NAME if claude else None,
                 "effort": effort, "n_runs": n_runs, "notes": notes,
                 "settings": {"max_tokens": a.max_tokens, "temperature": a.temperature, "seed": a.seed,
                              "timeout": a.timeout, "concurrency": a.concurrency, "extra_body": extra},
                 "only": [i["id"] for i in items] if a.only else None,
-                "suite_hash": suite_hash(load()), "grader": GRADER_VERSION, "toolchain": toolchain_versions(tools),
+                "tiers": tiers, "suite_hash": suite_hash(items), "grader": GRADER_VERSION, "toolchain": toolchain_versions(tools),
                 "started": time.strftime("%Y-%m-%d %H:%M:%S"), "run_timing": []}
         write_json(os.path.join(rdir, "meta.json"), meta, privacy.sensitive_terms([base]))
-        print(f"\n{len(items)} prompts × {n_runs} run(s) · {model} · effort={effort or 'default'} · {base}\n→ {rdir}\n")
+        print(f"\n{len(items)} prompts × {n_runs} run(s) · {model} · effort={effort or 'default'} · {base or 'Claude Code login'}\n→ {rdir}\n")
 
     terms = privacy.sensitive_terms([base])
     resp_path = os.path.join(rdir, "responses.jsonl")
@@ -181,21 +272,31 @@ def cmd_run(a):
                     if not r.get("error"):
                         done[(r["run"], r["id"])] = r
     lock = threading.Lock()
+    limit = []  # set when the Claude plan's usage limit is hit: stop asking, keep what we have
 
     def one(run, it):
         last = None
+        if limit:
+            return {"run": run, "id": it["id"], "answer": "", "error": "not asked: usage limit reached"}
         for attempt in range(3):
             try:
-                res = client.chat(base, model, prompt_text(it), effort=effort, max_tokens=a.max_tokens,
+                res = claude_code.chat(model, prompt_text(it), effort=effort, max_tokens=a.max_tokens,
+                                       timeout=a.timeout) if claude else client.chat(base, model, prompt_text(it), effort=effort, max_tokens=a.max_tokens,
                                   temperature=a.temperature, seed=a.seed, extra_body=extra, api_key=a.api_key,
                                   timeout=a.timeout)
                 return {"run": run, "id": it["id"], **res, "error": None}
+            except claude_code.PlanLimit as e:
+                limit.append(str(e))
+                last = f"usage limit reached: {e}"
+                break
             except (urllib.error.URLError, OSError, ValueError, KeyError) as e:
                 last = f"{type(e).__name__}: {e}"
                 time.sleep(3 * (attempt + 1))
         return {"run": run, "id": it["id"], "answer": "", "error": last}
 
     for run in range(1, n_runs + 1):
+        if limit:
+            break
         todo = [it for it in items if (run, it["id"]) not in done]
         if not todo:
             continue
@@ -228,10 +329,22 @@ def cmd_run(a):
     missing = [(r, i["id"]) for r in range(1, n_runs + 1) for i in items if (r, i["id"]) not in done]
     meta["finished"] = time.strftime("%Y-%m-%d %H:%M:%S")
     write_json(os.path.join(rdir, "meta.json"), meta, terms)
+    if limit:  # a score with most answers missing would mislead, so do not grade yet
+        text = f"{len(done)} of {n_runs * len(items)} answers saved. Your Claude plan's usage limit was reached: {limit[0]}"
+        print(f"\n{text}\nNot graded yet. When the limit resets, continue with: python3 run.py run --resume {rdir}")
+        return f"Paused: {model} ({effort or 'default'})", privacy.scrub_text(text, terms), False
     if missing:
         print(f"\n{len(missing)} request(s) failed after retries; they score 0. Resume with: python3 run.py run --resume {rdir}")
+    lines = [f"{len(items)} questions × {n_runs} run(s)"]
     if not a.no_grade:
-        grade_dir(rdir, a.jobs)
+        S = grade_dir(rdir, a.jobs)
+        lines.insert(0, f"Overall {S['overall']['median']:.1f}" + "".join(
+            f" · {t} {S['per_tier'][t]['median']:.1f}" for t in S.get("tiers", [])))
+        lines[-1] += f" · {report.fmt_dur(S['usage']['wall_clock_s']['median'])} per run"
+    if missing:
+        lines.append(f"{len(missing)} request(s) failed; use --resume to retry them")
+    title = f"{'Finished with errors' if missing else 'Finished'}: {model} ({effort or 'default'})"
+    return privacy.scrub_text(title, terms), privacy.scrub_text("\n".join(lines), terms), not missing
 
 
 # ------------------------------------------------------------------ grade
@@ -254,13 +367,16 @@ def grade_dir(rdir, jobs=None):
     items = {i["id"]: i for i in load()}
     if meta.get("only"):
         items = {k: v for k, v in items.items() if k in set(meta["only"])}
-    if meta.get("suite_hash") != suite_hash(load()):
-        print(f"note: answers were collected with suite {meta.get('suite_hash')}, grading with {suite_hash(load())}")
+    else:
+        items = {k: v for k, v in items.items() if v["tier"] in (meta.get("tiers") or ("core", "hard"))}
     responses = load_responses(rdir)
     asked = {r["id"] for r in responses}
     if not meta.get("only") and asked and not asked >= set(items):
-        print(f"note: grading the {len(asked & set(items))} items that were asked (the suite now has {len(items)})")
+        print(f"note: grading the {len(asked & set(items))} items that were asked (of {len(items)})")
         items = {k: v for k, v in items.items() if k in asked}
+    graded_hash = suite_hash([items[k] for k in sorted(items)])  # identifies exactly the questions graded
+    if meta.get("suite_hash") != graded_hash:
+        print(f"note: answers were collected with question set {meta.get('suite_hash')}, grading as {graded_hash}")
     by_key = {(r["run"], r["id"]): r for r in responses}
     tasks = [(run, iid) for run in range(1, meta["n_runs"] + 1) for iid in items]
     print(f"grading {len(tasks)} answers …", flush=True)
@@ -273,7 +389,7 @@ def grade_dir(rdir, jobs=None):
     with cf.ThreadPoolExecutor(jobs or os.cpu_count() or 2) as ex:
         for t, res in ex.map(g, tasks):
             out[t] = res
-    scores = {"grader": GRADER_VERSION, "suite_hash": suite_hash(load()),
+    scores = {"grader": GRADER_VERSION, "suite_hash": graded_hash,
               "items": {i: {"category": v["category"], "title": v["title"], "kind": v["kind"], "tier": v.get("tier", "core")} for i, v in items.items()},
               "runs": [{"run": run, "items": {iid: out[(run, iid)] for iid in items}}
                        for run in range(1, meta["n_runs"] + 1)]}
@@ -462,7 +578,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd")
     r = sub.add_parser("run", help="query a model and grade (default)")
-    r.add_argument("--url", help="server URL or host; scheme optional (https tried first)")
+    r.add_argument("--url", help="server URL or host; scheme optional (https tried first); or claude-code for Claude through your Claude Code login")
     r.add_argument("--port", help="port (overrides any port in --url)")
     r.add_argument("--effort", help="reasoning level, or 'default' to send none")
     r.add_argument("--runs", type=int, help="number of full passes over the suite")
@@ -471,7 +587,7 @@ def main():
                    help="bearer token if the server needs one (or set LQG_API_KEY / OPENAI_API_KEY); "
                         "asked for interactively on HTTP 401/403; never written to disk")
     r.add_argument("--max-tokens", type=int, default=None,
-                   help="output token limit per answer, reasoning included (default 32768; asked for interactively)")
+                   help="output token limit per answer, reasoning included (default 32768, or 65536 with ultra; asked for interactively)")
     r.add_argument("--temperature", type=float, default=0.0)
     r.add_argument("--seed", type=int, default=42)
     r.add_argument("--timeout", type=int, default=1800, help="per-request timeout (s)")
@@ -479,6 +595,9 @@ def main():
                    help="parallel requests (default 1 = cleanest timing; asked for interactively)")
     r.add_argument("--extra-body", help='JSON merged into every request, e.g. \'{"chat_template_kwargs":{"enable_thinking":true}}\'')
     r.add_argument("--notes", help="free text stored with the result (quantization, GPU, backend …)")
+    r.add_argument("--ntfy", metavar="TOPIC", help="send an ntfy notification when done: a topic on ntfy.sh, a full topic URL, "
+                                                   "or none (asked for interactively; default from LQG_NTFY)")
+    r.add_argument("--tier", help="question set: core, hard, ultra, all, or a mix like core,hard (asked for interactively)")
     r.add_argument("--only", help="comma-separated item IDs")
     r.add_argument("--out", help="results root directory")
     r.add_argument("--resume", help="continue an interrupted result directory")

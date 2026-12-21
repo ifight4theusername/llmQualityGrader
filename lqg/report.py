@@ -29,7 +29,7 @@ def fmt_pct(x):
     return "—" if x is None else f"{x:.1f}"
 
 
-TIERS = ("core", "hard")
+TIERS = ("core", "hard", "ultra")
 
 
 def tier_of(item_meta):
@@ -147,7 +147,7 @@ def summarize(meta, responses, scores):
                 grader=scores.get("grader"))
     return {
         "meta": {k: meta.get(k) for k in ("collected_suite_hash", "label", "model", "effort", "n_runs", "started", "finished",
-                                          "suite_hash", "grader", "settings", "model_info", "served_model",
+                                          "suite_hash", "grader", "settings", "provider", "model_info", "served_model",
                                           "system_fingerprint", "notes", "toolchain")},
         "categories": cats,
         "n_items": len(items),
@@ -183,7 +183,7 @@ def model_details_rows(m):
         ("Model", f"`{m.get('model')}`" + (f" (server reports `{m['served_model']}`)" if m.get("served_model") and m.get("served_model") != m.get("model") else "")),
         ("Reasoning effort", f"`{m.get('effort') or 'server default'}`"),
         ("Runs", str(m.get("n_runs"))),
-        ("Sampling", f"temperature={s.get('temperature')}, seed={s.get('seed')}, max_tokens={s.get('max_tokens')}, concurrency={s.get('concurrency')}"),
+        ("Sampling", f"temperature={shown(s.get('temperature'))}, seed={shown(s.get('seed'))}, max_tokens={s.get('max_tokens')}, concurrency={s.get('concurrency')}"),
     ]
     if s.get("extra_body"):
         rows.append(("Extra request body", f"`{json.dumps(s['extra_body'])}`"))
@@ -223,7 +223,7 @@ def render_report(S):
     out.append(row("**Overall** (item mean)", S["n_items"], S["overall"]))
     for t in S.get("tiers", []):
         k = sum(1 for v in S["items_meta"].values() if tier_of(v) == t)
-        out.append(row(f"{t.capitalize()} tier", k, S["per_tier"][t]))
+        out.append(row(f"{t.capitalize()} tier" + (" (all-or-nothing)" if t == "ultra" else ""), k, S["per_tier"][t]))
     for c in S["categories"]:
         k = sum(1 for v in S["items_meta"].values() if v["category"] == c)
         out.append(row(c, k, S["per_category"][c]))
@@ -322,6 +322,10 @@ def render_comparison(sums):
 
 
 # ------------------------------------------------------------------ leaderboard
+def shown(v):
+    return "not set" if v is None else v
+
+
 def leaderboard_rows(sums):
     """One row per model configuration, best median first.
 
@@ -331,7 +335,7 @@ def leaderboard_rows(sums):
     groups = {}
     for _, s in sums:
         m, st = s["meta"], s["meta"].get("settings") or {}
-        key = json.dumps([m.get("model"), m.get("effort"), " ".join((m.get("notes") or "").split()),
+        key = json.dumps([m.get("model"), m.get("provider"), m.get("effort"), " ".join((m.get("notes") or "").split()),
                           [st.get(k) for k in ("max_tokens", "temperature", "seed", "extra_body", "concurrency")],
                           m.get("suite_hash"), m.get("grader"), sorted(s["items"])], sort_keys=True)
         groups.setdefault(key, []).append(s)
@@ -341,7 +345,7 @@ def leaderboard_rows(sums):
         m = ss[0]["meta"]
         scores = [r["overall"] for r in runs]
         rows.append({
-            "model": m.get("model"), "effort": m.get("effort") or "default", "notes": m.get("notes") or "",
+            "model": (m.get("model") or "") + (" (Claude Code)" if m.get("provider") else ""), "effort": m.get("effort") or "default", "notes": m.get("notes") or "",
             "concurrency": (m.get("settings") or {}).get("concurrency"),
             "suite": m.get("suite_hash"), "grader": m.get("grader"), "n_items": ss[0]["n_items"],
             "sessions": len(ss), "n_runs": len(runs), "scores": scores, "score": med(scores),
@@ -369,12 +373,12 @@ def render_leaderboard(rows):
            f"Generated {time.strftime('%Y-%m-%d %H:%M')}. One row per model configuration. Score, output tokens and time "
            "are medians per run; tokens include reasoning.", ""]
     out += [f"> **Warning:** {w}\n" for w in leaderboard_warnings(rows)]
-    out += ["| Rank | Model | Effort | Score | Each run | Core | Hard | Output tokens | Time | Runs | Items | Concurrency | Errors | Hit token limit | Notes |",
-            "|---:|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
+    out += ["| Rank | Model | Effort | Score | Each run | Core | Hard | Ultra | Output tokens | Time | Runs | Items | Concurrency | Errors | Hit token limit | Notes |",
+            "|---:|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
     for r in rows:
         n = f"{r['n_runs']}" + (f" ({r['sessions']} sessions)" if r["sessions"] > 1 else "")
         out.append(f"| {r['rank']} | {md_cell(r['model'])} | {r['effort']} | **{fmt_pct(r['score'])}** | "
-                   f"{' · '.join(map(fmt_pct, r['scores']))} | {fmt_pct(r['tiers']['core'])} | {fmt_pct(r['tiers']['hard'])} | "
+                   f"{' · '.join(map(fmt_pct, r['scores']))} | {fmt_pct(r['tiers']['core'])} | {fmt_pct(r['tiers']['hard'])} | {fmt_pct(r['tiers']['ultra'])} | "
                    f"{fmt_int(r['tokens'])} | {fmt_dur(r['time_s'])} | {n} | {r['n_items']} | {r['concurrency']} | "
                    f"{r['errors']} | {r['truncated']} | {md_cell(r['notes'])} |")
     return "\n".join(out) + "\n"

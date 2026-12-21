@@ -12,6 +12,8 @@ import re
 import socket
 import urllib.parse
 
+from lqg import claude_code
+
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOCAL = os.path.join(HERE, ".local")
 ENDPOINTS = os.path.join(LOCAL, "endpoints.json")
@@ -63,7 +65,7 @@ def add_secret(value):
 
 
 def sensitive_terms(extra_urls=()) -> list[str]:
-    terms = {s.lower() for s in SECRETS}
+    terms = {s.lower() for s in SECRETS} | claude_code.account_terms()
     for url in list(extra_urls) + list(load_endpoints().values()):
         if url:
             terms |= _host_terms(url)
