@@ -60,7 +60,7 @@ Each result goes to `results/<timestamp>_<model>_<effort>/`:
 | `meta.json` | model + everything the server reports about it (backend, context length, supported efforts, VRAM…), settings, per-run wall clock, suite hash, grader version, toolchain versions. **No endpoint.** |
 | `responses.jsonl` | every raw answer + reasoning text, tokens (prompt/completion/reasoning), latency, finish reason |
 | `scores.json` | per run, per item: score and every check/test result |
-| `summary.json` / `report.md` | overall, per-tier and per-category **average + each run's score + spread**, usage as the median run (tokens, wall clock, tok/s, latency, errors, truncations), per-item scores, and which checks were missed |
+| `summary.json` / `report.md` | overall, per-tier and per-category **average + each run's score + spread**, average usage per run (tokens, wall clock, tok/s, latency, errors, truncations), per-item scores, and which checks were missed |
 | `card.png` / `card.svg` | a shareable one-image summary: score tiles, per-category bars (average) with a dot and the score for each run, usage, and the lowest-scoring items |
 
 ## Testing Claude with your Claude Code login
@@ -118,7 +118,7 @@ PNG rendering uses headless Chromium if installed, else `cairosvg`. If neither i
 
 ## How runs are combined
 
-**Scores are averaged** over the runs, everywhere: overall, per tier, per category and per item. Every run counts, and the overall score always equals the average of its items. **Tokens, time and speed use the median run**, so one slow run or server hiccup can't skew them. Errors and token-limit hits are totals.
+**Everything is averaged** over the runs: scores (overall, per tier, per category and per item), tokens, time and speed. Every run counts, and the overall score always equals the average of its items. Each run's own figures are listed next to the average, so an unusual run is easy to spot. Errors and token-limit hits are totals.
 
 ## Determinism
 

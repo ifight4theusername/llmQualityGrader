@@ -287,14 +287,15 @@ class TestAveraging(unittest.TestCase):
                 "run_timing": [{"run": k, "wall_clock_s": w} for k, w in ((1, 60.0), (2, 61.0), (3, 6000.0))]}
         return summarize(meta, resp, scores)
 
-    def test_scores_average_and_usage_uses_the_median(self):
+    def test_scores_and_usage_are_averaged(self):
         from lqg.report import avg
         S = self.make()
         for a in (S["overall"], S["balanced"], S["per_tier"]["ultra"], S["per_category"]["A. X"]):
             self.assertAlmostEqual(avg(a), 100 / 3)
             self.assertNotIn("median", a)
         self.assertAlmostEqual(avg(S["items"]["A01"]), 1 / 3)
-        self.assertEqual((S["usage"]["wall_clock_s"]["median"], S["usage"]["completion_tokens"]["median"]), (61.0, 20))
+        self.assertAlmostEqual(avg(S["usage"]["wall_clock_s"]), 6121 / 3)
+        self.assertAlmostEqual(avg(S["usage"]["completion_tokens"]), 310)
 
     def test_every_output_shows_the_average(self):
         from lqg import report, visual
@@ -302,10 +303,14 @@ class TestAveraging(unittest.TestCase):
         rows = report.leaderboard_rows([("m", S)])
         self.assertAlmostEqual(rows[0]["score"], 100 / 3)
         self.assertAlmostEqual(rows[0]["tiers"]["ultra"], 100 / 3)
+        self.assertAlmostEqual(rows[0]["tokens"], 310)
+        self.assertAlmostEqual(rows[0]["time_s"], 6121 / 3)
         for text in (report.render_report(S), report.render_comparison([("m", S)]), report.render_leaderboard(rows),
                      report.terminal_summary(S), visual.result_card_svg(S), visual.comparison_card_svg([("m", S)]),
                      visual.leaderboard_card_svg(rows)):
             self.assertIn("33.3", text)
+            self.assertIn("310", text)
+            self.assertNotIn("median", text.lower())
 
     def test_summaries_saved_with_medians_are_averaged_too(self):
         from lqg.report import avg

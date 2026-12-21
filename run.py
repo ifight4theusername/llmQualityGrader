@@ -340,7 +340,7 @@ def run_suite(a):
         S = grade_dir(rdir, a.jobs)
         lines.insert(0, f"Overall {report.avg(S['overall']):.1f}" + "".join(
             f" · {t} {report.avg(S['per_tier'][t]):.1f}" for t in S.get("tiers", [])))
-        lines[-1] += f" · {report.fmt_dur(S['usage']['wall_clock_s']['median'])} per run"
+        lines[-1] += f" · {report.fmt_dur(report.avg(S['usage']['wall_clock_s']))} per run"
     if missing:
         lines.append(f"{len(missing)} request(s) failed; use --resume to retry them")
     title = f"{'Finished with errors' if missing else 'Finished'}: {model} ({effort or 'default'})"

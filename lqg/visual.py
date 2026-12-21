@@ -137,9 +137,9 @@ def result_card_svg(S):
     tiles = [("Overall" + of("average"), fmt_pct(avg(S["overall"])), _runs(S["overall"]))]
     for t in (S.get("tiers", []) if len(S.get("tiers", [])) > 1 else []):
         tiles.append((f"{t.capitalize()} tier" + of("average"), fmt_pct(avg(S["per_tier"][t])), _runs(S["per_tier"][t])))
-    tiles.append(("Wall clock" + of("median"), fmt_dur(U["wall_clock_s"]["median"]), _runs(U["wall_clock_s"], fmt_dur)))
-    tiles.append(("Output tokens" + of("median"), fmt_int(U["completion_tokens"]["median"]),
-                  (f"{total(U['errors'])} errors · " if total(U['errors']) else "") + f"{total(U['truncated'])} hit limit · {fmt_pct(U['tok_per_s']['median'])} tok/s"))
+    tiles.append(("Wall clock" + of("average"), fmt_dur(avg(U["wall_clock_s"])), _runs(U["wall_clock_s"], fmt_dur)))
+    tiles.append(("Output tokens" + of("average"), fmt_int(avg(U["completion_tokens"])),
+                  (f"{total(U['errors'])} errors · " if total(U['errors']) else "") + f"{total(U['truncated'])} hit limit · {fmt_pct(avg(U['tok_per_s']))} tok/s"))
     gap = 16
     tw = (W - 2 * PAD - gap * (len(tiles) - 1)) / len(tiles)
     for k, (a, b, c) in enumerate(tiles):
@@ -232,7 +232,7 @@ def comparison_card_svg(sums):
                 body.append(_t(x1 + 66, by + bar_h - 4, _run_list(a["runs"]), 12, INK2))
     yb = top + group_h * len(groups) + 44
     # usage table
-    body.append(_t(PAD, yb, "Usage (median per run; errors and limit hits are totals)", 15, INK, 600))
+    body.append(_t(PAD, yb, "Usage (average per run; errors and limit hits are totals)", 15, INK, 600))
     cols = [("Result", None), ("Wall clock", ("wall_clock_s", fmt_dur)), ("Output tokens", ("completion_tokens", fmt_int)),
             ("Tokens/s", ("tok_per_s", fmt_pct)), ("Errors", ("errors", fmt_int)), ("Hit limit", ("truncated", fmt_int))]
     cx = [PAD, PAD + 420, PAD + 560, PAD + 720, PAD + 840, PAD + 960]
@@ -246,7 +246,7 @@ def comparison_card_svg(sums):
         body.append(_t(PAD + 18, yy, _fit(f"#{n + 1} {m.get('model')} · {m.get('effort') or 'default'}", 13, 390), 13, INK))
         for (_, spec), xx in zip(cols[1:], cx[1:]):
             key, f = spec
-            body.append(_t(xx, yy, f(total(s["usage"][key]) if key in COUNT_KEYS else s["usage"][key]["median"]), 13, INK))
+            body.append(_t(xx, yy, f(total(s["usage"][key]) if key in COUNT_KEYS else avg(s["usage"][key])), 13, INK))
         if m.get("notes"):
             yy += 18
             body.append(_t(PAD + 18, yy, _fit("Notes: " + m["notes"], 12, W - 2 * PAD - 18), 12, INK2))
@@ -261,7 +261,7 @@ def comparison_card_svg(sums):
 def leaderboard_card_svg(rows):
     """One row per model configuration: name, score bar with a dot per run, tokens, time."""
     body = _header("LLM Quality Grader leaderboard",
-                   "Bar = average score (0–100) · dot = each run (tied runs are stacked) · tokens (reasoning included) and time: median run")
+                   "Bar = average score (0–100) · dot = each run (tied runs are stacked) · tokens (reasoning included) and time: average per run")
     x0, x1, xs, xtok, xtime = PAD + 410, PAD + 700, PAD + 850, PAD + 980, W - PAD
     y = 128
     for x, lab, anchor in ((PAD, "#", "start"), (PAD + 40, "Model", "start"), (xs, "Score", "end"),

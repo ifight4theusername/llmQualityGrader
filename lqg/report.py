@@ -13,7 +13,7 @@ def med(xs):
 
 
 def avg(a):
-    """A score's headline number: the mean over runs. Works on summaries written by any version."""
+    """The headline number for a score, time or token figure: the mean over runs. Works on summaries written by any version."""
     xs = [x for x in a["runs"] if x is not None]
     return statistics.fmean(xs) if xs else None
 
@@ -46,7 +46,7 @@ COUNT_KEYS = ("errors", "truncated", "no_answer", "empty")
 
 
 def total(a):
-    """Event counts are totalled over runs: a median would hide a single failure."""
+    """Event counts are totalled over runs: an average would blur a single failure."""
     return sum(v or 0 for v in a["runs"])
 
 
@@ -120,11 +120,11 @@ def summarize(meta, responses, scores):
             "median_latency_s": med([x.get("elapsed_s") for x in resp if not x.get("error")]),
         })
 
-    def agg(key, sub=None, score=True):
-        """Scores are averaged over runs; time and token figures use the median, so one slow run cannot skew them."""
+    def agg(key, sub=None):
+        """Every figure is averaged over runs."""
         vals = [(x[key][sub] if sub else x[key]) for x in runs_out]
         clean = [v for v in vals if v is not None]
-        return {**({"mean": avg({"runs": vals})} if score else {"median": med(clean)}), "runs": vals, "min": min(clean) if clean else None,
+        return {"mean": avg({"runs": vals}), "runs": vals, "min": min(clean) if clean else None,
                 "max": max(clean) if clean else None}
 
     item_agg = {}
@@ -167,7 +167,7 @@ def summarize(meta, responses, scores):
         "per_tier": {t: agg("tiers", t) for t in tiers},
         "items": item_agg,
         "stable_items": stable,
-        "usage": {k: agg(k, score=False) for k in ("prompt_tokens", "completion_tokens", "reasoning_tokens", "request_time_s",
+        "usage": {k: agg(k) for k in ("prompt_tokens", "completion_tokens", "reasoning_tokens", "request_time_s",
                                       "wall_clock_s", "tok_per_s", "errors", "truncated", "no_answer", "empty", "median_latency_s")},
         "incomplete": [{"run": x["run"], "id": x["id"], "status": limit_status(x),
                         "completion_tokens": x.get("completion_tokens")}
@@ -237,16 +237,16 @@ def render_report(S):
     out.append(row("Category-balanced mean", S["n_items"], S["balanced"]))
     out += ["", f"Items with an identical score in every run: **{S['stable_items']}/{S['n_items']}**", ""]
     U = S["usage"]
-    out += ["## Usage and timing", "", "| Metric | Median (counts: total) | Per run |", "|---|---:|---|"]
+    out += ["## Usage and timing", "", "| Metric | Average (counts: total) | Per run |", "|---|---:|---|"]
     for key, label, f in (("wall_clock_s", "Wall clock", fmt_dur), ("request_time_s", "Summed request time", fmt_dur),
                           ("completion_tokens", "Completion tokens", fmt_int), ("reasoning_tokens", "…of which reasoning", fmt_int),
                           ("prompt_tokens", "Prompt tokens", fmt_int), ("tok_per_s", "Output tokens/s (completion ÷ request time)", fmt_pct),
-                          ("median_latency_s", "Median request latency (s)", fmt_pct),
+                          ("median_latency_s", "Typical request time (s)", fmt_pct),
                           ("errors", "Request errors", fmt_int), ("truncated", "Hit the token limit", fmt_int),
                           ("no_answer", "…of which gave no answer (all reasoning)", fmt_int),
                           ("empty", "Stopped without an answer", fmt_int)):
         a = U[key]
-        out.append(f"| {label} | **{f(total(a) if key in COUNT_KEYS else a['median'])}** | {' · '.join(f(v) for v in a['runs'])} |")
+        out.append(f"| {label} | **{f(total(a) if key in COUNT_KEYS else avg(a))}** | {' · '.join(f(v) for v in a['runs'])} |")
     if S["incomplete"]:
         out += ["", f"## Missing or cut-off answers (max_tokens = {(m.get('settings') or {}).get('max_tokens')})", "",
                 "These lose points because of the token limit or an empty reply, not necessarily because of a wrong answer. "
@@ -288,7 +288,7 @@ def render_comparison(sums):
     sep = "|---|" + "---|" * len(sums)
 
     def cell(a, f=None, count=False):  # no format given: a score, so averaged
-        v = avg(a) if f is None else total(a) if count else a["median"]
+        v = total(a) if count else avg(a)
         f = f or fmt_pct
         return f"**{f(v)}** <sub>{' · '.join(f(v) for v in a['runs'])}</sub>"
 
@@ -302,10 +302,10 @@ def render_comparison(sums):
         out.append(f"| {c} | " + " | ".join(cell(s["per_category"][c]) if c in s["per_category"] else "—" for _, s in sums) + " |")
     out.append("| Category-balanced | " + " | ".join(cell(s["balanced"]) for _, s in sums) + " |")
     out.append("| Stable items | " + " | ".join(f"{s['stable_items']}/{s['n_items']}" for _, s in sums) + " |")
-    out += ["", "## Usage and timing (median per run; error and token-limit counts are totals)", "", head, sep]
+    out += ["", "## Usage and timing (average per run; error and token-limit counts are totals)", "", head, sep]
     for key, label, f in (("wall_clock_s", "Wall clock", fmt_dur), ("completion_tokens", "Completion tokens", fmt_int),
                           ("reasoning_tokens", "Reasoning tokens", fmt_int), ("prompt_tokens", "Prompt tokens", fmt_int),
-                          ("tok_per_s", "Output tok/s", fmt_pct), ("median_latency_s", "Median latency (s)", fmt_pct),
+                          ("tok_per_s", "Output tok/s", fmt_pct), ("median_latency_s", "Typical request time (s)", fmt_pct),
                           ("errors", "Errors", fmt_int), ("truncated", "Hit the token limit", fmt_int),
                           ("no_answer", "…gave no answer (all reasoning)", fmt_int),
                           ("empty", "Stopped without an answer", fmt_int)):
@@ -359,8 +359,8 @@ def leaderboard_rows(sums):
             "suite": m.get("suite_hash"), "grader": m.get("grader"), "n_items": ss[0]["n_items"],
             "sessions": len(ss), "n_runs": len(runs), "scores": scores, "score": avg({"runs": scores}),
             "tiers": {t: avg({"runs": [(r.get("tiers") or {}).get(t) for r in runs]}) for t in TIERS},
-            "tokens": med([r["completion_tokens"] for r in runs]),
-            "time_s": med([r["wall_clock_s"] for r in runs]),
+            "tokens": avg({"runs": [r["completion_tokens"] for r in runs]}),
+            "time_s": avg({"runs": [r["wall_clock_s"] for r in runs]}),
             "errors": sum(r.get("errors") or 0 for r in runs), "truncated": sum(r.get("truncated") or 0 for r in runs)})
     rows.sort(key=lambda r: (-r["score"], r["tokens"] or 0, r["model"] or "", r["effort"], r["notes"]))
     for r in rows:  # equal displayed scores share a rank
@@ -379,8 +379,8 @@ def leaderboard_warnings(rows):
 
 def render_leaderboard(rows):
     out = ["# LLM Quality Grader leaderboard", "",
-           f"Generated {time.strftime('%Y-%m-%d %H:%M')}. One row per model configuration. Scores are averages "
-           "over all runs; output tokens (reasoning included) and time are the median run.", ""]
+           f"Generated {time.strftime('%Y-%m-%d %H:%M')}. One row per model configuration. Scores, "
+           "output tokens (reasoning included) and time are averages over all runs.", ""]
     out += [f"> **Warning:** {w}\n" for w in leaderboard_warnings(rows)]
     out += ["| Rank | Model | Effort | Score | Each run | Core | Hard | Ultra | Output tokens | Time | Runs | Items | Concurrency | Errors | Hit token limit | Notes |",
             "|---:|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
@@ -402,8 +402,8 @@ def terminal_summary(S):
         a = S["per_category"][c]
         lines.append(f"  {c[:44]:<44} {avg(a):6.1f}  [{' · '.join(f'{v:.1f}' for v in a['runs'])}]")
     U = S["usage"]
-    lines.append(f"Wall clock {fmt_dur(U['wall_clock_s']['median'])} per run (median) · completion tokens "
-                 f"{fmt_int(U['completion_tokens']['median'])} per run · {fmt_pct(U['tok_per_s']['median'])} tok/s · "
+    lines.append(f"Wall clock {fmt_dur(avg(U['wall_clock_s']))} per run (average) · completion tokens "
+                 f"{fmt_int(avg(U['completion_tokens']))} per run · {fmt_pct(avg(U['tok_per_s']))} tok/s · "
                  f"errors {total(U['errors'])} · hit token limit {total(U['truncated'])} (all runs)")
     if S["incomplete"]:
         lines.append("Missing or cut-off answers:")
