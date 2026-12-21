@@ -143,6 +143,11 @@ def cmd_run(a):
                                  lambda x: None if x in choices else f"choose one of {choices}")
         effort = None if effort == "default" else effort
         n_runs = a.runs or int(ask("Number of runs", "3", lambda x: None if x.isdigit() and int(x) >= 1 else "integer >= 1"))
+        if a.concurrency is None:
+            a.concurrency = int(ask("Concurrent requests (1 = cleanest timing; higher finishes sooner if the server supports it)", "1",
+                                    lambda x: None if x.isdigit() and int(x) >= 1 else "integer >= 1"))
+        if a.concurrency < 1:
+            sys.exit("--concurrency must be at least 1")
         if a.max_tokens is None:
             a.max_tokens = int(ask("Max output tokens per answer, reasoning included", "32768",
                                    lambda x: None if x.isdigit() and int(x) >= 1 else "integer >= 1"))
@@ -445,7 +450,8 @@ def main():
     r.add_argument("--temperature", type=float, default=0.0)
     r.add_argument("--seed", type=int, default=42)
     r.add_argument("--timeout", type=int, default=1800, help="per-request timeout (s)")
-    r.add_argument("--concurrency", type=int, default=1, help="parallel requests (1 = cleanest timing)")
+    r.add_argument("--concurrency", type=int, default=None,
+                   help="parallel requests (default 1 = cleanest timing; asked for interactively)")
     r.add_argument("--extra-body", help='JSON merged into every request, e.g. \'{"chat_template_kwargs":{"enable_thinking":true}}\'')
     r.add_argument("--notes", help="free text stored with the result (quantization, GPU, backend …)")
     r.add_argument("--only", help="comma-separated item IDs")

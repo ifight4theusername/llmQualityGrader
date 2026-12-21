@@ -26,7 +26,7 @@ The full prompt text and every check: [`PROMPTS.md`](PROMPTS.md) (regenerate wit
 
 ```bash
 cd llmQualityGrader
-python3 run.py            # asks for: server URL/host, port, reasoning level, runs, max tokens, notes
+python3 run.py            # asks for: server URL/host, port, reasoning level, runs, concurrency, max tokens, notes
 ```
 
 Or non-interactively:
@@ -40,10 +40,11 @@ python3 run.py run --url llm-box.example.net --port 8000 --effort high --runs 3 
 - **Port**: overrides any port in the URL. Leave it blank to use the URL's port or the scheme default.
 - **Reasoning level**: if the server lists the model's supported efforts, only those are offered. `default` sends no `reasoning_effort` at all.
 - **Runs**: full passes over the suite. Each run's score is kept, and the report shows the median and every run.
+- **Concurrent requests** (`--concurrency`, default 1): how many prompts are sent at once. Runs themselves still go one after another. Use 1 for wall-clock and latency figures you want to compare; higher values finish sooner but slow each request.
 - **Max output tokens** (`--max-tokens`, default 32768): the limit per answer, reasoning included. If a model hits it, the live log, terminal summary and report name the item and say whether it ran out while still reasoning (no answer) or was cut off partway through the answer. Replies that stop with no answer at all are listed too.
 - **Notes**: free text such as quantization, GPU or backend version (`--notes` when non-interactive). It is shown at the top of the report, on the result image and in comparisons.
 - The model is auto-selected if the server serves only one. Otherwise it asks, or use `--model`.
-- Other flags: `--concurrency` (default 1; use 1 for clean timing), `--temperature` (default 0), `--seed`, `--extra-body '{"chat_template_kwargs":{...}}'`, `--only A01,C03`, `--api-key`.
+- Other flags: `--temperature` (default 0), `--seed`, `--extra-body '{"chat_template_kwargs":{...}}'`, `--only A01,C03`, `--api-key`.
 - **API key**: if the server needs one, pass `--api-key`, or set `LQG_API_KEY` or `OPENAI_API_KEY`. When running interactively, a server that answers 401/403 makes the tool ask for the key with hidden input. The key is sent only as a `Bearer` header, is never written to disk, and is scrubbed from outputs if a model ever echoes it.
 - An interrupted run continues with `python3 run.py run --resume results/<dir>`.
 
