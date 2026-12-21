@@ -1,0 +1,108 @@
+{
+ "label": "20261221-130700_muse-glimmer-1.5_default",
+ "model": "muse-glimmer-1.5",
+ "model_info": {
+  "id": "muse-glimmer-1.5",
+  "object": "model",
+  "created": 1797876338,
+  "owned_by": "radiance",
+  "max_model_len": 1048576,
+  "capabilities": {
+   "chat": true,
+   "tools": true,
+   "reasoning": true,
+   "grammar": true,
+   "embedding": false,
+   "image": true,
+   "video": true,
+   "audio": false,
+   "logprobs": true,
+   "documents": false,
+   "loras": false,
+   "image_generation": false,
+   "image_edit": false,
+   "image_edit_mask": false,
+   "audio_generation": false,
+   "video_generation": false,
+   "shape_generation": false,
+   "image_upscale": false,
+   "image_mask": false,
+   "video_upscale": false,
+   "decision": null,
+   "reasoning_efforts": [
+    "none",
+    "minimal",
+    "low",
+    "medium",
+    "high",
+    "xhigh"
+   ]
+  },
+  "state": "resident",
+  "priority": 0,
+  "pinned": false,
+  "tp": 1,
+  "cards": [
+   0
+  ],
+  "vram_bytes_per_card": 31390720176,
+  "flex_bytes_per_card": 0,
+  "expert_flex_bytes_per_card": 0,
+  "host_read_bytes": 0,
+  "vram_bytes_by_card": {
+   "0": 31390720176
+  },
+  "parks": 0,
+  "restores": 0,
+  "loads": 1,
+  "unloads": 0,
+  "load_seconds": 23.5987935
+ },
+ "provider": null,
+ "effort": null,
+ "n_runs": 3,
+ "notes": "keptn ktq v1 m500 tp1 image",
+ "settings": {
+  "max_tokens": 65536,
+  "temperature": 0.0,
+  "seed": 42,
+  "timeout": 1800,
+  "concurrency": 8,
+  "extra_body": null
+ },
+ "only": null,
+ "tiers": [
+  "core",
+  "hard",
+  "ultra"
+ ],
+ "suite_hash": "98f24da963015514",
+ "grader": "lqg-1.0",
+ "toolchain": {
+  "python": "3.11.2",
+  "node": "v24.24.0",
+  "g++": "g++ (Debian 12.2.0-14+deb12u1) 12.2.0",
+  "sandbox": "bubblewrap"
+ },
+ "started": "2026-12-21 13:07:00",
+ "run_timing": [
+  {
+   "run": 1,
+   "wall_clock_s": 1755.6633535579895,
+   "segments": 1
+  },
+  {
+   "run": 2,
+   "wall_clock_s": 1743.895446526003,
+   "segments": 1
+  },
+  {
+   "run": 3,
+   "wall_clock_s": 1720.2234380900045,
+   "segments": 1
+  }
+ ],
+ "served_model": "muse-glimmer-1.5",
+ "system_fingerprint": "radiance-2.11.0",
+ "finished": "2026-12-21 14:33:59"
+}
