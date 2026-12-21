@@ -158,6 +158,33 @@ class TestSuiteShape(unittest.TestCase):
             self.assertTrue(it["prompt"].strip())
 
 
+class TestLeaderboard(unittest.TestCase):
+    @staticmethod
+    def summary(model, scores, notes=None, conc=1, toks=100, items=("A01",)):
+        runs = [{"overall": v, "tiers": {"core": v, "hard": v}, "completion_tokens": toks, "wall_clock_s": 60.0,
+                 "errors": 0, "truncated": 0} for v in scores]
+        return (model, {"meta": {"model": model, "effort": "high", "notes": notes, "suite_hash": "x", "grader": "g",
+                                 "settings": {"concurrency": conc}},
+                        "runs": runs, "items": {i: {} for i in items}, "n_items": len(items)})
+
+    def test_pools_matching_sessions_and_ranks(self):
+        from lqg.report import leaderboard_rows, leaderboard_warnings
+        s = self.summary
+        rows = leaderboard_rows([s("a", [80.0, 90.0]), s("b", [95.0]), s("a", [70.0])])
+        self.assertEqual([(r["rank"], r["model"], r["score"], r["n_runs"], r["sessions"]) for r in rows],
+                         [(1, "b", 95.0, 1, 1), (2, "a", 80.0, 3, 2)])
+        self.assertEqual(rows[1]["scores"], [80.0, 90.0, 70.0])
+        self.assertEqual(leaderboard_warnings(rows), [])
+
+    def test_does_not_pool_different_configurations(self):
+        from lqg.report import leaderboard_rows, leaderboard_warnings
+        s = self.summary
+        rows = leaderboard_rows([s("a", [80.0], "Q4"), s("a", [80.0], "Q8"), s("a", [80.0], "Q4", conc=4),
+                                 s("a", [70.0], "Q4", items=("A01", "A02"))])
+        self.assertEqual([r["rank"] for r in rows], [1, 1, 1, 4])
+        self.assertEqual(len(leaderboard_warnings(rows)), 2)
+
+
 class TestTokenLimit(unittest.TestCase):
     def test_limit_status(self):
         from lqg.report import limit_status as ls

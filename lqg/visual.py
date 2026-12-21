@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 from xml.sax.saxutils import escape
 
-from lqg.report import COUNT_KEYS, fmt_dur, fmt_int, fmt_pct, tier_of, total
+from lqg.report import COUNT_KEYS, fmt_dur, fmt_int, fmt_pct, leaderboard_warnings, tier_of, total
 
 # Default categorical palette (validated order, light surface). Assigned in fixed order.
 SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
@@ -224,6 +224,56 @@ def comparison_card_svg(sums):
     hashes = sorted({str(s["meta"].get("suite_hash")) for _, s in sums})
     note = "suite " + ", ".join(hashes) + (" (different suites: not strictly comparable)" if len(hashes) > 1 else "")
     body += _footer(h - 20, f"LLM Quality Grader · deterministic grading, no LLM judge · {note}")
+    return _svg(h, body)
+
+
+# ------------------------------------------------------------------ leaderboard
+def leaderboard_card_svg(rows):
+    """One row per model configuration: name, score bar with a dot per run, tokens, time."""
+    body = _header("LLM Quality Grader leaderboard",
+                   "Bar = median score (0–100) · dot = each run · tokens and time are medians per run, reasoning included")
+    x0, x1, xs, xtok, xtime = PAD + 410, PAD + 740, PAD + 850, PAD + 980, W - PAD
+    y = 128
+    for x, lab, anchor in ((PAD, "#", "start"), (PAD + 40, "Model", "start"), (xs, "Score", "end"),
+                           (xtok, "Output tokens", "end"), (xtime, "Time", "end")):
+        body.append(_t(x, y, lab, 13, INK2, anchor=anchor))
+    top, row_h, bar_h = y + 14, 56, 20
+    bottom = top + row_h * len(rows)
+    body += _axis(x0, x1, top, bottom)
+    for k, r in enumerate(rows):
+        ry = top + k * row_h
+        cy = ry + row_h / 2
+        if k:
+            body.append(f'<line x1="{PAD}" y1="{ry}" x2="{W - PAD}" y2="{ry}" stroke="{GRID}"/>')
+        body.append(_t(PAD, cy + 5, r["rank"], 16, INK, 700))
+        body.append(_t(PAD + 40, cy - 3, _fit(r["model"], 16, 350), 16, INK, 600))
+        info = [r["effort"], f"{r['n_runs']} run{'s' if r['n_runs'] != 1 else ''}"]
+        if r["errors"]:
+            info.append(f"{r['errors']} errors")
+        if r["truncated"]:
+            info.append(f"{r['truncated']} hit limit")
+        if len({o["n_items"] for o in rows}) > 1:
+            info.append(f"{r['n_items']} items")
+        if r["notes"]:
+            info.append(" ".join(r["notes"].split()))
+        body.append(_t(PAD + 40, cy + 16, _fit(" · ".join(info), 12, 350), 12, INK2))
+        body.append(_bar(x0, cy - bar_h / 2, (x1 - x0) * r["score"] / 100, bar_h, SERIES[0]))
+        if r["n_runs"] > 1:
+            for v in r["scores"]:
+                body.append(_dot(x0 + (x1 - x0) * v / 100, cy, 4))
+            body.append(_t(xs, cy - 1, fmt_pct(r["score"]), 17, INK, 700, "end"))
+            body.append(_t(xs, cy + 16, f"{fmt_pct(min(r['scores']))}–{fmt_pct(max(r['scores']))}", 12, INK2, anchor="end"))
+        else:
+            body.append(_t(xs, cy + 6, fmt_pct(r["score"]), 17, INK, 700, "end"))
+        body.append(_t(xtok, cy + 5, fmt_int(r["tokens"]), 15, INK, anchor="end"))
+        body.append(_t(xtime, cy + 5, fmt_dur(r["time_s"]), 15, INK, anchor="end"))
+    yy = bottom + 42
+    for w in leaderboard_warnings(rows):
+        body.append(_t(PAD, yy, "Note: " + w, 13, INK))
+        yy += 20
+    h = yy + 44
+    suites = sorted({str(r["suite"]) for r in rows})
+    body += _footer(h - 20, "LLM Quality Grader · deterministic grading, no LLM judge · suite " + _fit(", ".join(suites), 12, 600))
     return _svg(h, body)
 
 

@@ -5,6 +5,7 @@
   python3 run.py run --url llm-box.example.net --port 8000 --effort high --runs 3
   python3 run.py grade results/<dir> # re-grade saved answers (deterministic)
   python3 run.py compare             # pick saved results -> comparison document
+  python3 run.py leaderboard         # rank saved results: score, tokens, time
   python3 run.py selftest            # golden answers must score 100 %, wrong ones less
   python3 run.py prompts             # write PROMPTS.md (the full prompt set + grading)
 
@@ -321,38 +322,62 @@ def list_results(root):
     return out
 
 
-def cmd_compare(a):
+def pick_results(a, verb):
+    """Results chosen with --select or interactively, as (label, summary) pairs in the order given."""
     res = list_results(a.root or RESULTS)
     if not res:
         sys.exit("no graded results found")
-    if a.select:
-        picks = a.select
-    else:
+
+    def bad(x):
+        parts = [p for p in re.split(r"[,\s]+", x.strip()) if p]
+        if x.strip() == "all" or (parts and all(p.isdigit() and 1 <= int(p) <= len(res) for p in parts)):
+            return None
+        return f"enter 'all' or numbers from 1 to {len(res)}, e.g. 1,3"
+
+    picks = a.select
+    if picks is None:
         print("Graded results:")
         for n, (p, s) in enumerate(res, 1):
             m = s["meta"]
             print(f"  {n:2}. {m.get('started')}  {m.get('model')}  effort={m.get('effort') or 'default'}  "
-                  f"runs={len(s['runs'])}  overall={s['overall']['median']:.1f}")
-        picks = ask("Results to compare (e.g. 1,3,4 or 'all')", "all")
-    idx = list(range(1, len(res) + 1)) if picks.strip() == "all" else \
-        [int(x) for x in re.split(r"[,\s]+", picks.strip()) if x]
-    chosen = [res[i - 1] for i in idx if 1 <= i <= len(res)]
-    if len(chosen) < 1:
-        sys.exit("nothing selected")
-    pairs = [(os.path.basename(p), s) for p, s in chosen]
-    md = report.render_comparison(pairs)
+                  f"runs={len(s['runs'])}  overall={s['overall']['median']:.1f}" + (f"  {m['notes']}" if m.get("notes") else ""))
+        picks = ask(f"Results to {verb} (e.g. 1,3,4 or 'all')", "all", bad)
+    elif bad(picks):
+        sys.exit(f"--select: {bad(picks)}")
+    idx = range(1, len(res) + 1) if picks.strip() == "all" else \
+        dict.fromkeys(int(x) for x in re.split(r"[,\s]+", picks.strip()) if x)  # a repeated number counts once
+    return [(os.path.basename(res[i - 1][0]), res[i - 1][1]) for i in idx]
+
+
+def save_document(a, prefix, md, svg, alt):
+    """Write a scrubbed .md with its image linked under the title."""
     os.makedirs(os.path.join(HERE, "comparisons"), exist_ok=True)
-    path = a.output or os.path.join(HERE, "comparisons", f"compare_{time.strftime('%Y%m%d-%H%M%S')}.md")
+    path = a.output or os.path.join(HERE, "comparisons", f"{prefix}_{time.strftime('%Y%m%d-%H%M%S')}.md")
     terms = privacy.sensitive_terms()
-    card = write_images(visual.comparison_card_svg(pairs), os.path.splitext(path)[0], terms)
+    card = write_images(svg, os.path.splitext(path)[0], terms)
     if card:
         head, _, rest = md.partition("\n")
-        md = head + f"\n\n![Comparison chart]({os.path.basename(card)})\n" + rest
-        if len(pairs) > 8:
-            md = md.replace("\n\n", "\n\n> The chart shows the first 8 results (palette limit); the tables show all.\n\n", 1)
+        md = head + f"\n\n![{alt}]({os.path.basename(card)})\n" + rest
     with open(path, "w") as f:
         f.write(privacy.scrub_text(md, terms))
     print(f"wrote {path}" + (f"\nimage: {card}" if card else ""))
+
+
+def cmd_compare(a):
+    pairs = pick_results(a, "compare")
+    md = report.render_comparison(pairs)
+    if len(pairs) > 8:
+        md = md.replace("\n\n", "\n\n> The chart shows the first 8 results (palette limit); the tables show all. "
+                        "For one image with every model, use `python3 run.py leaderboard`.\n\n", 1)
+    save_document(a, "compare", md, visual.comparison_card_svg(pairs), "Comparison chart")
+
+
+def cmd_leaderboard(a):
+    rows = report.leaderboard_rows(pick_results(a, "rank"))
+    for r in rows:
+        print(f"  {r['rank']:2}. {r['model']} ({r['effort']})  {r['score']:.1f}  [{' · '.join(f'{v:.1f}' for v in r['scores'])}]  "
+              f"{report.fmt_int(r['tokens'])} tokens  {report.fmt_dur(r['time_s'])}")
+    save_document(a, "leaderboard", report.render_leaderboard(rows), visual.leaderboard_card_svg(rows), "Leaderboard")
 
 
 # ------------------------------------------------------------------ prompts / selftest
@@ -464,10 +489,12 @@ def main():
     g.add_argument("result_dir")
     g.add_argument("--jobs", type=int)
     g.add_argument("--unsafe-no-sandbox", action="store_true")
-    c = sub.add_parser("compare", help="build a comparison document from saved results")
-    c.add_argument("--select", help="e.g. 1,3,4 or all (otherwise asks)")
-    c.add_argument("--root", help="results root (default ./results)")
-    c.add_argument("--output", help="output .md path")
+    for name, text in (("compare", "build a comparison document from saved results"),
+                       ("leaderboard", "rank models: score, tokens and time, one row per configuration")):
+        c = sub.add_parser(name, help=text)
+        c.add_argument("--select", help="e.g. 1,3,4 or all (otherwise asks)")
+        c.add_argument("--root", help="results root (default ./results)")
+        c.add_argument("--output", help="output .md path")
     sub.add_parser("prompts", help="write PROMPTS.md")
     au = sub.add_parser("audit", help="check results/ and comparisons/ for endpoints, hostnames, usernames, paths")
     au.add_argument("--fix", action="store_true", help="scrub existing files in place")
@@ -478,7 +505,7 @@ def main():
     if argv[0].startswith("-"):
         argv = ["run"] + argv
     a = ap.parse_args(argv)
-    {"run": cmd_run, "grade": cmd_grade, "compare": cmd_compare, "prompts": cmd_prompts, "selftest": cmd_selftest,
+    {"run": cmd_run, "grade": cmd_grade, "compare": cmd_compare, "leaderboard": cmd_leaderboard, "prompts": cmd_prompts, "selftest": cmd_selftest,
      "audit": cmd_audit}[a.cmd](a)
 
 

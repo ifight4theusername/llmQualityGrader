@@ -75,6 +75,17 @@ It also writes a matching `compare_<timestamp>.png`/`.svg` chart: grouped bars p
 
 It warns if the results used different suite or grader versions. Results collected before the hard tier existed are graded on the items they were actually asked.
 
+## Leaderboard
+
+```bash
+python3 run.py leaderboard                # asks which results to include
+python3 run.py leaderboard --select all   # every graded result
+```
+
+This writes `comparisons/leaderboard_<timestamp>.md` with a matching `.png`/`.svg`: models ranked by overall score, with the model name, score, output tokens and time for each. There is no limit on the number of rows.
+
+Separate sessions of the same model become one row showing the median and spread over all their runs. They are combined only if the model, reasoning level, notes, request settings, concurrency, suite and grader version all match, so put anything that differs (such as the quantization) in the notes.
+
 ## Sharing results safely
 
 Everything under `results/` and `comparisons/` is meant to be posted publicly:

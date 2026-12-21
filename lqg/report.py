@@ -321,6 +321,65 @@ def render_comparison(sums):
     return "\n".join(out) + "\n"
 
 
+# ------------------------------------------------------------------ leaderboard
+def leaderboard_rows(sums):
+    """One row per model configuration, best median first.
+
+    Sessions are pooled only when everything that could change the score or the timing matches:
+    model, effort, notes, request settings, concurrency, suite, grader and the items asked.
+    """
+    groups = {}
+    for _, s in sums:
+        m, st = s["meta"], s["meta"].get("settings") or {}
+        key = json.dumps([m.get("model"), m.get("effort"), " ".join((m.get("notes") or "").split()),
+                          [st.get(k) for k in ("max_tokens", "temperature", "seed", "extra_body", "concurrency")],
+                          m.get("suite_hash"), m.get("grader"), sorted(s["items"])], sort_keys=True)
+        groups.setdefault(key, []).append(s)
+    rows = []
+    for ss in groups.values():
+        runs = [r for s in ss for r in s["runs"]]
+        m = ss[0]["meta"]
+        scores = [r["overall"] for r in runs]
+        rows.append({
+            "model": m.get("model"), "effort": m.get("effort") or "default", "notes": m.get("notes") or "",
+            "concurrency": (m.get("settings") or {}).get("concurrency"),
+            "suite": m.get("suite_hash"), "grader": m.get("grader"), "n_items": ss[0]["n_items"],
+            "sessions": len(ss), "n_runs": len(runs), "scores": scores, "score": med(scores),
+            "tiers": {t: med([(r.get("tiers") or {}).get(t) for r in runs]) for t in TIERS},
+            "tokens": med([r["completion_tokens"] for r in runs]),
+            "time_s": med([r["wall_clock_s"] for r in runs]),
+            "errors": sum(r.get("errors") or 0 for r in runs), "truncated": sum(r.get("truncated") or 0 for r in runs)})
+    rows.sort(key=lambda r: (-r["score"], r["tokens"] or 0, r["model"] or "", r["effort"], r["notes"]))
+    for r in rows:  # equal displayed scores share a rank
+        r["rank"] = 1 + sum(1 for o in rows if round(o["score"], 1) > round(r["score"], 1))
+    return rows
+
+
+def leaderboard_warnings(rows):
+    out = []
+    if len({(r["suite"], r["grader"], r["n_items"]) for r in rows}) > 1:
+        out.append("Results used different question sets or grader versions, so scores are not strictly comparable.")
+    if len({r["concurrency"] for r in rows}) > 1:
+        out.append("Results used different concurrency, so times are not directly comparable.")
+    return out
+
+
+def render_leaderboard(rows):
+    out = ["# LLM Quality Grader leaderboard", "",
+           f"Generated {time.strftime('%Y-%m-%d %H:%M')}. One row per model configuration. Score, output tokens and time "
+           "are medians per run; tokens include reasoning.", ""]
+    out += [f"> **Warning:** {w}\n" for w in leaderboard_warnings(rows)]
+    out += ["| Rank | Model | Effort | Score | Each run | Core | Hard | Output tokens | Time | Runs | Items | Concurrency | Errors | Hit token limit | Notes |",
+            "|---:|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
+    for r in rows:
+        n = f"{r['n_runs']}" + (f" ({r['sessions']} sessions)" if r["sessions"] > 1 else "")
+        out.append(f"| {r['rank']} | {md_cell(r['model'])} | {r['effort']} | **{fmt_pct(r['score'])}** | "
+                   f"{' · '.join(map(fmt_pct, r['scores']))} | {fmt_pct(r['tiers']['core'])} | {fmt_pct(r['tiers']['hard'])} | "
+                   f"{fmt_int(r['tokens'])} | {fmt_dur(r['time_s'])} | {n} | {r['n_items']} | {r['concurrency']} | "
+                   f"{r['errors']} | {r['truncated']} | {md_cell(r['notes'])} |")
+    return "\n".join(out) + "\n"
+
+
 def terminal_summary(S):
     lines = [f"Overall {S['overall']['median']:.1f}  [{' · '.join(f'{v:.1f}' for v in S['overall']['runs'])}]"]
     for t in S.get("tiers", []):
