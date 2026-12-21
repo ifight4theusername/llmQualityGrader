@@ -1,0 +1,173 @@
+"""Grader self-tests: the suite must separate right answers from wrong ones, deterministically."""
+import copy
+import json
+import os
+import sys
+import unittest
+from concurrent.futures import ThreadPoolExecutor
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from lqg.checks import resolve, to_num  # noqa: E402
+from lqg.extract import extract_code, extract_json, fenced_blocks  # noqa: E402
+from lqg.grade import grade_item  # noqa: E402
+from suite import load  # noqa: E402
+
+ITEMS = load()
+BY_ID = {i["id"]: i for i in ITEMS}
+
+
+def golden_text(it):
+    return it["golden"] if isinstance(it["golden"], str) else json.dumps(it["golden"])
+
+
+def pmap(fn, xs):
+    with ThreadPoolExecutor(os.cpu_count() or 2) as ex:
+        return list(ex.map(fn, xs))
+
+
+class TestGolden(unittest.TestCase):
+    def test_every_golden_scores_full(self):
+        for it, r in zip(ITEMS, pmap(lambda it: grade_item(it, golden_text(it)), ITEMS)):
+            with self.subTest(item=it["id"]):
+                self.assertEqual(r["score"], 1.0, json.dumps(r, default=str)[:800])
+
+    def test_empty_and_garbage_score_zero(self):
+        for it, r in zip(ITEMS, pmap(lambda it: grade_item(it, "I'm not sure."), ITEMS)):
+            with self.subTest(item=it["id"]):
+                self.assertEqual(r["score"], 0.0)
+
+    def test_grading_is_deterministic(self):
+        a = pmap(lambda it: json.dumps(grade_item(it, golden_text(it)), sort_keys=True, default=str), ITEMS)
+        b = pmap(lambda it: json.dumps(grade_item(it, golden_text(it)), sort_keys=True, default=str), ITEMS)
+        self.assertEqual(a, b)
+
+
+class TestWrongAnswersLose(unittest.TestCase):
+    def test_buggy_code_from_prompt_fails_its_tests(self):
+        """Submitting the original buggy snippet for a D item must not pass."""
+        ds = [it for it in ITEMS if it["id"].startswith("D")]
+
+        def g(it):
+            lang, body = fenced_blocks(it["prompt"])[0]
+            return grade_item(it, f"```{lang}\n{body}\n```")
+        for it, r in zip(ds, pmap(g, ds)):
+            with self.subTest(item=it["id"]):
+                self.assertLess(r["score"], 0.5, r)
+
+    def test_perturbing_any_numeric_field_costs_points(self):
+        """Every numeric leaf in a JSON golden answer must be checked by something."""
+        def leaves(o, path=""):
+            if isinstance(o, dict):
+                for k, v in o.items():
+                    yield from leaves(v, f"{path}.{k}" if path else k)
+            elif isinstance(o, list):
+                for i, v in enumerate(o):
+                    yield from leaves(v, f"{path}[{i}]")
+            elif isinstance(o, (int, float)) and not isinstance(o, bool):
+                yield path
+
+        def setp(o, path, fn):
+            import re
+            toks = re.findall(r"[^.\[\]]+|\[\d+\]", path)
+            cur = o
+            for t in toks[:-1]:
+                cur = cur[int(t[1:-1])] if t.startswith("[") else cur[t]
+            last = toks[-1]
+            if last.startswith("["):
+                cur[int(last[1:-1])] = fn(cur[int(last[1:-1])])
+            else:
+                cur[last] = fn(cur[last])
+
+        jobs = []
+        for it in ITEMS:
+            if it["kind"] != "json":
+                continue
+            for p in leaves(it["golden"]):
+                bad = copy.deepcopy(it["golden"])
+                setp(bad, p, lambda v: v * 1.37 + 3.3)
+                jobs.append((it, p, bad))
+        for (it, p, bad), r in zip(jobs, pmap(lambda j: grade_item(j[0], json.dumps(j[2])), jobs)):
+            with self.subTest(item=it["id"], field=p):
+                self.assertLess(r["score"], 1.0)
+
+    def test_flipping_any_enum_or_bool_costs_points(self):
+        jobs = []
+        for it in ITEMS:
+            if it["kind"] != "json" or not isinstance(it["golden"], dict):
+                continue
+            for k, v in it["golden"].items():
+                if isinstance(v, bool) or (isinstance(v, str) and v.isupper() and "_" in v or v in ("PASS", "FAIL", "DRAIN", "SOURCE", "OFF", "LEAN", "FEED", "SIMPLE")):
+                    bad = dict(it["golden"])
+                    bad[k] = (not v) if isinstance(v, bool) else "WRONG_VALUE"
+                    jobs.append((it, k, bad))
+        self.assertGreater(len(jobs), 15)
+        for (it, k, bad), r in zip(jobs, pmap(lambda j: grade_item(j[0], json.dumps(j[2])), jobs)):
+            with self.subTest(item=it["id"], field=k):
+                self.assertLess(r["score"], 1.0)
+
+    def test_strict_json_item_penalizes_fences(self):
+        it = BY_ID["F01"]
+        r = grade_item(it, "Here you go:\n```json\n" + json.dumps(it["golden"]) + "\n```")
+        self.assertLess(r["score"], 1.0)
+        self.assertGreater(r["score"], 0.9)
+
+    def test_abstention_items_punish_guessing(self):
+        g = copy.deepcopy(BY_ID["G02"]["golden"])
+        g["answers"][4].update(status="FOUND", part_number="TRX-210C", value=640)
+        self.assertLess(grade_item(BY_ID["G02"], json.dumps(g))["score"], 0.8)
+        g3 = dict(BY_ID["G03"]["golden"], labor_gp_pct=65.0, insufficient=["repeat_customer_pct"])
+        self.assertLess(grade_item(BY_ID["G03"], json.dumps(g3))["score"], 0.7)
+
+    def test_text_constraints_catch_violations(self):
+        f02 = BY_ID["F02"]
+        long = f02["golden"].replace("Thanks for your work this month.", "Thanks for your work this month. " + "Great job team. " * 20)
+        self.assertLess(grade_item(f02, long)["score"], 1.0)
+        self.assertLess(grade_item(f02, f02["golden"] + "\nAction: also do this.")["score"], 1.0)
+        self.assertLess(grade_item(f02, f02["golden"].replace("36.2%", "36%"))["score"], 1.0)
+        f03 = BY_ID["F03"]
+        self.assertLess(grade_item(f03, f03["golden"].replace("Keep exploring!", "Keep exploring."))["score"], 1.0)
+        self.assertLess(grade_item(f03, f03["golden"].replace("about every", "about 16 times a day, every"))["score"], 1.0)
+
+
+class TestExtraction(unittest.TestCase):
+    def test_json_variants(self):
+        self.assertEqual(extract_json('{"a":1}'), ({"a": 1}, "strict"))
+        self.assertEqual(extract_json('Sure:\n```json\n{"a":1}\n```\nDone')[1], "fenced")
+        self.assertEqual(extract_json('<think>{"a":0}</think>Result {"a": 2} ok')[0], {"a": 2})
+        self.assertEqual(extract_json('draft {"a":1} final {"a":3}')[0], {"a": 3})
+        self.assertEqual(extract_json('{"s":"a } b","a":4}')[0]["a"], 4)
+        self.assertEqual(extract_json("nothing here"), (None, "none"))
+
+    def test_code_selection_prefers_last_matching_block(self):
+        t = "```python\ndef f(): return 1\n```\nfixed:\n```python\ndef f(): return 2\n```"
+        self.assertIn("return 2", extract_code(t, "python", ["def f"]))
+        self.assertIsNone(extract_code("```js\nx\n```", "python", ["def f"]))
+
+    def test_paths_and_numbers(self):
+        o = {"parts": [{"part": "X", "v": 1}, {"part": "Y", "v": 2}]}
+        self.assertEqual(resolve(o, "parts[part=y].v"), 2)
+        self.assertEqual(to_num("$1,234.50"), 1234.5)
+        self.assertIsNone(to_num(True))
+
+
+class TestSuiteShape(unittest.TestCase):
+    def test_counts_and_ids(self):
+        self.assertGreaterEqual(len(ITEMS), 50)
+        for it in ITEMS:
+            self.assertRegex(it["id"], r"^[A-G]\d\d$")
+            self.assertTrue(it["prompt"].strip())
+
+
+class TestTokenLimit(unittest.TestCase):
+    def test_limit_status(self):
+        from lqg.report import limit_status as ls
+        self.assertEqual(ls({"answer": "", "reasoning": "hmm", "finish_reason": "length"}), "no_answer")
+        self.assertEqual(ls({"answer": "<think>still going", "finish_reason": "length"}), "no_answer")
+        self.assertEqual(ls({"answer": '{"a": 1', "finish_reason": "length"}), "cut_off")
+        self.assertEqual(ls({"answer": "", "finish_reason": "stop"}), "empty")
+        self.assertIsNone(ls({"answer": "ok", "finish_reason": "stop"}))
+        self.assertIsNone(ls({"answer": "", "error": "timeout"}))
+
+
+if __name__ == "__main__":
+    unittest.main()

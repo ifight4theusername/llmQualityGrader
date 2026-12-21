@@ -1,2 +1,129 @@
-# llmQualityGrader
-My attempt at a deterministic offline capable LLM grader. 
+# LLM Quality Grader — deterministic local-LLM eval
+
+A local-LLM quality eval that needs **no human and no LLM judge**. It has 74 prompts on practical engineering, automotive, software and business topics, and every prompt was written to be graded mechanically.
+
+The items come in two tiers:
+- **core** (53 items): everyday tasks a capable model should get right.
+- **hard** (21 items): multi-step problems that separate strong configurations. Examples: a loaded Wheatstone bridge, CAN signal decoding in both byte orders, an ISO-TP/OBD-II decoder, an event-driven scheduler, a fixed-point PID, DST-correct timesheets, and service-bulletin precedence.
+
+Reports give overall, per-tier and per-category scores.
+
+| Section | Items (core + hard) | How it is graded |
+|---|---:|---|
+| A. Electrical / circuit design | 13 + 4 | JSON fields: numbers with tolerances (references computed from formulas in code), enums, booleans |
+| B. Automotive diagnostics | 7 + 3 | JSON fields; diagnostic reasoning as fixed choices; procedure order graded by precedence constraints |
+| C. Software: write code | 12 + 4 | Hidden unit tests (TypeScript, Python, SQLite, C++) run in a sandbox; score = tests passed / total |
+| D. Software: find the bug | 6 + 3 | Buggy code + required behaviour; hidden tests target each bug (the original buggy code fails them) |
+| E. Business math | 6 + 3 | JSON numeric fields |
+| F. Instruction following | 5 + 2 | Strict-JSON, exact CSV, and mechanically checkable writing constraints (word limits, required facts, forbidden numbers/words, line formats) |
+| G. Rules, lookup & honesty | 4 + 2 | Rulebook application, points tables, and abstention (inventing an answer where `INSUFFICIENT_INFORMATION`/null is required caps the item at 0.5) |
+
+The full prompt text and every check: [`PROMPTS.md`](PROMPTS.md) (regenerate with `python3 run.py prompts`).
+
+![Example comparison](comparisons/qwen4_high_vs_none.png)
+
+## Running it
+
+```bash
+cd llmQualityGrader
+python3 run.py            # asks for: server URL/host, port, reasoning level, runs, max tokens, notes
+```
+
+Or non-interactively:
+
+```bash
+python3 run.py run --url llm-box.example.net --port 8000 --effort high --runs 3 \
+                   --notes "Q5_K_M, llama.cpp b6123, 1×5090"
+```
+
+- **URL**: a host, `host:port`, or full URL. `/v1` is added if missing. Without a scheme, https is tried first, then http.
+- **Port**: overrides any port in the URL. Leave it blank to use the URL's port or the scheme default.
+- **Reasoning level**: if the server lists the model's supported efforts, only those are offered. `default` sends no `reasoning_effort` at all.
+- **Runs**: full passes over the suite. Each run's score is kept, and the report shows the median and every run.
+- **Max output tokens** (`--max-tokens`, default 32768): the limit per answer, reasoning included. If a model hits it, the live log, terminal summary and report name the item and say whether it ran out while still reasoning (no answer) or was cut off partway through the answer. Replies that stop with no answer at all are listed too.
+- **Notes**: free text such as quantization, GPU or backend version (`--notes` when non-interactive). It is shown at the top of the report, on the result image and in comparisons.
+- The model is auto-selected if the server serves only one. Otherwise it asks, or use `--model`.
+- Other flags: `--concurrency` (default 1; use 1 for clean timing), `--temperature` (default 0), `--seed`, `--extra-body '{"chat_template_kwargs":{...}}'`, `--only A01,C03`, `--api-key`.
+- **API key**: if the server needs one, pass `--api-key`, or set `LQG_API_KEY` or `OPENAI_API_KEY`. When running interactively, a server that answers 401/403 makes the tool ask for the key with hidden input. The key is sent only as a `Bearer` header, is never written to disk, and is scrubbed from outputs if a model ever echoes it.
+- An interrupted run continues with `python3 run.py run --resume results/<dir>`.
+
+Each result goes to `results/<timestamp>_<model>_<effort>/`:
+
+| File | Contents |
+|---|---|
+| `meta.json` | model + everything the server reports about it (backend, context length, supported efforts, VRAM…), settings, per-run wall clock, suite hash, grader version, toolchain versions. **No endpoint.** |
+| `responses.jsonl` | every raw answer + reasoning text, tokens (prompt/completion/reasoning), latency, finish reason |
+| `scores.json` | per run, per item: score and every check/test result |
+| `summary.json` / `report.md` | overall, per-tier and per-category **median + each run's score + spread**, usage (tokens, wall clock, tok/s, latency, errors, truncations), per-item scores, and which checks were missed |
+| `card.png` / `card.svg` | a shareable one-image summary: score tiles, per-category bars (median) with a dot for each run, usage, and the lowest-scoring items |
+
+## Comparing results
+
+```bash
+python3 run.py compare                    # lists graded results, asks which to compare (e.g. 1,3,4 or all)
+python3 run.py compare --select 2,5       # non-interactive
+```
+
+This writes `comparisons/compare_<timestamp>.md`, with one column per result:
+- **overall and per-category scores**, each shown as the median followed by the individual runs;
+- tokens, wall clock, tok/s and latency;
+- per-item medians, with items where the results disagree by 0.25 or more flagged ◆;
+- each result's model details.
+
+It also writes a matching `compare_<timestamp>.png`/`.svg` chart: grouped bars per category (one colour per result, up to 8), a dot for each run, and a usage table.
+
+It warns if the results used different suite or grader versions. Results collected before the hard tier existed are graded on the items they were actually asked.
+
+## Sharing results safely
+
+Everything under `results/` and `comparisons/` is meant to be posted publicly:
+- The server URL is **never written** into results. It is kept only in `.local/endpoints.json`, which is git-ignored and used by `--resume`.
+- Before anything is written, every file is scrubbed: endpoint hostnames, this machine's hostname and your username are replaced, and your home directory becomes `~`.
+- Model answers are scrubbed the same way, in case a model echoes a path.
+- `python3 run.py audit` scans all results and comparisons for anything sensitive. `audit --fix` cleans older result folders in place.
+
+PNG rendering uses headless Chromium if installed, else `cairosvg`. If neither is available, only the SVG is written.
+
+## Determinism
+
+- Grading is a pure function of the answer text. Re-grading the same answers gives byte-identical `scores.json` (`python3 run.py grade results/<dir>`). There are no clocks, randomness or network involved in grading.
+- Run-to-run variance therefore comes **only from the model** (sampling, batching). That is what the per-run columns and the "stable items" count measure.
+- JSON is extracted leniently: a bare object, a fenced block, or the last parsable `{…}`, with `<think>` stripped. Values are checked strictly. Only F01 also requires the bare-object format.
+- "Negative" constraints (e.g. "no other numbers") earn credit only when at least half the positive checks pass, so an evasive non-answer scores 0.
+
+## Sandbox
+
+Model-written code runs under bubblewrap: read-only host filesystem, private `/tmp`, no network, separate PID/IPC namespaces and a hard timeout. Each test gets a fresh temp directory, deleted afterwards. Requirements: `python3` ≥ 3.10, `node` ≥ 23 (runs TypeScript natively), `g++`, and `bwrap`. `--unsafe-no-sandbox` exists, but don't use it on a machine you care about.
+
+## Verifying the grader
+
+```bash
+python3 run.py selftest
+```
+
+The self-tests check that:
+- every item's golden answer scores 1.0, and empty or evasive answers score 0;
+- the original buggy snippet in every D prompt fails its tests;
+- perturbing any numeric field, or flipping any enum or boolean, in a JSON answer loses points;
+- fabricated answers on the abstention items are capped;
+- the text-constraint checks catch their violations;
+- grading twice gives identical output.
+
+Change the suite only together with its golden answer (`suite/golden/` for code, the `golden` dict in each `suite/*.py` for JSON/text). Then rerun `selftest`. Any suite change alters the suite hash recorded in each result, and `compare` flags mixed versions.
+
+## Layout
+
+```
+run.py                 CLI: run / grade / compare / prompts / selftest
+lqg/                 client, JSON+code extraction, check primitives, sandbox, reports, images, privacy
+lqg/framework/       tiny test frameworks used by hidden tests (py / mjs / hpp)
+suite/a_…g_*.py        core-tier prompts, reference values and checks
+suite/hard_*.py        hard-tier prompts
+suite/tests/           hidden tests for C and D items
+suite/golden/          reference solutions for C and D items
+selftest/              grader self-tests
+```
+
+## License
+
+GPL-3.0. See [LICENSE](LICENSE).

@@ -1,0 +1,352 @@
+"""Summaries, per-run reports and multi-result comparison documents."""
+import json
+import os
+import statistics
+import time
+
+from lqg.extract import strip_reasoning
+
+
+def med(xs):
+    xs = [x for x in xs if x is not None]
+    return statistics.median(xs) if xs else None
+
+
+def fmt_dur(s):
+    if s is None:
+        return "—"
+    s = int(round(s))
+    h, rem = divmod(s, 3600)
+    m, sec = divmod(rem, 60)
+    return f"{h}h {m:02d}m {sec:02d}s" if h else f"{m}m {sec:02d}s"
+
+
+def fmt_int(x):
+    return "—" if x is None else f"{int(round(x)):,}"
+
+
+def fmt_pct(x):
+    return "—" if x is None else f"{x:.1f}"
+
+
+TIERS = ("core", "hard")
+
+
+def tier_of(item_meta):
+    return item_meta.get("tier") or "core"
+
+
+COUNT_KEYS = ("errors", "truncated", "no_answer", "empty")
+
+
+def total(a):
+    """Event counts are totalled over runs: a median would hide a single failure."""
+    return sum(v or 0 for v in a["runs"])
+
+
+def limit_status(resp):
+    """Why a response has no usable answer or an incomplete one; None when it finished normally.
+
+    no_answer: hit the token limit before writing any answer (everything went to reasoning)
+    cut_off:   hit the token limit partway through the answer
+    empty:     stopped by itself without writing an answer
+    """
+    if resp.get("error"):
+        return None
+    has_answer = bool(strip_reasoning(resp.get("answer") or "").strip())
+    if resp.get("finish_reason") == "length":
+        return "cut_off" if has_answer else "no_answer"
+    return None if has_answer else "empty"
+
+
+LIMIT_TEXT = {"no_answer": "token limit reached while still reasoning, no answer written",
+              "cut_off": "token limit reached partway through the answer",
+              "empty": "model stopped without writing an answer"}
+
+
+def md_cell(x):
+    return " ".join(str(x).split()).replace("|", "\\|")
+
+
+def short_cat(c):
+    return c.split(". ", 1)[0]
+
+
+# ------------------------------------------------------------------ summary
+def summarize(meta, responses, scores):
+    """Pure function: (meta, responses list, scores dict) -> summary dict."""
+    items = scores["items"]
+    cats = sorted({v["category"] for v in items.values()})
+    tiers = [t for t in TIERS if any(tier_of(v) == t for v in items.values())]
+    runs_out = []
+    for run in scores["runs"]:
+        r = run["run"]
+        sc = {i: run["items"][i]["score"] for i in items if i in run["items"]}
+        per_cat = {}
+        for c in cats:
+            vals = [sc[i] for i in items if items[i]["category"] == c and i in sc]
+            per_cat[c] = 100 * sum(vals) / len(vals) if vals else None
+        per_tier = {}
+        for t in tiers:
+            vals = [sc.get(i, 0.0) for i in items if tier_of(items[i]) == t]
+            per_tier[t] = 100 * sum(vals) / len(vals)
+        resp = [x for x in responses if x["run"] == r]
+        tim = next((t for t in meta.get("run_timing", []) if t["run"] == r), {})
+        req_time = sum(x.get("elapsed_s") or 0 for x in resp)
+        comp = sum(x.get("completion_tokens") or 0 for x in resp)
+        runs_out.append({
+            "run": r,
+            "overall": 100 * sum(sc.values()) / len(items),
+            "balanced": sum(v for v in per_cat.values() if v is not None) / len(cats),
+            "categories": per_cat,
+            "tiers": per_tier,
+            "items": sc,
+            "prompt_tokens": sum(x.get("prompt_tokens") or 0 for x in resp),
+            "completion_tokens": comp,
+            "reasoning_tokens": sum(x.get("reasoning_tokens") or 0 for x in resp) if any(x.get("reasoning_tokens") for x in resp) else None,
+            "request_time_s": req_time,
+            "wall_clock_s": tim.get("wall_clock_s"),
+            "tok_per_s": comp / req_time if req_time else None,
+            "errors": sum(1 for x in resp if x.get("error")),
+            "truncated": sum(1 for x in resp if x.get("finish_reason") == "length"),
+            "no_answer": sum(1 for x in resp if limit_status(x) == "no_answer"),
+            "empty": sum(1 for x in resp if limit_status(x) == "empty"),
+            "median_latency_s": med([x.get("elapsed_s") for x in resp if not x.get("error")]),
+        })
+
+    def agg(key, sub=None):
+        vals = [(x[key][sub] if sub else x[key]) for x in runs_out]
+        clean = [v for v in vals if v is not None]
+        return {"median": med(clean), "runs": vals, "min": min(clean) if clean else None,
+                "max": max(clean) if clean else None}
+
+    item_agg = {}
+    for i in items:
+        vals = [x["items"].get(i) for x in runs_out]
+        item_agg[i] = {"median": med(vals), "runs": vals}
+    stable = sum(1 for v in item_agg.values() if len(set(v["runs"])) == 1)
+    # checks most often failed (for items not perfect in every run)
+    missed = {}
+    for i in items:
+        counts = {}
+        for run in scores["runs"]:
+            d = run["items"].get(i, {})
+            for c in d.get("checks", []):
+                if not c["ok"]:
+                    counts[c["check"]] = counts.get(c["check"], 0) + 1
+            t = d.get("tests")
+            if t:
+                for f in t.get("failures", []):
+                    k = f.split(":", 1)[0]
+                    counts[k] = counts.get(k, 0) + 1
+                if t.get("stage") not in (None, "ran"):
+                    counts[f"[{t['stage']}]"] = counts.get(f"[{t['stage']}]", 0) + 1
+        if counts:
+            missed[i] = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
+    meta = dict(meta, collected_suite_hash=meta.get("suite_hash"), suite_hash=scores.get("suite_hash"),
+                grader=scores.get("grader"))
+    return {
+        "meta": {k: meta.get(k) for k in ("collected_suite_hash", "label", "model", "effort", "n_runs", "started", "finished",
+                                          "suite_hash", "grader", "settings", "model_info", "served_model",
+                                          "system_fingerprint", "notes", "toolchain")},
+        "categories": cats,
+        "n_items": len(items),
+        "items_meta": items,
+        "runs": runs_out,
+        "overall": agg("overall"),
+        "balanced": agg("balanced"),
+        "per_category": {c: agg("categories", c) for c in cats},
+        "tiers": tiers,
+        "per_tier": {t: agg("tiers", t) for t in tiers},
+        "items": item_agg,
+        "stable_items": stable,
+        "usage": {k: agg(k) for k in ("prompt_tokens", "completion_tokens", "reasoning_tokens", "request_time_s",
+                                      "wall_clock_s", "tok_per_s", "errors", "truncated", "no_answer", "empty", "median_latency_s")},
+        "incomplete": [{"run": x["run"], "id": x["id"], "status": limit_status(x),
+                        "completion_tokens": x.get("completion_tokens")}
+                       for x in sorted(responses, key=lambda x: (x["id"], x["run"]))
+                       if x["id"] in items and limit_status(x)],
+        "missed": missed,
+    }
+
+
+def spread_cell(a, fmt=fmt_pct):
+    runs = " · ".join(fmt(v) for v in a["runs"])
+    return f"**{fmt(a['median'])}**", runs
+
+
+def model_details_rows(m):
+    info = m.get("model_info") or {}
+    caps = info.get("capabilities") or {}
+    s = m.get("settings") or {}
+    rows = [
+        ("Model", f"`{m.get('model')}`" + (f" (server reports `{m['served_model']}`)" if m.get("served_model") and m.get("served_model") != m.get("model") else "")),
+        ("Reasoning effort", f"`{m.get('effort') or 'server default'}`"),
+        ("Runs", str(m.get("n_runs"))),
+        ("Sampling", f"temperature={s.get('temperature')}, seed={s.get('seed')}, max_tokens={s.get('max_tokens')}, concurrency={s.get('concurrency')}"),
+    ]
+    if s.get("extra_body"):
+        rows.append(("Extra request body", f"`{json.dumps(s['extra_body'])}`"))
+    for k, label in (("owned_by", "Owned by / backend"), ("max_model_len", "Context length"),
+                     ("quantization", "Quantization")):
+        if info.get(k) is not None:
+            rows.append((label, str(info[k])))
+    if caps.get("reasoning_efforts"):
+        rows.append(("Supported efforts", ", ".join(caps["reasoning_efforts"])))
+    if info.get("vram_bytes_per_card"):
+        rows.append(("VRAM per card", f"{info['vram_bytes_per_card'] / 2**30:.1f} GiB × {len(info.get('cards') or [1])} card(s)"))
+    if m.get("system_fingerprint"):
+        rows.append(("System fingerprint", f"`{m['system_fingerprint']}`"))
+    if m.get("notes"):
+        rows.append(("Notes", md_cell(m["notes"])))
+    rows += [("Started / finished", f"{m.get('started')} → {m.get('finished')}"),
+             ("Suite / grader", f"`{m.get('suite_hash')}` / `{m.get('grader')}`")]
+    return rows
+
+
+def render_report(S):
+    m = S["meta"]
+    n = len(S["runs"])
+    out = [f"# LLM Quality Grader report — {m.get('model')} · effort `{m.get('effort') or 'default'}` · {n} run(s)", ""]
+    if m.get("notes"):
+        out += ["> **Notes:** " + " ".join(str(m["notes"]).split()), ""]
+    out += ["## Model and run details", "", "| | |", "|---|---|"]
+    out += [f"| {a} | {b} |" for a, b in model_details_rows(m)]
+    out += ["", f"## Scores (0–100) — median and each run (run 1 · run 2 · …)", "",
+            "| Category | Items | Median | Per run | Spread (max−min) |", "|---|---:|---:|---|---:|"]
+
+    def row(name, nitems, a):
+        mm, runs = spread_cell(a)
+        sp = (a["max"] - a["min"]) if a["max"] is not None else None
+        return f"| {name} | {nitems} | {mm} | {runs} | {fmt_pct(sp)} |"
+
+    out.append(row("**Overall** (item mean)", S["n_items"], S["overall"]))
+    for t in S.get("tiers", []):
+        k = sum(1 for v in S["items_meta"].values() if tier_of(v) == t)
+        out.append(row(f"{t.capitalize()} tier", k, S["per_tier"][t]))
+    for c in S["categories"]:
+        k = sum(1 for v in S["items_meta"].values() if v["category"] == c)
+        out.append(row(c, k, S["per_category"][c]))
+    out.append(row("Category-balanced mean", S["n_items"], S["balanced"]))
+    out += ["", f"Items with an identical score in every run: **{S['stable_items']}/{S['n_items']}**", ""]
+    U = S["usage"]
+    out += ["## Usage and timing", "", "| Metric | Median (counts: total) | Per run |", "|---|---:|---|"]
+    for key, label, f in (("wall_clock_s", "Wall clock", fmt_dur), ("request_time_s", "Summed request time", fmt_dur),
+                          ("completion_tokens", "Completion tokens", fmt_int), ("reasoning_tokens", "…of which reasoning", fmt_int),
+                          ("prompt_tokens", "Prompt tokens", fmt_int), ("tok_per_s", "Output tokens/s (completion ÷ request time)", fmt_pct),
+                          ("median_latency_s", "Median request latency (s)", fmt_pct),
+                          ("errors", "Request errors", fmt_int), ("truncated", "Hit the token limit", fmt_int),
+                          ("no_answer", "…of which gave no answer (all reasoning)", fmt_int),
+                          ("empty", "Stopped without an answer", fmt_int)):
+        a = U[key]
+        out.append(f"| {label} | **{f(total(a) if key in COUNT_KEYS else a['median'])}** | {' · '.join(f(v) for v in a['runs'])} |")
+    if S["incomplete"]:
+        out += ["", f"## Missing or cut-off answers (max_tokens = {(m.get('settings') or {}).get('max_tokens')})", "",
+                "These lose points because of the token limit or an empty reply, not necessarily because of a wrong answer. "
+                "For token-limit cases, try a higher `--max-tokens` or a lower reasoning level.", "",
+                "| Item | Run | Output tokens | What happened |", "|---|---:|---:|---|"]
+        out += [f"| {x['id']} | {x['run']} | {fmt_int(x['completion_tokens'])} | {LIMIT_TEXT[x['status']]} |"
+                for x in S["incomplete"]]
+    out += ["", "## Items (score 0–1)", "", "| ID | Title | Median | Per run |", "|---|---|---:|---|"]
+    for i, a in S["items"].items():
+        out.append(f"| {i} | {S['items_meta'][i]['title']} | **{a['median']:.2f}** | "
+                   f"{' · '.join('—' if v is None else f'{v:.2f}' for v in a['runs'])} |")
+    if S["missed"]:
+        out += ["", "## What was missed (check or test name × number of runs it failed in)", ""]
+        for i, lst in S["missed"].items():
+            shown = "; ".join(f"{k} ×{c}" for k, c in lst[:6]) + (f"; … +{len(lst) - 6} more" if len(lst) > 6 else "")
+            out.append(f"- **{i}**: {shown}")
+    return "\n".join(out) + "\n"
+
+
+# ------------------------------------------------------------------ comparison
+def render_comparison(sums):
+    """sums: list of (label, summary). Returns markdown."""
+    out = [f"# LLM Quality Grader comparison — {len(sums)} results", "",
+           f"Generated {time.strftime('%Y-%m-%d %H:%M')}. Scores are 0–100; each cell is **median** then the individual runs.", ""]
+    hashes = {s["meta"].get("suite_hash") for _, s in sums}
+    graders = {s["meta"].get("grader") for _, s in sums}
+    if len(hashes) > 1 or len(graders) > 1:
+        out += [f"> **Warning:** these results used different suite versions ({', '.join(sorted(map(str, hashes)))}) "
+                f"or grader versions ({', '.join(sorted(map(str, graders)))}); scores are not strictly comparable.", ""]
+    out += ["## Results compared", "", "| # | Model | Effort | Runs | Context | Backend | Started | Notes |",
+            "|---:|---|---|---:|---:|---|---|---|"]
+    for n, (lab, s) in enumerate(sums, 1):
+        m = s["meta"]
+        info = m.get("model_info") or {}
+        out.append(f"| {n} | `{m.get('model')}` | `{m.get('effort') or 'default'}` | {len(s['runs'])} | "
+                   f"{info.get('max_model_len', '—')} | {info.get('owned_by', '—')} | {m.get('started')} | {md_cell(m.get('notes') or '')} |")
+    head = "| | " + " | ".join(f"#{n} {s['meta'].get('model')} ({s['meta'].get('effort') or 'default'})"
+                                for n, (_, s) in enumerate(sums, 1)) + " |"
+    sep = "|---|" + "---|" * len(sums)
+
+    def cell(a, f=fmt_pct, count=False):
+        return f"**{f(total(a) if count else a['median'])}** <sub>{' · '.join(f(v) for v in a['runs'])}</sub>"
+
+    out += ["", "## Scores", "", head, sep]
+    out.append("| **Overall** | " + " | ".join(cell(s["overall"]) for _, s in sums) + " |")
+    for t in TIERS:
+        if any(t in s.get("per_tier", {}) for _, s in sums):
+            out.append(f"| {t.capitalize()} tier | " + " | ".join(cell(s["per_tier"][t]) if t in s.get("per_tier", {}) else "—" for _, s in sums) + " |")
+    cats = sorted({c for _, s in sums for c in s["categories"]})
+    for c in cats:
+        out.append(f"| {c} | " + " | ".join(cell(s["per_category"][c]) if c in s["per_category"] else "—" for _, s in sums) + " |")
+    out.append("| Category-balanced | " + " | ".join(cell(s["balanced"]) for _, s in sums) + " |")
+    out.append("| Stable items | " + " | ".join(f"{s['stable_items']}/{s['n_items']}" for _, s in sums) + " |")
+    out += ["", "## Usage and timing (median per run; error and token-limit counts are totals)", "", head, sep]
+    for key, label, f in (("wall_clock_s", "Wall clock", fmt_dur), ("completion_tokens", "Completion tokens", fmt_int),
+                          ("reasoning_tokens", "Reasoning tokens", fmt_int), ("prompt_tokens", "Prompt tokens", fmt_int),
+                          ("tok_per_s", "Output tok/s", fmt_pct), ("median_latency_s", "Median latency (s)", fmt_pct),
+                          ("errors", "Errors", fmt_int), ("truncated", "Hit the token limit", fmt_int),
+                          ("no_answer", "…gave no answer (all reasoning)", fmt_int),
+                          ("empty", "Stopped without an answer", fmt_int)):
+        out.append(f"| {label} | " + " | ".join(cell(s["usage"][key], f, key in COUNT_KEYS) if key in s["usage"] else "—" for _, s in sums) + " |")
+    ids = sorted({i for _, s in sums for i in s["items"]})
+    out += ["", "## Items (median score 0–1; ◆ = results disagree by ≥ 0.25)", "",
+            "| ID | Title | " + " | ".join(f"#{n}" for n in range(1, len(sums) + 1)) + " |",
+            "|---|---|" + "---:|" * len(sums)]
+    for i in ids:
+        vals = [s["items"].get(i, {}).get("median") for _, s in sums]
+        title = next((s["items_meta"][i]["title"] for _, s in sums if i in s["items_meta"]), "")
+        cl = [v for v in vals if v is not None]
+        flag = " ◆" if cl and max(cl) - min(cl) >= 0.25 else ""
+        best = max(cl) if cl else None
+        cells = ["—" if v is None else (f"**{v:.2f}**" if v == best and len(set(cl)) > 1 else f"{v:.2f}") for v in vals]
+        out.append(f"| {i}{flag} | {title} | " + " | ".join(cells) + " |")
+    out += ["", "## Model details", ""]
+    for n, (lab, s) in enumerate(sums, 1):
+        out += [f"### #{n} — `{lab}`", "", "| | |", "|---|---|"]
+        out += [f"| {a} | {b} |" for a, b in model_details_rows(s["meta"])]
+        out.append("")
+    return "\n".join(out) + "\n"
+
+
+def terminal_summary(S):
+    lines = [f"Overall {S['overall']['median']:.1f}  [{' · '.join(f'{v:.1f}' for v in S['overall']['runs'])}]"]
+    for t in S.get("tiers", []):
+        a = S["per_tier"][t]
+        lines.append(f"  {(t.capitalize() + ' tier'):<44} {a['median']:6.1f}  [{' · '.join(f'{v:.1f}' for v in a['runs'])}]")
+    for c in S["categories"]:
+        a = S["per_category"][c]
+        lines.append(f"  {c[:44]:<44} {a['median']:6.1f}  [{' · '.join(f'{v:.1f}' for v in a['runs'])}]")
+    U = S["usage"]
+    lines.append(f"Wall clock {fmt_dur(U['wall_clock_s']['median'])} per run (median) · completion tokens "
+                 f"{fmt_int(U['completion_tokens']['median'])} per run · {fmt_pct(U['tok_per_s']['median'])} tok/s · "
+                 f"errors {total(U['errors'])} · hit token limit {total(U['truncated'])} (all runs)")
+    if S["incomplete"]:
+        lines.append("Missing or cut-off answers:")
+        lines += [f"  {x['id']} run {x['run']}: {LIMIT_TEXT[x['status']]} ({fmt_int(x['completion_tokens'])} tokens)"
+                  for x in S["incomplete"][:12]]
+        if len(S["incomplete"]) > 12:
+            lines.append(f"  … and {len(S['incomplete']) - 12} more (see report.md)")
+    return "\n".join(lines)
+
+
+def write_outputs(result_dir, meta, responses, scores):
+    S = summarize(meta, responses, scores)
+    with open(os.path.join(result_dir, "summary.json"), "w") as f:
+        json.dump(S, f, indent=1)
+    with open(os.path.join(result_dir, "report.md"), "w") as f:
+        f.write(render_report(S))
+    return S
+

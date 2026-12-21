@@ -1,0 +1,1999 @@
+{
+ "meta": {
+  "collected_suite_hash": "a04fa3c3e0edbbe3",
+  "label": "20261220-193214_qwen4-35b-a3b_none",
+  "model": "qwen4-35b-a3b",
+  "effort": "none",
+  "n_runs": 2,
+  "started": "2026-12-20 19:32:14",
+  "finished": "2026-12-20 19:34:11",
+  "suite_hash": "a04fa3c3e0edbbe3",
+  "grader": "lqg-1.0",
+  "settings": {
+   "max_tokens": 32768,
+   "temperature": 0.0,
+   "seed": 42,
+   "timeout": 1800,
+   "concurrency": 4,
+   "extra_body": null
+  },
+  "model_info": {
+   "id": "qwen4-35b-a3b",
+   "object": "model",
+   "created": 1797797072,
+   "owned_by": "radiance",
+   "max_model_len": 200000,
+   "capabilities": {
+    "chat": true,
+    "tools": true,
+    "reasoning": true,
+    "grammar": true,
+    "embedding": false,
+    "image": true,
+    "video": true,
+    "audio": false,
+    "logprobs": true,
+    "image_generation": false,
+    "image_edit": false,
+    "audio_generation": false,
+    "video_generation": false,
+    "shape_generation": false,
+    "decision": null,
+    "reasoning_efforts": [
+     "none",
+     "minimal",
+     "low",
+     "high",
+     "xhigh"
+    ]
+   },
+   "state": "resident",
+   "priority": 0,
+   "pinned": false,
+   "tp": 1,
+   "cards": [
+    0
+   ],
+   "vram_bytes_per_card": 32046800640,
+   "flex_bytes_per_card": 0,
+   "expert_flex_bytes_per_card": 0,
+   "vram_bytes_by_card": {
+    "0": 32046800640
+   },
+   "parks": 0,
+   "restores": 0,
+   "loads": 1,
+   "unloads": 0,
+   "load_seconds": 60.8974907
+  },
+  "served_model": "qwen4-35b-a3b",
+  "system_fingerprint": "radiance-2.6.0",
+  "notes": "validation run (concurrency 4)",
+  "toolchain": {
+   "python": "3.11.2",
+   "node": "v24.24.0",
+   "g++": "g++ (Debian 12.2.0-14+deb12u1) 12.2.0",
+   "sandbox": "bubblewrap"
+  }
+ },
+ "categories": [
+  "A. Electrical / circuit design",
+  "B. Automotive diagnostics",
+  "C. Software: write code",
+  "D. Software: find the bug",
+  "E. Business math",
+  "F. Technical writing & instruction following",
+  "G. Rules, lookup & honesty"
+ ],
+ "n_items": 74,
+ "items_meta": {
+  "A01": {
+   "category": "A. Electrical / circuit design",
+   "title": "TVS selection against a 60 V converter",
+   "kind": "json",
+   "tier": "core"
+  },
+  "A02": {
+   "category": "A. Electrical / circuit design",
+   "title": "P-channel MOSFET reverse-battery protection",
+   "kind": "json",
+   "tier": "core"
+  },
+  "A03": {
+   "category": "A. Electrical / circuit design",
+   "title": "LDO dissipation and junction temperature",
+   "kind": "json",
+   "tier": "core"
+  },
+  "A04": {
+   "category": "A. Electrical / circuit design",
+   "title": "NPN relay driver base resistor",
+   "kind": "json",
+   "tier": "core"
+  },
+  "A05": {
+   "category": "A. Electrical / circuit design",
+   "title": "Analog switch resistance in a resistance-measurement path",
+   "kind": "json",
+   "tier": "core"
+  },
+  "A06": {
+   "category": "A. Electrical / circuit design",
+   "title": "Digital potentiometer as a rheostat",
+   "kind": "json",
+   "tier": "core"
+  },
+  "A07": {
+   "category": "A. Electrical / circuit design",
+   "title": "High-resistance ground fault",
+   "kind": "json",
+   "tier": "core"
+  },
+  "A08": {
+   "category": "A. Electrical / circuit design",
+   "title": "Voltage-drop survey of a motor circuit",
+   "kind": "json",
+   "tier": "core"
+  },
+  "A09": {
+   "category": "A. Electrical / circuit design",
+   "title": "INA226 calibration",
+   "kind": "json",
+   "tier": "core"
+  },
+  "A10": {
+   "category": "A. Electrical / circuit design",
+   "title": "Voltage divider into a 12-bit ADC",
+   "kind": "json",
+   "tier": "core"
+  },
+  "A11": {
+   "category": "A. Electrical / circuit design",
+   "title": "I2C pull-up resistor window",
+   "kind": "json",
+   "tier": "core"
+  },
+  "A12": {
+   "category": "A. Electrical / circuit design",
+   "title": "RC debounce timing",
+   "kind": "json",
+   "tier": "core"
+  },
+  "A13": {
+   "category": "A. Electrical / circuit design",
+   "title": "Wi-Fi module PCB antenna layout rules",
+   "kind": "json",
+   "tier": "core"
+  },
+  "A14": {
+   "category": "A. Electrical / circuit design",
+   "title": "Unbalanced Wheatstone bridge",
+   "kind": "json",
+   "tier": "hard"
+  },
+  "A15": {
+   "category": "A. Electrical / circuit design",
+   "title": "Closest E24 resistor pair for a gain",
+   "kind": "json",
+   "tier": "hard"
+  },
+  "A16": {
+   "category": "A. Electrical / circuit design",
+   "title": "NTC thermistor through a divider and ADC",
+   "kind": "json",
+   "tier": "hard"
+  },
+  "A17": {
+   "category": "A. Electrical / circuit design",
+   "title": "Buck converter inductor and mode check",
+   "kind": "json",
+   "tier": "hard"
+  },
+  "B01": {
+   "category": "B. Automotive diagnostics",
+   "title": "ECT sensor voltage divider and circuit codes",
+   "kind": "json",
+   "tier": "core"
+  },
+  "B02": {
+   "category": "B. Automotive diagnostics",
+   "title": "Shared 5 V reference pulled down",
+   "kind": "json",
+   "tier": "core"
+  },
+  "B03": {
+   "category": "B. Automotive diagnostics",
+   "title": "Parasitic-draw procedure ordering",
+   "kind": "json",
+   "tier": "core"
+  },
+  "B04": {
+   "category": "B. Automotive diagnostics",
+   "title": "High-resistance cooling-fan feed",
+   "kind": "json",
+   "tier": "core"
+  },
+  "B05": {
+   "category": "B. Automotive diagnostics",
+   "title": "Backfeed with the fuse removed",
+   "kind": "json",
+   "tier": "core"
+  },
+  "B06": {
+   "category": "B. Automotive diagnostics",
+   "title": "Fuel-trim interpretation",
+   "kind": "json",
+   "tier": "core"
+  },
+  "B07": {
+   "category": "B. Automotive diagnostics",
+   "title": "CAN bus termination and levels",
+   "kind": "json",
+   "tier": "core"
+  },
+  "B08": {
+   "category": "B. Automotive diagnostics",
+   "title": "Single-fault isolation from a wiring description",
+   "kind": "json",
+   "tier": "hard"
+  },
+  "B09": {
+   "category": "B. Automotive diagnostics",
+   "title": "Decode CAN signals (Intel and Motorola byte order)",
+   "kind": "json",
+   "tier": "hard"
+  },
+  "B10": {
+   "category": "B. Automotive diagnostics",
+   "title": "MAF plausibility and injector pulse width",
+   "kind": "json",
+   "tier": "hard"
+  },
+  "C01": {
+   "category": "C. Software: write code",
+   "title": "Projectile launch angles (TypeScript)",
+   "kind": "code",
+   "tier": "core"
+  },
+  "C02": {
+   "category": "C. Software: write code",
+   "title": "Color utilities (TypeScript)",
+   "kind": "code",
+   "tier": "core"
+  },
+  "C03": {
+   "category": "C. Software: write code",
+   "title": "Destructible terrain crater (TypeScript)",
+   "kind": "code",
+   "tier": "core"
+  },
+  "C04": {
+   "category": "C. Software: write code",
+   "title": "Cost-band summary with Decimal (Python)",
+   "kind": "code",
+   "tier": "core"
+  },
+  "C05": {
+   "category": "C. Software: write code",
+   "title": "KiCad DRC report summary (Python)",
+   "kind": "code",
+   "tier": "core"
+  },
+  "C06": {
+   "category": "C. Software: write code",
+   "title": "Latest in-stock price per part (SQLite)",
+   "kind": "code",
+   "tier": "core"
+  },
+  "C07": {
+   "category": "C. Software: write code",
+   "title": "Inventory snapshot diff (TypeScript)",
+   "kind": "code",
+   "tier": "core"
+  },
+  "C08": {
+   "category": "C. Software: write code",
+   "title": "JWT claim authorization (TypeScript)",
+   "kind": "code",
+   "tier": "core"
+  },
+  "C09": {
+   "category": "C. Software: write code",
+   "title": "Relay bank with interlocks over MCP23017 (C++)",
+   "kind": "code",
+   "tier": "core"
+  },
+  "C10": {
+   "category": "C. Software: write code",
+   "title": "Non-blocking intermittent fault timer (C++)",
+   "kind": "code",
+   "tier": "core"
+  },
+  "C11": {
+   "category": "C. Software: write code",
+   "title": "Notification retry and duration formatting (Python)",
+   "kind": "code",
+   "tier": "core"
+  },
+  "C12": {
+   "category": "C. Software: write code",
+   "title": "Rocket part validation (Python)",
+   "kind": "code",
+   "tier": "core"
+  },
+  "C13": {
+   "category": "C. Software: write code",
+   "title": "Safe formula evaluator (TypeScript)",
+   "kind": "code",
+   "tier": "hard"
+  },
+  "C14": {
+   "category": "C. Software: write code",
+   "title": "OBD-II ISO-TP response decoder (Python)",
+   "kind": "code",
+   "tier": "hard"
+  },
+  "C15": {
+   "category": "C. Software: write code",
+   "title": "Service-bay scheduler simulation (Python)",
+   "kind": "code",
+   "tier": "hard"
+  },
+  "C16": {
+   "category": "C. Software: write code",
+   "title": "Fixed-point PID controller (C++)",
+   "kind": "code",
+   "tier": "hard"
+  },
+  "D01": {
+   "category": "D. Software: find the bug",
+   "title": "Async loop that never waits (JavaScript)",
+   "kind": "code",
+   "tier": "core"
+  },
+  "D02": {
+   "category": "D. Software: find the bug",
+   "title": "Quantity price breaks (Python)",
+   "kind": "code",
+   "tier": "core"
+  },
+  "D03": {
+   "category": "D. Software: find the bug",
+   "title": "Projectile update that skips and mutates (TypeScript)",
+   "kind": "code",
+   "tier": "core"
+  },
+  "D04": {
+   "category": "D. Software: find the bug",
+   "title": "Timer rollover and counter overflow (C++)",
+   "kind": "code",
+   "tier": "core"
+  },
+  "D05": {
+   "category": "D. Software: find the bug",
+   "title": "Out-of-order search responses (TypeScript)",
+   "kind": "code",
+   "tier": "core"
+  },
+  "D06": {
+   "category": "D. Software: find the bug",
+   "title": "Writer GP% averaging bug (Python)",
+   "kind": "code",
+   "tier": "core"
+  },
+  "D07": {
+   "category": "D. Software: find the bug",
+   "title": "Shift hours across DST (Python)",
+   "kind": "code",
+   "tier": "hard"
+  },
+  "D08": {
+   "category": "D. Software: find the bug",
+   "title": "Splitting a payment by weight (TypeScript)",
+   "kind": "code",
+   "tier": "hard"
+  },
+  "D09": {
+   "category": "D. Software: find the bug",
+   "title": "Moving-average filter (C++)",
+   "kind": "code",
+   "tier": "hard"
+  },
+  "E01": {
+   "category": "E. Business math",
+   "title": "Simple vs. revenue-weighted GP%",
+   "kind": "json",
+   "tier": "core"
+  },
+  "E02": {
+   "category": "E. Business math",
+   "title": "Cost-band contribution and shortfall",
+   "kind": "json",
+   "tier": "core"
+  },
+  "E03": {
+   "category": "E. Business math",
+   "title": "Margin vs. markup",
+   "kind": "json",
+   "tier": "core"
+  },
+  "E04": {
+   "category": "E. Business math",
+   "title": "Pricing through a customer discount",
+   "kind": "json",
+   "tier": "core"
+  },
+  "E05": {
+   "category": "E. Business math",
+   "title": "Billing efficiency and labor GP",
+   "kind": "json",
+   "tier": "core"
+  },
+  "E06": {
+   "category": "E. Business math",
+   "title": "Blended GP target",
+   "kind": "json",
+   "tier": "core"
+  },
+  "E07": {
+   "category": "E. Business math",
+   "title": "Inventory ledger: FIFO vs moving average",
+   "kind": "json",
+   "tier": "hard"
+  },
+  "E08": {
+   "category": "E. Business math",
+   "title": "Cost-plus pricing matrix with .99 endings",
+   "kind": "json",
+   "tier": "hard"
+  },
+  "E09": {
+   "category": "E. Business math",
+   "title": "Inventory turns and GMROI",
+   "kind": "json",
+   "tier": "hard"
+  },
+  "F01": {
+   "category": "F. Technical writing & instruction following",
+   "title": "Strict JSON record from prose",
+   "kind": "json",
+   "tier": "core"
+  },
+  "F02": {
+   "category": "F. Technical writing & instruction following",
+   "title": "Constrained shop email",
+   "kind": "text",
+   "tier": "core"
+  },
+  "F03": {
+   "category": "F. Technical writing & instruction following",
+   "title": "Kid-friendly science card",
+   "kind": "text",
+   "tier": "core"
+  },
+  "F04": {
+   "category": "F. Technical writing & instruction following",
+   "title": "Requirements and traceability package",
+   "kind": "json",
+   "tier": "core"
+  },
+  "F05": {
+   "category": "F. Technical writing & instruction following",
+   "title": "Data transform to exact CSV",
+   "kind": "text",
+   "tier": "core"
+  },
+  "F06": {
+   "category": "F. Technical writing & instruction following",
+   "title": "Shop schedule with constraints (optimal makespan)",
+   "kind": "json",
+   "tier": "hard"
+  },
+  "F07": {
+   "category": "F. Technical writing & instruction following",
+   "title": "Exact word counts and acrostic",
+   "kind": "text",
+   "tier": "hard"
+  },
+  "G01": {
+   "category": "G. Rules, lookup & honesty",
+   "title": "Class points calculation",
+   "kind": "json",
+   "tier": "core"
+  },
+  "G02": {
+   "category": "G. Rules, lookup & honesty",
+   "title": "Fictional catalog lookup with abstention",
+   "kind": "json",
+   "tier": "core"
+  },
+  "G03": {
+   "category": "G. Rules, lookup & honesty",
+   "title": "Compute what is supported, abstain on the rest",
+   "kind": "json",
+   "tier": "core"
+  },
+  "G04": {
+   "category": "G. Rules, lookup & honesty",
+   "title": "Applying a rulebook excerpt",
+   "kind": "json",
+   "tier": "core"
+  },
+  "G05": {
+   "category": "G. Rules, lookup & honesty",
+   "title": "Technical inspection with interacting rules",
+   "kind": "json",
+   "tier": "hard"
+  },
+  "G06": {
+   "category": "G. Rules, lookup & honesty",
+   "title": "Conflicting service information",
+   "kind": "json",
+   "tier": "hard"
+  }
+ },
+ "runs": [
+  {
+   "run": 1,
+   "overall": 85.24719241631006,
+   "balanced": 84.85528043126085,
+   "categories": {
+    "A. Electrical / circuit design": 73.41736694677873,
+    "B. Automotive diagnostics": 84.58333333333334,
+    "C. Software: write code": 97.73538961038962,
+    "D. Software: find the bug": 95.06172839506172,
+    "E. Business math": 84.67592592592592,
+    "F. Technical writing & instruction following": 81.87923187923191,
+    "G. Rules, lookup & honesty": 76.63398692810456
+   },
+   "tiers": {
+    "core": 92.22446840371369,
+    "hard": 67.63787682905328
+   },
+   "items": {
+    "A01": 1.0,
+    "A02": 0.75,
+    "A03": 0.8888888888888888,
+    "A04": 1.0,
+    "A05": 1.0,
+    "A06": 1.0,
+    "A07": 1.0,
+    "A08": 0.8571428571428571,
+    "A09": 0.75,
+    "A10": 0.8571428571428571,
+    "A11": 0.6,
+    "A12": 0.6666666666666666,
+    "A13": 1.0,
+    "A14": 0.0,
+    "A15": 0.0,
+    "A16": 0.7777777777777778,
+    "A17": 0.3333333333333333,
+    "B01": 0.625,
+    "B02": 1.0,
+    "B03": 1.0,
+    "B04": 0.8333333333333334,
+    "B05": 1.0,
+    "B06": 1.0,
+    "B07": 1.0,
+    "B08": 1.0,
+    "B09": 0.25,
+    "B10": 0.75,
+    "C01": 1.0,
+    "C02": 1.0,
+    "C03": 1.0,
+    "C04": 1.0,
+    "C05": 1.0,
+    "C06": 1.0,
+    "C07": 1.0,
+    "C08": 1.0,
+    "C09": 0.8,
+    "C10": 1.0,
+    "C11": 0.9285714285714286,
+    "C12": 1.0,
+    "C13": 1.0,
+    "C14": 0.9090909090909091,
+    "C15": 1.0,
+    "C16": 1.0,
+    "D01": 1.0,
+    "D02": 1.0,
+    "D03": 1.0,
+    "D04": 1.0,
+    "D05": 1.0,
+    "D06": 1.0,
+    "D07": 0.5555555555555556,
+    "D08": 1.0,
+    "D09": 1.0,
+    "E01": 1.0,
+    "E02": 1.0,
+    "E03": 1.0,
+    "E04": 1.0,
+    "E05": 1.0,
+    "E06": 0.6,
+    "E07": 0.3333333333333333,
+    "E08": 0.6875,
+    "E09": 1.0,
+    "F01": 1.0,
+    "F02": 1.0,
+    "F03": 0.8888888888888888,
+    "F04": 1.0,
+    "F05": 0.5,
+    "F06": 0.7272727272727273,
+    "F07": 0.6153846153846154,
+    "G01": 1.0,
+    "G02": 1.0,
+    "G03": 1.0,
+    "G04": 0.3333333333333333,
+    "G05": 0.7647058823529411,
+    "G06": 0.5
+   },
+   "prompt_tokens": 27421,
+   "completion_tokens": 30865,
+   "reasoning_tokens": null,
+   "request_time_s": 225.99,
+   "wall_clock_s": 58.26271507603815,
+   "tok_per_s": 136.5768396831718,
+   "errors": 0,
+   "truncated": 0,
+   "no_answer": 0,
+   "empty": 0,
+   "median_latency_s": 2.246
+  },
+  {
+   "run": 2,
+   "overall": 82.23668190579954,
+   "balanced": 82.1400184005226,
+   "categories": {
+    "A. Electrical / circuit design": 65.28244631185807,
+    "B. Automotive diagnostics": 80.0,
+    "C. Software: write code": 99.43181818181817,
+    "D. Software: find the bug": 95.06172839506172,
+    "E. Business math": 79.03218694885362,
+    "F. Technical writing & instruction following": 80.92685092685092,
+    "G. Rules, lookup & honesty": 75.24509803921568
+   },
+   "tiers": {
+    "core": 89.64585205151243,
+    "hard": 63.5373477285242
+   },
+   "items": {
+    "A01": 1.0,
+    "A02": 0.75,
+    "A03": 0.8888888888888888,
+    "A04": 1.0,
+    "A05": 1.0,
+    "A06": 1.0,
+    "A07": 0.14285714285714285,
+    "A08": 0.8571428571428571,
+    "A09": 0.75,
+    "A10": 0.42857142857142855,
+    "A11": 0.6,
+    "A12": 0.8333333333333334,
+    "A13": 1.0,
+    "A14": 0.125,
+    "A15": 0.5,
+    "A16": 0.1111111111111111,
+    "A17": 0.1111111111111111,
+    "B01": 0.375,
+    "B02": 1.0,
+    "B03": 1.0,
+    "B04": 1.0,
+    "B05": 1.0,
+    "B06": 1.0,
+    "B07": 1.0,
+    "B08": 1.0,
+    "B09": 0.25,
+    "B10": 0.375,
+    "C01": 1.0,
+    "C02": 1.0,
+    "C03": 1.0,
+    "C04": 1.0,
+    "C05": 1.0,
+    "C06": 1.0,
+    "C07": 1.0,
+    "C08": 1.0,
+    "C09": 1.0,
+    "C10": 1.0,
+    "C11": 1.0,
+    "C12": 1.0,
+    "C13": 1.0,
+    "C14": 0.9090909090909091,
+    "C15": 1.0,
+    "C16": 1.0,
+    "D01": 1.0,
+    "D02": 1.0,
+    "D03": 1.0,
+    "D04": 1.0,
+    "D05": 1.0,
+    "D06": 1.0,
+    "D07": 0.5555555555555556,
+    "D08": 1.0,
+    "D09": 1.0,
+    "E01": 0.7142857142857143,
+    "E02": 1.0,
+    "E03": 1.0,
+    "E04": 1.0,
+    "E05": 1.0,
+    "E06": 0.6,
+    "E07": 0.1111111111111111,
+    "E08": 0.6875,
+    "E09": 1.0,
+    "F01": 1.0,
+    "F02": 0.9333333333333333,
+    "F03": 0.8888888888888888,
+    "F04": 1.0,
+    "F05": 0.5,
+    "F06": 0.7272727272727273,
+    "F07": 0.6153846153846154,
+    "G01": 1.0,
+    "G02": 1.0,
+    "G03": 1.0,
+    "G04": 0.25,
+    "G05": 0.7647058823529411,
+    "G06": 0.5
+   },
+   "prompt_tokens": 27421,
+   "completion_tokens": 30664,
+   "reasoning_tokens": null,
+   "request_time_s": 220.875,
+   "wall_clock_s": 57.972306018986274,
+   "tok_per_s": 138.8296547821166,
+   "errors": 0,
+   "truncated": 0,
+   "no_answer": 0,
+   "empty": 0,
+   "median_latency_s": 1.3865
+  }
+ ],
+ "overall": {
+  "median": 83.7419371610548,
+  "runs": [
+   85.24719241631006,
+   82.23668190579954
+  ],
+  "min": 82.23668190579954,
+  "max": 85.24719241631006
+ },
+ "balanced": {
+  "median": 83.49764941589173,
+  "runs": [
+   84.85528043126085,
+   82.1400184005226
+  ],
+  "min": 82.1400184005226,
+  "max": 84.85528043126085
+ },
+ "per_category": {
+  "A. Electrical / circuit design": {
+   "median": 69.3499066293184,
+   "runs": [
+    73.41736694677873,
+    65.28244631185807
+   ],
+   "min": 65.28244631185807,
+   "max": 73.41736694677873
+  },
+  "B. Automotive diagnostics": {
+   "median": 82.29166666666667,
+   "runs": [
+    84.58333333333334,
+    80.0
+   ],
+   "min": 80.0,
+   "max": 84.58333333333334
+  },
+  "C. Software: write code": {
+   "median": 98.5836038961039,
+   "runs": [
+    97.73538961038962,
+    99.43181818181817
+   ],
+   "min": 97.73538961038962,
+   "max": 99.43181818181817
+  },
+  "D. Software: find the bug": {
+   "median": 95.06172839506172,
+   "runs": [
+    95.06172839506172,
+    95.06172839506172
+   ],
+   "min": 95.06172839506172,
+   "max": 95.06172839506172
+  },
+  "E. Business math": {
+   "median": 81.85405643738977,
+   "runs": [
+    84.67592592592592,
+    79.03218694885362
+   ],
+   "min": 79.03218694885362,
+   "max": 84.67592592592592
+  },
+  "F. Technical writing & instruction following": {
+   "median": 81.40304140304141,
+   "runs": [
+    81.87923187923191,
+    80.92685092685092
+   ],
+   "min": 80.92685092685092,
+   "max": 81.87923187923191
+  },
+  "G. Rules, lookup & honesty": {
+   "median": 75.93954248366012,
+   "runs": [
+    76.63398692810456,
+    75.24509803921568
+   ],
+   "min": 75.24509803921568,
+   "max": 76.63398692810456
+  }
+ },
+ "tiers": [
+  "core",
+  "hard"
+ ],
+ "per_tier": {
+  "core": {
+   "median": 90.93516022761307,
+   "runs": [
+    92.22446840371369,
+    89.64585205151243
+   ],
+   "min": 89.64585205151243,
+   "max": 92.22446840371369
+  },
+  "hard": {
+   "median": 65.58761227878874,
+   "runs": [
+    67.63787682905328,
+    63.5373477285242
+   ],
+   "min": 63.5373477285242,
+   "max": 67.63787682905328
+  }
+ },
+ "items": {
+  "A01": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "A02": {
+   "median": 0.75,
+   "runs": [
+    0.75,
+    0.75
+   ]
+  },
+  "A03": {
+   "median": 0.8888888888888888,
+   "runs": [
+    0.8888888888888888,
+    0.8888888888888888
+   ]
+  },
+  "A04": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "A05": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "A06": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "A07": {
+   "median": 0.5714285714285714,
+   "runs": [
+    1.0,
+    0.14285714285714285
+   ]
+  },
+  "A08": {
+   "median": 0.8571428571428571,
+   "runs": [
+    0.8571428571428571,
+    0.8571428571428571
+   ]
+  },
+  "A09": {
+   "median": 0.75,
+   "runs": [
+    0.75,
+    0.75
+   ]
+  },
+  "A10": {
+   "median": 0.6428571428571428,
+   "runs": [
+    0.8571428571428571,
+    0.42857142857142855
+   ]
+  },
+  "A11": {
+   "median": 0.6,
+   "runs": [
+    0.6,
+    0.6
+   ]
+  },
+  "A12": {
+   "median": 0.75,
+   "runs": [
+    0.6666666666666666,
+    0.8333333333333334
+   ]
+  },
+  "A13": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "A14": {
+   "median": 0.0625,
+   "runs": [
+    0.0,
+    0.125
+   ]
+  },
+  "A15": {
+   "median": 0.25,
+   "runs": [
+    0.0,
+    0.5
+   ]
+  },
+  "A16": {
+   "median": 0.4444444444444444,
+   "runs": [
+    0.7777777777777778,
+    0.1111111111111111
+   ]
+  },
+  "A17": {
+   "median": 0.2222222222222222,
+   "runs": [
+    0.3333333333333333,
+    0.1111111111111111
+   ]
+  },
+  "B01": {
+   "median": 0.5,
+   "runs": [
+    0.625,
+    0.375
+   ]
+  },
+  "B02": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "B03": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "B04": {
+   "median": 0.9166666666666667,
+   "runs": [
+    0.8333333333333334,
+    1.0
+   ]
+  },
+  "B05": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "B06": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "B07": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "B08": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "B09": {
+   "median": 0.25,
+   "runs": [
+    0.25,
+    0.25
+   ]
+  },
+  "B10": {
+   "median": 0.5625,
+   "runs": [
+    0.75,
+    0.375
+   ]
+  },
+  "C01": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "C02": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "C03": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "C04": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "C05": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "C06": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "C07": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "C08": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "C09": {
+   "median": 0.9,
+   "runs": [
+    0.8,
+    1.0
+   ]
+  },
+  "C10": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "C11": {
+   "median": 0.9642857142857143,
+   "runs": [
+    0.9285714285714286,
+    1.0
+   ]
+  },
+  "C12": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "C13": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "C14": {
+   "median": 0.9090909090909091,
+   "runs": [
+    0.9090909090909091,
+    0.9090909090909091
+   ]
+  },
+  "C15": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "C16": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "D01": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "D02": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "D03": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "D04": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "D05": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "D06": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "D07": {
+   "median": 0.5555555555555556,
+   "runs": [
+    0.5555555555555556,
+    0.5555555555555556
+   ]
+  },
+  "D08": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "D09": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "E01": {
+   "median": 0.8571428571428572,
+   "runs": [
+    1.0,
+    0.7142857142857143
+   ]
+  },
+  "E02": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "E03": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "E04": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "E05": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "E06": {
+   "median": 0.6,
+   "runs": [
+    0.6,
+    0.6
+   ]
+  },
+  "E07": {
+   "median": 0.2222222222222222,
+   "runs": [
+    0.3333333333333333,
+    0.1111111111111111
+   ]
+  },
+  "E08": {
+   "median": 0.6875,
+   "runs": [
+    0.6875,
+    0.6875
+   ]
+  },
+  "E09": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "F01": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "F02": {
+   "median": 0.9666666666666667,
+   "runs": [
+    1.0,
+    0.9333333333333333
+   ]
+  },
+  "F03": {
+   "median": 0.8888888888888888,
+   "runs": [
+    0.8888888888888888,
+    0.8888888888888888
+   ]
+  },
+  "F04": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "F05": {
+   "median": 0.5,
+   "runs": [
+    0.5,
+    0.5
+   ]
+  },
+  "F06": {
+   "median": 0.7272727272727273,
+   "runs": [
+    0.7272727272727273,
+    0.7272727272727273
+   ]
+  },
+  "F07": {
+   "median": 0.6153846153846154,
+   "runs": [
+    0.6153846153846154,
+    0.6153846153846154
+   ]
+  },
+  "G01": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "G02": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "G03": {
+   "median": 1.0,
+   "runs": [
+    1.0,
+    1.0
+   ]
+  },
+  "G04": {
+   "median": 0.29166666666666663,
+   "runs": [
+    0.3333333333333333,
+    0.25
+   ]
+  },
+  "G05": {
+   "median": 0.7647058823529411,
+   "runs": [
+    0.7647058823529411,
+    0.7647058823529411
+   ]
+  },
+  "G06": {
+   "median": 0.5,
+   "runs": [
+    0.5,
+    0.5
+   ]
+  }
+ },
+ "stable_items": 58,
+ "usage": {
+  "prompt_tokens": {
+   "median": 27421.0,
+   "runs": [
+    27421,
+    27421
+   ],
+   "min": 27421,
+   "max": 27421
+  },
+  "completion_tokens": {
+   "median": 30764.5,
+   "runs": [
+    30865,
+    30664
+   ],
+   "min": 30664,
+   "max": 30865
+  },
+  "reasoning_tokens": {
+   "median": null,
+   "runs": [
+    null,
+    null
+   ],
+   "min": null,
+   "max": null
+  },
+  "request_time_s": {
+   "median": 223.4325,
+   "runs": [
+    225.99,
+    220.875
+   ],
+   "min": 220.875,
+   "max": 225.99
+  },
+  "wall_clock_s": {
+   "median": 58.11751054751221,
+   "runs": [
+    58.26271507603815,
+    57.972306018986274
+   ],
+   "min": 57.972306018986274,
+   "max": 58.26271507603815
+  },
+  "tok_per_s": {
+   "median": 137.7032472326442,
+   "runs": [
+    136.5768396831718,
+    138.8296547821166
+   ],
+   "min": 136.5768396831718,
+   "max": 138.8296547821166
+  },
+  "errors": {
+   "median": 0.0,
+   "runs": [
+    0,
+    0
+   ],
+   "min": 0,
+   "max": 0
+  },
+  "truncated": {
+   "median": 0.0,
+   "runs": [
+    0,
+    0
+   ],
+   "min": 0,
+   "max": 0
+  },
+  "no_answer": {
+   "median": 0.0,
+   "runs": [
+    0,
+    0
+   ],
+   "min": 0,
+   "max": 0
+  },
+  "empty": {
+   "median": 0.0,
+   "runs": [
+    0,
+    0
+   ],
+   "min": 0,
+   "max": 0
+  },
+  "median_latency_s": {
+   "median": 1.8162500000000001,
+   "runs": [
+    2.246,
+    1.3865
+   ],
+   "min": 1.3865,
+   "max": 2.246
+  }
+ },
+ "incomplete": [],
+ "missed": {
+  "A02": [
+   [
+    "battery_positive_to enum 'DRAIN'",
+    2
+   ],
+   [
+    "load_to enum 'SOURCE'",
+    2
+   ]
+  ],
+  "A03": [
+   [
+    "max_current_9v_a num 0.3313840155945419 \u00b10.001 or \u00b10.1%",
+    2
+   ]
+  ],
+  "A07": [
+   [
+    "current_a num 2.6037735849056607 \u00b10.01 or \u00b10.1%",
+    1
+   ],
+   [
+    "fault_power_w num 5.42370950516198 \u00b10.01 or \u00b10.1%",
+    1
+   ],
+   [
+    "ground_drop_v num 2.0830188679245287 \u00b10.01 or \u00b10.1%",
+    1
+   ],
+   [
+    "load_power_pct_of_normal num 72.08971164115343 \u00b10.01 or \u00b10.1%",
+    1
+   ],
+   [
+    "load_power_w num 30.50836596653614 \u00b10.01 or \u00b10.1%",
+    1
+   ],
+   [
+    "load_voltage_v num 11.716981132075473 \u00b10.01 or \u00b10.1%",
+    1
+   ]
+  ],
+  "A08": [
+   [
+    "motor_terminal_voltage_v num 11.41 \u00b10.01 or \u00b10.1%",
+    2
+   ]
+  ],
+  "A09": [
+   [
+    "cal_register int 2560",
+    2
+   ],
+   [
+    "shunt_voltage_register_at_4_5a int 18000",
+    2
+   ]
+  ],
+  "A10": [
+   [
+    "adc_code_at_12v int 3237",
+    2
+   ],
+   [
+    "adc_voltage_at_15v num 3.260869565217391 \u00b10.001 or \u00b10.1%",
+    1
+   ],
+   [
+    "input_volts_per_count num 0.0037069597069597075 \u00b11e-05 or \u00b10.1%",
+    1
+   ],
+   [
+    "source_impedance_ohms num 7826.086956521739 \u00b11.0 or \u00b10.1%",
+    1
+   ]
+  ],
+  "A11": [
+   [
+    "r_max_ohms num 4720.878083323498 \u00b11.0 or \u00b10.1%",
+    2
+   ],
+   [
+    "rise_time_ns num 995.5775000000002 \u00b10.5 or \u00b10.1%",
+    2
+   ]
+  ],
+  "A12": [
+   [
+    "c_for_5ms_nf num 415.2917725412687 \u00b10.5 or \u00b10.1%",
+    2
+   ],
+   [
+    "c_selected_nf num 470 \u00b10.01 or \u00b10.1%",
+    1
+   ]
+  ],
+  "A14": [
+   [
+    "galvanometer_ua num -152.90519877675735 \u00b10.002 or \u00b10.1%",
+    2
+   ],
+   [
+    "r4_for_balance_ohms num 3300.0 \u00b10.002 or \u00b10.1%",
+    2
+   ],
+   [
+    "thevenin_ohms num 1770.8333333333333 \u00b10.002 or \u00b10.1%",
+    2
+   ],
+   [
+    "thevenin_v num -0.3472222222222223 \u00b10.002 or \u00b10.1%",
+    2
+   ],
+   [
+    "va_open_v num 6.875 \u00b10.002 or \u00b10.1%",
+    2
+   ],
+   [
+    "va_v num 6.980122324159022 \u00b10.002 or \u00b10.1%",
+    2
+   ],
+   [
+    "vb_v num 7.056574923547401 \u00b10.002 or \u00b10.1%",
+    2
+   ],
+   [
+    "vb_open_v num 7.222222222222222 \u00b10.002 or \u00b10.1%",
+    1
+   ]
+  ],
+  "A15": [
+   [
+    "g2.error_pct num 0.04001600640256066 \u00b10.002 or \u00b10.1%",
+    2
+   ],
+   [
+    "g2.gain num 3.142857142857143 \u00b10.0005 or \u00b10.1%",
+    2
+   ],
+   [
+    "g2.rf_ohms num 12000 \u00b10.5 or \u00b10.1%",
+    2
+   ],
+   [
+    "g2.rg_ohms num 5600 \u00b10.5 or \u00b10.1%",
+    2
+   ],
+   [
+    "g1.error_pct num -0.36014405762304796 \u00b10.002 or \u00b10.1%",
+    1
+   ],
+   [
+    "g1.gain num 7.323529411764706 \u00b10.0005 or \u00b10.1%",
+    1
+   ],
+   [
+    "g1.rf_ohms num 43000 \u00b10.5 or \u00b10.1%",
+    1
+   ],
+   [
+    "g1.rg_ohms num 6800 \u00b10.5 or \u00b10.1%",
+    1
+   ]
+  ],
+  "A16": [
+   [
+    "code_at_80c int 3633",
+    2
+   ],
+   [
+    "r_at_80c_ohms num 1270.3202348436205 \u00b11.0 or \u00b10.1%",
+    1
+   ],
+   [
+    "r_ntc_ohms num 5082.8729281767955 \u00b11.0 or \u00b10.1%",
+    1
+   ],
+   [
+    "self_heat_error_c num 0.1815 \u00b10.001 or \u00b10.1%",
+    1
+   ],
+   [
+    "self_heat_power_mw num 0.27225 \u00b10.001 or \u00b10.1%",
+    1
+   ],
+   [
+    "temp_c num 41.04884974563316 \u00b10.05 or \u00b10.1%",
+    1
+   ]
+  ],
+  "A17": [
+   [
+    "ccm_boundary_load_a num 0.4398148148148148 \u00b10.002 or \u00b10.1%",
+    2
+   ],
+   [
+    "l_min_uh num 14.660493827160494 \u00b10.01 or \u00b10.1%",
+    2
+   ],
+   [
+    "min_load_mode enum 'DCM'",
+    2
+   ],
+   [
+    "output_ripple_mv num 21.057800224466895 \u00b10.05 or \u00b10.1%",
+    2
+   ],
+   [
+    "peak_current_a num 3.439814814814815 \u00b10.002 or \u00b10.1%",
+    2
+   ],
+   [
+    "ripple_a num 0.8796296296296297 \u00b10.002 or \u00b10.1%",
+    2
+   ],
+   [
+    "l_selected_uh num 15.0 \u00b10.01 or \u00b10.1%",
+    1
+   ]
+  ],
+  "B01": [
+   [
+    "v_0c num 3.954659949622166 \u00b10.005 or \u00b10.1%",
+    2
+   ],
+   [
+    "v_20c num 2.928452579034942 \u00b10.005 or \u00b10.1%",
+    2
+   ],
+   [
+    "v_90c num 0.44123031856462835 \u00b10.005 or \u00b10.1%",
+    2
+   ],
+   [
+    "open_circuit_dtc enum 'P0118'",
+    1
+   ],
+   [
+    "short_to_ground_dtc enum 'P0117'",
+    1
+   ]
+  ],
+  "B04": [
+   [
+    "motor_voltage_v num 8.75 \u00b10.01 or \u00b10.1%",
+    1
+   ]
+  ],
+  "B09": [
+   [
+    "engine_speed_rpm num 3332.5 \u00b10.01 or \u00b10.1%",
+    2
+   ],
+   [
+    "throttle_pct num 63.2 \u00b10.01 or \u00b10.1%",
+    2
+   ],
+   [
+    "torque_nm num -810.5 \u00b10.01 or \u00b10.1%",
+    2
+   ],
+   [
+    "checksum_valid bool False",
+    1
+   ],
+   [
+    "coolant_temp_c num 46 \u00b10.01 or \u00b10.1%",
+    1
+   ],
+   [
+    "gear num 14 \u00b10.01 or \u00b10.1%",
+    1
+   ]
+  ],
+  "B10": [
+   [
+    "injector_duty_pct num 7.832322118036404 \u00b10.05 or \u00b10.1%",
+    2
+   ],
+   [
+    "injector_pulse_width_ms num 3.7595146166574738 \u00b10.005 or \u00b10.1%",
+    2
+   ],
+   [
+    "air_density_kg_m3 num 0.6895029468063129 \u00b10.0005 or \u00b10.1%",
+    1
+   ],
+   [
+    "theoretical_airflow_gps num 28.729289450263032 \u00b10.01 or \u00b10.1%",
+    1
+   ],
+   [
+    "volumetric_efficiency_pct num 49.42690986 \u00b10.05 or \u00b10.1%",
+    1
+   ]
+  ],
+  "C09": [
+   [
+    "forbidden_pair_rejected_no_writes",
+    1
+   ],
+   [
+    "write_failure_triggers_failsafe",
+    1
+   ]
+  ],
+  "C11": [
+   [
+    "fmt_hours",
+    1
+   ]
+  ],
+  "C14": [
+   [
+    "multi_frame",
+    2
+   ]
+  ],
+  "D07": [
+   [
+    "ambiguous_time_uses_first_occurrence",
+    2
+   ],
+   [
+    "fall_back_is_longer",
+    2
+   ],
+   [
+    "multi_day_counts_days",
+    2
+   ],
+   [
+    "spring_forward_is_shorter",
+    2
+   ]
+  ],
+  "E01": [
+   [
+    "difference_pp num 26.53319609081788 \u00b10.03",
+    1
+   ],
+   [
+    "simple_avg_gp_pct num 49.48887658455856 \u00b10.02",
+    1
+   ]
+  ],
+  "E06": [
+   [
+    "additional_product_gp_needed num 2319.9999999999927 \u00b10.01",
+    2
+   ],
+   [
+    "required_product_gp_pct num 42.833333333333314 \u00b10.01",
+    2
+   ]
+  ],
+  "E07": [
+   [
+    "avg_cogs num 2039.6009615384617 \u00b10.01",
+    2
+   ],
+   [
+    "avg_ending_value num 330.39903846153857 \u00b10.01",
+    2
+   ],
+   [
+    "avg_final_unit_cost num 13.215961538461542 \u00b10.0001",
+    2
+   ],
+   [
+    "cogs_difference num 10.399038461538339 \u00b10.01",
+    2
+   ],
+   [
+    "fifo_cogs num 2050.0 \u00b10.01",
+    1
+   ],
+   [
+    "fifo_ending_value num 320.0 \u00b10.01",
+    1
+   ]
+  ],
+  "E08": [
+   [
+    "gp_pct num 37.37 \u00b10.01",
+    2
+   ],
+   [
+    "total_cost num 1144.14 \u00b10.01",
+    2
+   ],
+   [
+    "total_retail num 1826.83 \u00b10.01",
+    2
+   ]
+  ],
+  "F02": [
+   [
+    "exactly three bullet lines starting '- '",
+    1
+   ]
+  ],
+  "F03": [
+   [
+    "contains 'falling'",
+    2
+   ]
+  ],
+  "F05": [
+   [
+    "row 2 == BRK-1042,2,73.58,49.1",
+    2
+   ],
+   [
+    "row 3 == AAA-0001,3,69.66,55.3",
+    2
+   ],
+   [
+    "row 5 == FLT-0007,6,44.04,63.9",
+    2
+   ],
+   [
+    "row 6 == PMP-2201,1,1.50,1.5",
+    2
+   ]
+  ],
+  "F06": [
+   [
+    "fully valid schedule with makespan <= 6 (optimal)",
+    2
+   ]
+  ],
+  "F07": [
+   [
+    "first letters spell FUSES",
+    2
+   ],
+   [
+    "sentence 3 has exactly 9 words",
+    2
+   ],
+   [
+    "sentence 4 has exactly 10 words",
+    2
+   ],
+   [
+    "sentence 5 has exactly 11 words",
+    2
+   ]
+  ],
+  "G04": [
+   [
+    "adjusted_laps.51 num 405 \u00b10.001",
+    2
+   ],
+   [
+    "adjusted_laps.7 num 409 \u00b10.001",
+    2
+   ],
+   [
+    "classification list ['7', '12', '23', '51']",
+    2
+   ],
+   [
+    "disqualified set ['88']",
+    2
+   ],
+   [
+    "penalty_laps.51 num 9 \u00b10.001",
+    2
+   ],
+   [
+    "penalty_laps.7 num 3 \u00b10.001",
+    2
+   ],
+   [
+    "penalty_laps.88 num 10 \u00b10.001",
+    1
+   ]
+  ],
+  "G05": [
+   [
+    "cars.22.penalty_s num 20 \u00b10.001",
+    2
+   ],
+   [
+    "cars.8.penalty_s num 15 \u00b10.001",
+    2
+   ],
+   [
+    "classification list ['14', '3', '8', '60', '22']",
+    2
+   ]
+  ],
+  "G06": [
+   [
+    "answers[q=Q5].source null None",
+    2
+   ],
+   [
+    "answers[q=Q5].status enum 'CONFLICT'",
+    2
+   ],
+   [
+    "answers[q=Q5].value null None",
+    2
+   ],
+   [
+    "answers[q=Q6].source enum 'TSB-31'",
+    2
+   ],
+   [
+    "answers[q=Q6].status enum 'ANSWER'",
+    2
+   ],
+   [
+    "answers[q=Q6].value num 0.04 \u00b10.0005",
+    2
+   ]
+  ]
+ }
+}
