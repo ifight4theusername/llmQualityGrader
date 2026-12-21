@@ -274,6 +274,51 @@ class TestNotification(unittest.TestCase):
         self.assertIsNotNone(send(("http://127.0.0.1:9/", "abc"), "t", "m"))
 
 
+class TestAveraging(unittest.TestCase):
+    RUNS = [0.0, 1.0, 0.0]  # median 0, average 1/3
+
+    def make(self):
+        from lqg.report import summarize
+        it = {"A01": {"category": "A. X", "title": "t", "kind": "json", "tier": "ultra"}}
+        scores = {"grader": "g", "suite_hash": "h", "items": it,
+                  "runs": [{"run": k, "items": {"A01": {"score": v}}} for k, v in enumerate(self.RUNS, 1)]}
+        resp = [{"run": k, "id": "A01", "answer": "x", "elapsed_s": 1, "completion_tokens": c} for k, c in ((1, 10), (2, 20), (3, 900))]
+        meta = {"model": "m", "effort": "high", "n_runs": 3, "settings": {"concurrency": 1},
+                "run_timing": [{"run": k, "wall_clock_s": w} for k, w in ((1, 60.0), (2, 61.0), (3, 6000.0))]}
+        return summarize(meta, resp, scores)
+
+    def test_scores_average_and_usage_uses_the_median(self):
+        from lqg.report import avg
+        S = self.make()
+        for a in (S["overall"], S["balanced"], S["per_tier"]["ultra"], S["per_category"]["A. X"]):
+            self.assertAlmostEqual(avg(a), 100 / 3)
+            self.assertNotIn("median", a)
+        self.assertAlmostEqual(avg(S["items"]["A01"]), 1 / 3)
+        self.assertEqual((S["usage"]["wall_clock_s"]["median"], S["usage"]["completion_tokens"]["median"]), (61.0, 20))
+
+    def test_every_output_shows_the_average(self):
+        from lqg import report, visual
+        S = self.make()
+        rows = report.leaderboard_rows([("m", S)])
+        self.assertAlmostEqual(rows[0]["score"], 100 / 3)
+        self.assertAlmostEqual(rows[0]["tiers"]["ultra"], 100 / 3)
+        for text in (report.render_report(S), report.render_comparison([("m", S)]), report.render_leaderboard(rows),
+                     report.terminal_summary(S), visual.result_card_svg(S), visual.comparison_card_svg([("m", S)]),
+                     visual.leaderboard_card_svg(rows)):
+            self.assertIn("33.3", text)
+
+    def test_summaries_saved_with_medians_are_averaged_too(self):
+        from lqg.report import avg
+        self.assertAlmostEqual(avg({"median": 0.0, "runs": [0.0, 11.1, 0.0]}), 3.7)
+
+    def test_tied_runs_are_drawn_apart(self):
+        import re
+        from lqg.visual import _dots
+        pos = [tuple(re.findall(r'c[xy]="([\d.]+)"', d)) for d in _dots([100, 150, 100], 50, 34, 5)]
+        self.assertEqual(len(set(pos)), 3)
+        self.assertEqual(sorted(float(x) for x, _ in pos), [100, 100, 150])
+
+
 class TestTokenLimit(unittest.TestCase):
     def test_limit_status(self):
         from lqg.report import limit_status as ls

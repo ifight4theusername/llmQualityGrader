@@ -41,7 +41,7 @@ python3 run.py run --url llm-box.example.net --port 8000 --effort high --tier al
 - **Port**: overrides any port in the URL. Leave it blank to use the URL's port or the scheme default.
 - **Reasoning level**: if the server lists the model's supported efforts, only those are offered. `default` sends no `reasoning_effort` at all.
 - **Question set** (`--tier`, default all): `core`, `hard`, `ultra`, `all`, or a mix such as `core,hard`. The overall score covers only the questions asked, so compare results that used the same set; `compare` and `leaderboard` warn when they differ.
-- **Runs**: full passes over the suite. Each run's score is kept, and the report shows the median and every run.
+- **Runs**: full passes over the suite. Each run's score is kept, and the report shows the average and every run.
 - **Concurrent requests** (`--concurrency`, default 1): how many prompts are sent at once. Runs themselves still go one after another. Use 1 for wall-clock and latency figures you want to compare; higher values finish sooner but slow each request.
 - **Max output tokens** (`--max-tokens`, default 32768, or 65536 when ultra is included): the limit per answer, reasoning included. If a model hits it, the live log, terminal summary and report name the item and say whether it ran out while still reasoning (no answer) or was cut off partway through the answer. Replies that stop with no answer at all are listed too.
 - **Notes**: free text such as quantization, GPU or backend version (`--notes` when non-interactive). It is shown at the top of the report, on the result image and in comparisons.
@@ -60,8 +60,8 @@ Each result goes to `results/<timestamp>_<model>_<effort>/`:
 | `meta.json` | model + everything the server reports about it (backend, context length, supported efforts, VRAM…), settings, per-run wall clock, suite hash, grader version, toolchain versions. **No endpoint.** |
 | `responses.jsonl` | every raw answer + reasoning text, tokens (prompt/completion/reasoning), latency, finish reason |
 | `scores.json` | per run, per item: score and every check/test result |
-| `summary.json` / `report.md` | overall, per-tier and per-category **median + each run's score + spread**, usage (tokens, wall clock, tok/s, latency, errors, truncations), per-item scores, and which checks were missed |
-| `card.png` / `card.svg` | a shareable one-image summary: score tiles, per-category bars (median) with a dot for each run, usage, and the lowest-scoring items |
+| `summary.json` / `report.md` | overall, per-tier and per-category **average + each run's score + spread**, usage as the median run (tokens, wall clock, tok/s, latency, errors, truncations), per-item scores, and which checks were missed |
+| `card.png` / `card.svg` | a shareable one-image summary: score tiles, per-category bars (average) with a dot and the score for each run, usage, and the lowest-scoring items |
 
 ## Testing Claude with your Claude Code login
 
@@ -86,9 +86,9 @@ python3 run.py compare --select 2,5       # non-interactive
 ```
 
 This writes `comparisons/compare_<timestamp>.md`, with one column per result:
-- **overall and per-category scores**, each shown as the median followed by the individual runs;
+- **overall and per-category scores**, each shown as the average followed by the individual runs;
 - tokens, wall clock, tok/s and latency;
-- per-item medians, with items where the results disagree by 0.25 or more flagged ◆;
+- per-item averages, with items where the results disagree by 0.25 or more flagged ◆;
 - each result's model details.
 
 It also writes a matching `compare_<timestamp>.png`/`.svg` chart: grouped bars per category (one colour per result, up to 8), a dot for each run, and a usage table.
@@ -104,7 +104,7 @@ python3 run.py leaderboard --select all   # every graded result
 
 This writes `comparisons/leaderboard_<timestamp>.md` with a matching `.png`/`.svg`: models ranked by overall score, with the model name, score, output tokens and time for each. There is no limit on the number of rows.
 
-Separate sessions of the same model become one row showing the median and spread over all their runs. They are combined only if the model, reasoning level, notes, request settings, concurrency, suite and grader version all match, so put anything that differs (such as the quantization) in the notes.
+Separate sessions of the same model become one row showing the average and every run's score. They are combined only if the model, reasoning level, notes, request settings, concurrency, suite and grader version all match, so put anything that differs (such as the quantization) in the notes.
 
 ## Sharing results safely
 
@@ -115,6 +115,10 @@ Everything under `results/` and `comparisons/` is meant to be posted publicly:
 - `python3 run.py audit` scans all results and comparisons for anything sensitive. `audit --fix` cleans older result folders in place.
 
 PNG rendering uses headless Chromium if installed, else `cairosvg`. If neither is available, only the SVG is written.
+
+## How runs are combined
+
+**Scores are averaged** over the runs, everywhere: overall, per tier, per category and per item. Every run counts, and the overall score always equals the average of its items. **Tokens, time and speed use the median run**, so one slow run or server hiccup can't skew them. Errors and token-limit hits are totals.
 
 ## Determinism
 

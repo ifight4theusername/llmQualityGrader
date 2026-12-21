@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 from xml.sax.saxutils import escape
 
-from lqg.report import COUNT_KEYS, fmt_dur, fmt_int, fmt_pct, leaderboard_warnings, tier_of, total, TIERS
+from lqg.report import COUNT_KEYS, avg, fmt_dur, fmt_int, fmt_pct, leaderboard_warnings, tier_of, total, TIERS
 
 # Default categorical palette (validated order, light surface). Assigned in fixed order.
 SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
@@ -47,7 +47,31 @@ def _bar(x0, y, w, h, color):
 
 
 def _dot(cx, cy, r=5):
-    return f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r}" fill="{INK}" stroke="{SURFACE}" stroke-width="2"/>'
+    return f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}" fill="{INK}" stroke="{SURFACE}" stroke-width="{min(2, r * 0.4):.1f}"/>'
+
+
+def _dots(xs, cy, room, r):
+    """One dot per run. Dots that would cover each other are stacked vertically within `room`, so ties stay countable."""
+    out, group = [], []
+    xs = sorted(xs)
+    for k, x in enumerate(xs):
+        group.append(x)
+        if k + 1 < len(xs) and xs[k + 1] - x < 2 * r:
+            continue
+        m = len(group)
+        rr = max(2, min(r, room / (2 * m)))
+        step = min(2 * rr, (room - 2 * rr) / (m - 1)) if m > 1 else 0
+        out += [_dot(gx, cy + (j - (m - 1) / 2) * step, rr) for j, gx in enumerate(group)]
+        group = []
+    return out
+
+
+def _run_list(vals, most=5):
+    """'71.3 · 79.6 · 71.3', or the range when there are too many runs to list."""
+    vals = [v for v in vals if v is not None]
+    if len(vals) < 2:
+        return ""
+    return " · ".join(map(fmt_pct, vals)) if len(vals) <= most else f"{fmt_pct(min(vals))}–{fmt_pct(max(vals))}"
 
 
 def _axis(x0, x1, y_top, y_bot):
@@ -70,12 +94,17 @@ def _tile(x, y, w, label, value, sub, h=104):
            _t(x + 16, y + 26, label, 13, INK2),
            _t(x + 16, y + 66, value, 32, INK, 700)]
     if sub:
-        out.append(_t(x + 16, y + 90, _fit(sub, 12, w - 32), 12, INK2))
+        out.append(_t(x + 16, y + 90, _fit(sub, 11, w - 32), 12, INK2))  # mostly digits and dots: narrower than _tw assumes
     return out
 
 
-def _runs(a, f=fmt_pct):
-    return "runs: " + " · ".join(f(v) for v in a["runs"])
+def _runs(a, f=fmt_pct, most=25):
+    """Every run's value for a tile, or the range when the list would not fit."""
+    vals = [v for v in a["runs"] if v is not None]
+    if len(vals) < 2:
+        return ""
+    s = " · ".join(map(f, vals))
+    return s if len(s) <= most else f"{f(min(vals))} – {f(max(vals))}"
 
 
 def _cat_label(c):
@@ -104,12 +133,13 @@ def result_card_svg(S):
         top_y = 130
     # tiles
     U = S["usage"]
-    tiles = [("Overall score", fmt_pct(S["overall"]["median"]), _runs(S["overall"]))]
+    of = (lambda how: f" ({how})") if n > 1 else (lambda how: "")
+    tiles = [("Overall" + of("average"), fmt_pct(avg(S["overall"])), _runs(S["overall"]))]
     for t in (S.get("tiers", []) if len(S.get("tiers", [])) > 1 else []):
-        tiles.append((f"{t.capitalize()} tier", fmt_pct(S["per_tier"][t]["median"]), _runs(S["per_tier"][t])))
-    tiles.append(("Wall clock per run", fmt_dur(U["wall_clock_s"]["median"]), _runs(U["wall_clock_s"], fmt_dur)))
-    tiles.append(("Output tokens per run", fmt_int(U["completion_tokens"]["median"]),
-                  f"{fmt_pct(U['tok_per_s']['median'])} tok/s · {total(U['truncated'])} hit limit" + (f" · {total(U['errors'])} errors" if total(U['errors']) else "") + f""))
+        tiles.append((f"{t.capitalize()} tier" + of("average"), fmt_pct(avg(S["per_tier"][t])), _runs(S["per_tier"][t])))
+    tiles.append(("Wall clock" + of("median"), fmt_dur(U["wall_clock_s"]["median"]), _runs(U["wall_clock_s"], fmt_dur)))
+    tiles.append(("Output tokens" + of("median"), fmt_int(U["completion_tokens"]["median"]),
+                  (f"{total(U['errors'])} errors · " if total(U['errors']) else "") + f"{total(U['truncated'])} hit limit · {fmt_pct(U['tok_per_s']['median'])} tok/s"))
     gap = 16
     tw = (W - 2 * PAD - gap * (len(tiles) - 1)) / len(tiles)
     for k, (a, b, c) in enumerate(tiles):
@@ -117,9 +147,10 @@ def result_card_svg(S):
     # chart
     y = top_y + 158
     body.append(_t(PAD, y, "Score by category (0–100)", 17, INK, 600))
-    body.append(_t(PAD, y + 22, "Bar = median of runs · dot = each run", 13, INK2))
-    label_w, x0, x1 = 360, PAD + 360, W - PAD - 70
+    body.append(_t(PAD, y + 22, "Bar = average of runs · dot = each run (tied runs are stacked)" if n > 1 else "One run", 13, INK2))
     rows = [(c, S["per_category"][c]) for c in S["categories"]]
+    lists = max((_tw(_run_list(a["runs"]), 13) for _, a in rows), default=0)
+    label_w, x0, x1 = 360, PAD + 360, W - PAD - 66 - lists
     row_h, bar_h = 40, 22
     top = y + 44
     body += _axis(x0, x1, top - 6, top + row_h * len(rows))
@@ -128,19 +159,17 @@ def result_card_svg(S):
         nitems = sum(1 for v in S["items_meta"].values() if v["category"] == c)
         body.append(_t(PAD, cy + 5, _fit(_cat_label(c), 15, label_w - 24), 15, INK))
         body.append(_t(x0 - 14, cy + 5, f"{nitems} items", 12, INK2, anchor="end"))
-        med = a["median"] or 0
-        body.append(_bar(x0, cy - bar_h / 2, (x1 - x0) * med / 100, bar_h, SERIES[0]))
+        body.append(_bar(x0, cy - bar_h / 2, (x1 - x0) * (avg(a) or 0) / 100, bar_h, SERIES[0]))
         if n > 1:
-            for v in a["runs"]:
-                if v is not None:
-                    body.append(_dot(x0 + (x1 - x0) * v / 100, cy))
-        body.append(_t(x1 + 12, cy + 5, fmt_pct(a["median"]), 15, INK, 600))
+            body += _dots([x0 + (x1 - x0) * v / 100 for v in a["runs"] if v is not None], cy, row_h - 6, 5)
+        body.append(_t(x1 + 12, cy + 5, fmt_pct(avg(a)), 15, INK, 600))
+        body.append(_t(x1 + 66, cy + 5, _run_list(a["runs"]), 12, INK2))
     yb = top + row_h * len(rows) + 40
-    # hardest items (lowest median, at most 6)
-    worst = sorted(((a["median"], i) for i, a in S["items"].items() if a["median"] is not None and a["median"] < 1),
+    # hardest items (lowest average, at most 6)
+    worst = sorted(((avg(a), i) for i, a in S["items"].items() if avg(a) is not None and avg(a) < 1),
                    key=lambda x: (x[0], x[1]))[:6]
     if worst:
-        body.append(_t(PAD, yb + 10, "Lowest-scoring items (median, 0–1)", 15, INK, 600))
+        body.append(_t(PAD, yb + 10, "Lowest-scoring items (average, 0–1)", 15, INK, 600))
         colw = (W - 2 * PAD) / 2
         for k, (v, i) in enumerate(worst):
             cx, cy = PAD + (k % 2) * colw, yb + 36 + (k // 2) * 24
@@ -159,7 +188,7 @@ def result_card_svg(S):
 def comparison_card_svg(sums):
     sums = sums[:8]  # categorical palette has 8 validated slots
     k = len(sums)
-    body = _header("Model comparison", f"{k} results · bar = median of runs · dot = each run · scores 0–100")
+    body = _header("Model comparison", f"{k} results · bar = average of runs · dot = each run (tied runs are stacked) · scores 0–100")
     # legend
     y, x = 118, PAD
     for n, (_, s) in enumerate(sums):
@@ -182,7 +211,8 @@ def comparison_card_svg(sums):
     bar_h = 18 if k <= 4 else 12
     group_h = k * (bar_h + 2) - 2 + 18
     label_w = 360
-    x0, x1 = PAD + label_w, W - PAD - 70
+    lists = max((_tw(_run_list(a["runs"]), 13) for _, aggs in groups for a in aggs if a), default=0) if k <= 4 else 0
+    x0, x1 = PAD + label_w, W - PAD - 66 - lists
     top = y + 34
     body += _axis(x0, x1, top - 6, top + group_h * len(groups))
     for g, (name, aggs) in enumerate(groups):
@@ -191,16 +221,15 @@ def comparison_card_svg(sums):
         body.append(_t(PAD, mid + 5, _fit(name, 15, label_w - 20), 15, INK, 600 if g == 0 else 400))
         for n, a in enumerate(aggs):
             by = gy + n * (bar_h + 2)
-            if a is None or a["median"] is None:
+            if a is None or avg(a) is None:
                 body.append(_t(x0 + 6, by + bar_h - 4, "not run", 11, INK2))
                 continue
-            body.append(_bar(x0, by, (x1 - x0) * a["median"] / 100, bar_h, SERIES[n]))
+            body.append(_bar(x0, by, (x1 - x0) * avg(a) / 100, bar_h, SERIES[n]))
             if len(a["runs"]) > 1:
-                for v in a["runs"]:
-                    if v is not None:
-                        body.append(_dot(x0 + (x1 - x0) * v / 100, by + bar_h / 2, 4))
+                body += _dots([x0 + (x1 - x0) * v / 100 for v in a["runs"] if v is not None], by + bar_h / 2, bar_h, 4)
             if k <= 4:
-                body.append(_t(x1 + 12, by + bar_h - 4, fmt_pct(a["median"]), 13, INK))
+                body.append(_t(x1 + 12, by + bar_h - 4, fmt_pct(avg(a)), 13, INK, 600))
+                body.append(_t(x1 + 66, by + bar_h - 4, _run_list(a["runs"]), 12, INK2))
     yb = top + group_h * len(groups) + 44
     # usage table
     body.append(_t(PAD, yb, "Usage (median per run; errors and limit hits are totals)", 15, INK, 600))
@@ -232,8 +261,8 @@ def comparison_card_svg(sums):
 def leaderboard_card_svg(rows):
     """One row per model configuration: name, score bar with a dot per run, tokens, time."""
     body = _header("LLM Quality Grader leaderboard",
-                   "Bar = median score (0–100) · dot = each run · tokens and time are medians per run, reasoning included")
-    x0, x1, xs, xtok, xtime = PAD + 410, PAD + 740, PAD + 850, PAD + 980, W - PAD
+                   "Bar = average score (0–100) · dot = each run (tied runs are stacked) · tokens (reasoning included) and time: median run")
+    x0, x1, xs, xtok, xtime = PAD + 410, PAD + 700, PAD + 850, PAD + 980, W - PAD
     y = 128
     for x, lab, anchor in ((PAD, "#", "start"), (PAD + 40, "Model", "start"), (xs, "Score", "end"),
                            (xtok, "Output tokens", "end"), (xtime, "Time", "end")):
@@ -260,10 +289,9 @@ def leaderboard_card_svg(rows):
         body.append(_t(PAD + 40, cy + 16, _fit(" · ".join(info), 12, 350), 12, INK2))
         body.append(_bar(x0, cy - bar_h / 2, (x1 - x0) * r["score"] / 100, bar_h, SERIES[0]))
         if r["n_runs"] > 1:
-            for v in r["scores"]:
-                body.append(_dot(x0 + (x1 - x0) * v / 100, cy, 4))
+            body += _dots([x0 + (x1 - x0) * v / 100 for v in r["scores"]], cy, row_h - 16, 4)
             body.append(_t(xs, cy - 1, fmt_pct(r["score"]), 17, INK, 700, "end"))
-            body.append(_t(xs, cy + 16, f"{fmt_pct(min(r['scores']))}–{fmt_pct(max(r['scores']))}", 12, INK2, anchor="end"))
+            body.append(_t(xs, cy + 16, _run_list(r["scores"], 3), 12, INK2, anchor="end"))
         else:
             body.append(_t(xs, cy + 6, fmt_pct(r["score"]), 17, INK, 700, "end"))
         body.append(_t(xtok, cy + 5, fmt_int(r["tokens"]), 15, INK, anchor="end"))

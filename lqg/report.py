@@ -12,6 +12,12 @@ def med(xs):
     return statistics.median(xs) if xs else None
 
 
+def avg(a):
+    """A score's headline number: the mean over runs. Works on summaries written by any version."""
+    xs = [x for x in a["runs"] if x is not None]
+    return statistics.fmean(xs) if xs else None
+
+
 def fmt_dur(s):
     if s is None:
         return "—"
@@ -114,16 +120,17 @@ def summarize(meta, responses, scores):
             "median_latency_s": med([x.get("elapsed_s") for x in resp if not x.get("error")]),
         })
 
-    def agg(key, sub=None):
+    def agg(key, sub=None, score=True):
+        """Scores are averaged over runs; time and token figures use the median, so one slow run cannot skew them."""
         vals = [(x[key][sub] if sub else x[key]) for x in runs_out]
         clean = [v for v in vals if v is not None]
-        return {"median": med(clean), "runs": vals, "min": min(clean) if clean else None,
+        return {**({"mean": avg({"runs": vals})} if score else {"median": med(clean)}), "runs": vals, "min": min(clean) if clean else None,
                 "max": max(clean) if clean else None}
 
     item_agg = {}
     for i in items:
         vals = [x["items"].get(i) for x in runs_out]
-        item_agg[i] = {"median": med(vals), "runs": vals}
+        item_agg[i] = {"mean": avg({"runs": vals}), "runs": vals}
     stable = sum(1 for v in item_agg.values() if len(set(v["runs"])) == 1)
     # checks most often failed (for items not perfect in every run)
     missed = {}
@@ -160,7 +167,7 @@ def summarize(meta, responses, scores):
         "per_tier": {t: agg("tiers", t) for t in tiers},
         "items": item_agg,
         "stable_items": stable,
-        "usage": {k: agg(k) for k in ("prompt_tokens", "completion_tokens", "reasoning_tokens", "request_time_s",
+        "usage": {k: agg(k, score=False) for k in ("prompt_tokens", "completion_tokens", "reasoning_tokens", "request_time_s",
                                       "wall_clock_s", "tok_per_s", "errors", "truncated", "no_answer", "empty", "median_latency_s")},
         "incomplete": [{"run": x["run"], "id": x["id"], "status": limit_status(x),
                         "completion_tokens": x.get("completion_tokens")}
@@ -172,7 +179,7 @@ def summarize(meta, responses, scores):
 
 def spread_cell(a, fmt=fmt_pct):
     runs = " · ".join(fmt(v) for v in a["runs"])
-    return f"**{fmt(a['median'])}**", runs
+    return f"**{fmt(avg(a))}**", runs
 
 
 def model_details_rows(m):
@@ -212,8 +219,8 @@ def render_report(S):
         out += ["> **Notes:** " + " ".join(str(m["notes"]).split()), ""]
     out += ["## Model and run details", "", "| | |", "|---|---|"]
     out += [f"| {a} | {b} |" for a, b in model_details_rows(m)]
-    out += ["", f"## Scores (0–100) — median and each run (run 1 · run 2 · …)", "",
-            "| Category | Items | Median | Per run | Spread (max−min) |", "|---|---:|---:|---|---:|"]
+    out += ["", f"## Scores (0–100) — average and each run (run 1 · run 2 · …)", "",
+            "| Category | Items | Average | Per run | Spread (max−min) |", "|---|---:|---:|---|---:|"]
 
     def row(name, nitems, a):
         mm, runs = spread_cell(a)
@@ -247,9 +254,9 @@ def render_report(S):
                 "| Item | Run | Output tokens | What happened |", "|---|---:|---:|---|"]
         out += [f"| {x['id']} | {x['run']} | {fmt_int(x['completion_tokens'])} | {LIMIT_TEXT[x['status']]} |"
                 for x in S["incomplete"]]
-    out += ["", "## Items (score 0–1)", "", "| ID | Title | Median | Per run |", "|---|---|---:|---|"]
+    out += ["", "## Items (score 0–1)", "", "| ID | Title | Average | Per run |", "|---|---|---:|---|"]
     for i, a in S["items"].items():
-        out.append(f"| {i} | {S['items_meta'][i]['title']} | **{a['median']:.2f}** | "
+        out.append(f"| {i} | {S['items_meta'][i]['title']} | **{avg(a):.2f}** | "
                    f"{' · '.join('—' if v is None else f'{v:.2f}' for v in a['runs'])} |")
     if S["missed"]:
         out += ["", "## What was missed (check or test name × number of runs it failed in)", ""]
@@ -263,7 +270,7 @@ def render_report(S):
 def render_comparison(sums):
     """sums: list of (label, summary). Returns markdown."""
     out = [f"# LLM Quality Grader comparison — {len(sums)} results", "",
-           f"Generated {time.strftime('%Y-%m-%d %H:%M')}. Scores are 0–100; each cell is **median** then the individual runs.", ""]
+           f"Generated {time.strftime('%Y-%m-%d %H:%M')}. Scores are 0–100; each cell is the **average** of the runs, then each run.", ""]
     hashes = {s["meta"].get("suite_hash") for _, s in sums}
     graders = {s["meta"].get("grader") for _, s in sums}
     if len(hashes) > 1 or len(graders) > 1:
@@ -280,8 +287,10 @@ def render_comparison(sums):
                                 for n, (_, s) in enumerate(sums, 1)) + " |"
     sep = "|---|" + "---|" * len(sums)
 
-    def cell(a, f=fmt_pct, count=False):
-        return f"**{f(total(a) if count else a['median'])}** <sub>{' · '.join(f(v) for v in a['runs'])}</sub>"
+    def cell(a, f=None, count=False):  # no format given: a score, so averaged
+        v = avg(a) if f is None else total(a) if count else a["median"]
+        f = f or fmt_pct
+        return f"**{f(v)}** <sub>{' · '.join(f(v) for v in a['runs'])}</sub>"
 
     out += ["", "## Scores", "", head, sep]
     out.append("| **Overall** | " + " | ".join(cell(s["overall"]) for _, s in sums) + " |")
@@ -302,11 +311,11 @@ def render_comparison(sums):
                           ("empty", "Stopped without an answer", fmt_int)):
         out.append(f"| {label} | " + " | ".join(cell(s["usage"][key], f, key in COUNT_KEYS) if key in s["usage"] else "—" for _, s in sums) + " |")
     ids = sorted({i for _, s in sums for i in s["items"]})
-    out += ["", "## Items (median score 0–1; ◆ = results disagree by ≥ 0.25)", "",
+    out += ["", "## Items (average score 0–1; ◆ = results disagree by ≥ 0.25)", "",
             "| ID | Title | " + " | ".join(f"#{n}" for n in range(1, len(sums) + 1)) + " |",
             "|---|---|" + "---:|" * len(sums)]
     for i in ids:
-        vals = [s["items"].get(i, {}).get("median") for _, s in sums]
+        vals = [avg(s["items"][i]) if i in s["items"] else None for _, s in sums]
         title = next((s["items_meta"][i]["title"] for _, s in sums if i in s["items_meta"]), "")
         cl = [v for v in vals if v is not None]
         flag = " ◆" if cl and max(cl) - min(cl) >= 0.25 else ""
@@ -327,7 +336,7 @@ def shown(v):
 
 
 def leaderboard_rows(sums):
-    """One row per model configuration, best median first.
+    """One row per model configuration, best average first.
 
     Sessions are pooled only when everything that could change the score or the timing matches:
     model, effort, notes, request settings, concurrency, suite, grader and the items asked.
@@ -348,8 +357,8 @@ def leaderboard_rows(sums):
             "model": (m.get("model") or "") + (" (Claude Code)" if m.get("provider") else ""), "effort": m.get("effort") or "default", "notes": m.get("notes") or "",
             "concurrency": (m.get("settings") or {}).get("concurrency"),
             "suite": m.get("suite_hash"), "grader": m.get("grader"), "n_items": ss[0]["n_items"],
-            "sessions": len(ss), "n_runs": len(runs), "scores": scores, "score": med(scores),
-            "tiers": {t: med([(r.get("tiers") or {}).get(t) for r in runs]) for t in TIERS},
+            "sessions": len(ss), "n_runs": len(runs), "scores": scores, "score": avg({"runs": scores}),
+            "tiers": {t: avg({"runs": [(r.get("tiers") or {}).get(t) for r in runs]}) for t in TIERS},
             "tokens": med([r["completion_tokens"] for r in runs]),
             "time_s": med([r["wall_clock_s"] for r in runs]),
             "errors": sum(r.get("errors") or 0 for r in runs), "truncated": sum(r.get("truncated") or 0 for r in runs)})
@@ -370,8 +379,8 @@ def leaderboard_warnings(rows):
 
 def render_leaderboard(rows):
     out = ["# LLM Quality Grader leaderboard", "",
-           f"Generated {time.strftime('%Y-%m-%d %H:%M')}. One row per model configuration. Score, output tokens and time "
-           "are medians per run; tokens include reasoning.", ""]
+           f"Generated {time.strftime('%Y-%m-%d %H:%M')}. One row per model configuration. Scores are averages "
+           "over all runs; output tokens (reasoning included) and time are the median run.", ""]
     out += [f"> **Warning:** {w}\n" for w in leaderboard_warnings(rows)]
     out += ["| Rank | Model | Effort | Score | Each run | Core | Hard | Ultra | Output tokens | Time | Runs | Items | Concurrency | Errors | Hit token limit | Notes |",
             "|---:|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
@@ -385,13 +394,13 @@ def render_leaderboard(rows):
 
 
 def terminal_summary(S):
-    lines = [f"Overall {S['overall']['median']:.1f}  [{' · '.join(f'{v:.1f}' for v in S['overall']['runs'])}]"]
+    lines = [f"Overall {avg(S['overall']):.1f}  (average)  [{' · '.join(f'{v:.1f}' for v in S['overall']['runs'])}]"]
     for t in S.get("tiers", []):
         a = S["per_tier"][t]
-        lines.append(f"  {(t.capitalize() + ' tier'):<44} {a['median']:6.1f}  [{' · '.join(f'{v:.1f}' for v in a['runs'])}]")
+        lines.append(f"  {(t.capitalize() + ' tier'):<44} {avg(a):6.1f}  [{' · '.join(f'{v:.1f}' for v in a['runs'])}]")
     for c in S["categories"]:
         a = S["per_category"][c]
-        lines.append(f"  {c[:44]:<44} {a['median']:6.1f}  [{' · '.join(f'{v:.1f}' for v in a['runs'])}]")
+        lines.append(f"  {c[:44]:<44} {avg(a):6.1f}  [{' · '.join(f'{v:.1f}' for v in a['runs'])}]")
     U = S["usage"]
     lines.append(f"Wall clock {fmt_dur(U['wall_clock_s']['median'])} per run (median) · completion tokens "
                  f"{fmt_int(U['completion_tokens']['median'])} per run · {fmt_pct(U['tok_per_s']['median'])} tok/s · "

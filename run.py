@@ -338,8 +338,8 @@ def run_suite(a):
     lines = [f"{len(items)} questions × {n_runs} run(s)"]
     if not a.no_grade:
         S = grade_dir(rdir, a.jobs)
-        lines.insert(0, f"Overall {S['overall']['median']:.1f}" + "".join(
-            f" · {t} {S['per_tier'][t]['median']:.1f}" for t in S.get("tiers", [])))
+        lines.insert(0, f"Overall {report.avg(S['overall']):.1f}" + "".join(
+            f" · {t} {report.avg(S['per_tier'][t]):.1f}" for t in S.get("tiers", [])))
         lines[-1] += f" · {report.fmt_dur(S['usage']['wall_clock_s']['median'])} per run"
     if missing:
         lines.append(f"{len(missing)} request(s) failed; use --resume to retry them")
@@ -456,7 +456,7 @@ def pick_results(a, verb):
         for n, (p, s) in enumerate(res, 1):
             m = s["meta"]
             print(f"  {n:2}. {m.get('started')}  {m.get('model')}  effort={m.get('effort') or 'default'}  "
-                  f"runs={len(s['runs'])}  overall={s['overall']['median']:.1f}" + (f"  {m['notes']}" if m.get("notes") else ""))
+                  f"runs={len(s['runs'])}  overall={report.avg(s['overall']):.1f}" + (f"  {m['notes']}" if m.get("notes") else ""))
         picks = ask(f"Results to {verb} (e.g. 1,3,4 or 'all')", "all", bad)
     elif bad(picks):
         sys.exit(f"--select: {bad(picks)}")
