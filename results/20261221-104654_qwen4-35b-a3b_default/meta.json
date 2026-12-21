@@ -1,0 +1,100 @@
+{
+ "label": "20261221-104654_qwen4-35b-a3b_default",
+ "model": "qwen4-35b-a3b",
+ "model_info": {
+  "id": "qwen4-35b-a3b",
+  "object": "model",
+  "created": 1797859974,
+  "owned_by": "radiance",
+  "max_model_len": 200000,
+  "capabilities": {
+   "chat": true,
+   "tools": true,
+   "reasoning": true,
+   "grammar": true,
+   "embedding": false,
+   "image": true,
+   "video": true,
+   "audio": false,
+   "logprobs": true,
+   "image_generation": false,
+   "image_edit": false,
+   "audio_generation": false,
+   "video_generation": false,
+   "shape_generation": false,
+   "decision": null,
+   "reasoning_efforts": [
+    "none",
+    "minimal",
+    "low",
+    "high",
+    "xhigh"
+   ]
+  },
+  "state": "resident",
+  "priority": 0,
+  "pinned": false,
+  "tp": 1,
+  "cards": [
+   0
+  ],
+  "vram_bytes_per_card": 32046800640,
+  "flex_bytes_per_card": 0,
+  "expert_flex_bytes_per_card": 0,
+  "vram_bytes_by_card": {
+   "0": 32046800640
+  },
+  "parks": 0,
+  "restores": 0,
+  "loads": 1,
+  "unloads": 0,
+  "load_seconds": 63.8405534
+ },
+ "provider": null,
+ "effort": null,
+ "n_runs": 3,
+ "notes": "davetha IQ4R radiance image on Brilliance 0.4.1",
+ "settings": {
+  "max_tokens": 65536,
+  "temperature": 0.0,
+  "seed": 42,
+  "timeout": 1800,
+  "concurrency": 4,
+  "extra_body": null
+ },
+ "only": null,
+ "tiers": [
+  "core",
+  "hard",
+  "ultra"
+ ],
+ "suite_hash": "98f24da963015514",
+ "grader": "lqg-1.0",
+ "toolchain": {
+  "python": "3.11.2",
+  "node": "v24.24.0",
+  "g++": "g++ (Debian 12.2.0-14+deb12u1) 12.2.0",
+  "sandbox": "bubblewrap"
+ },
+ "started": "2026-12-21 10:46:54",
+ "run_timing": [
+  {
+   "run": 1,
+   "wall_clock_s": 1326.0762154880213,
+   "segments": 1
+  },
+  {
+   "run": 2,
+   "wall_clock_s": 1363.0598831159878,
+   "segments": 1
+  },
+  {
+   "run": 3,
+   "wall_clock_s": 1316.3292166899773,
+   "segments": 1
+  }
+ ],
+ "served_model": "qwen4-35b-a3b",
+ "system_fingerprint": "radiance-2.6.0",
+ "finished": "2026-12-21 11:53:40"
+}
