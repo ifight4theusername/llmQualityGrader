@@ -1,0 +1,64 @@
+{
+ "label": "20261221-103203_claude-sonnet-5-5_default",
+ "model": "claude-sonnet-5-5",
+ "model_info": {
+  "id": "claude-sonnet-5-5",
+  "owned_by": "Claude Code",
+  "capabilities": {
+   "reasoning_efforts": [
+    "low",
+    "medium",
+    "high",
+    "xhigh",
+    "max"
+   ]
+  }
+ },
+ "provider": "claude-code",
+ "effort": null,
+ "n_runs": 3,
+ "notes": null,
+ "settings": {
+  "max_tokens": 65536,
+  "temperature": null,
+  "seed": null,
+  "timeout": 1800,
+  "concurrency": 4,
+  "extra_body": null
+ },
+ "only": null,
+ "tiers": [
+  "core",
+  "hard",
+  "ultra"
+ ],
+ "suite_hash": "98f24da963015514",
+ "grader": "lqg-1.0",
+ "toolchain": {
+  "python": "3.11.2",
+  "node": "v24.24.0",
+  "g++": "g++ (Debian 12.2.0-14+deb12u1) 12.2.0",
+  "sandbox": "bubblewrap"
+ },
+ "started": "2026-12-21 10:32:03",
+ "run_timing": [
+  {
+   "run": 1,
+   "wall_clock_s": 234.80072397598997,
+   "segments": 1
+  },
+  {
+   "run": 2,
+   "wall_clock_s": 253.83244975999696,
+   "segments": 1
+  },
+  {
+   "run": 3,
+   "wall_clock_s": 264.8852061429643,
+   "segments": 1
+  }
+ ],
+ "served_model": "claude-sonnet-5-5",
+ "system_fingerprint": null,
+ "finished": "2026-12-21 10:44:37"
+}

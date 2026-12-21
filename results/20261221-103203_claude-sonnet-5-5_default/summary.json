@@ -1,74 +1,39 @@
 {
  "meta": {
-  "collected_suite_hash": "a04fa3c3e0edbbe3",
-  "label": "20261220-191701_qwen4-35b-a3b_high",
-  "model": "qwen4-35b-a3b",
-  "effort": "high",
-  "n_runs": 2,
-  "started": "2026-12-20 19:17:01",
-  "finished": "2026-12-20 19:32:06",
-  "suite_hash": "a04fa3c3e0edbbe3",
+  "collected_suite_hash": "98f24da963015514",
+  "label": "20261221-103203_claude-sonnet-5-5_default",
+  "model": "claude-sonnet-5-5",
+  "effort": null,
+  "n_runs": 3,
+  "started": "2026-12-21 10:32:03",
+  "finished": "2026-12-21 10:44:37",
+  "suite_hash": "98f24da963015514",
   "grader": "lqg-1.0",
   "settings": {
-   "max_tokens": 32768,
-   "temperature": 0.0,
-   "seed": 42,
+   "max_tokens": 65536,
+   "temperature": null,
+   "seed": null,
    "timeout": 1800,
    "concurrency": 4,
    "extra_body": null
   },
+  "provider": "claude-code",
   "model_info": {
-   "id": "qwen4-35b-a3b",
-   "object": "model",
-   "created": 1797797072,
-   "owned_by": "radiance",
-   "max_model_len": 200000,
+   "id": "claude-sonnet-5-5",
+   "owned_by": "Claude Code",
    "capabilities": {
-    "chat": true,
-    "tools": true,
-    "reasoning": true,
-    "grammar": true,
-    "embedding": false,
-    "image": true,
-    "video": true,
-    "audio": false,
-    "logprobs": true,
-    "image_generation": false,
-    "image_edit": false,
-    "audio_generation": false,
-    "video_generation": false,
-    "shape_generation": false,
-    "decision": null,
     "reasoning_efforts": [
-     "none",
-     "minimal",
      "low",
+     "medium",
      "high",
-     "xhigh"
+     "xhigh",
+     "max"
     ]
-   },
-   "state": "resident",
-   "priority": 0,
-   "pinned": false,
-   "tp": 1,
-   "cards": [
-    0
-   ],
-   "vram_bytes_per_card": 32046800640,
-   "flex_bytes_per_card": 0,
-   "expert_flex_bytes_per_card": 0,
-   "vram_bytes_by_card": {
-    "0": 32046800640
-   },
-   "parks": 0,
-   "restores": 0,
-   "loads": 1,
-   "unloads": 0,
-   "load_seconds": 60.8974907
+   }
   },
-  "served_model": "qwen4-35b-a3b",
-  "system_fingerprint": "radiance-2.6.0",
-  "notes": "validation run (concurrency 4)",
+  "served_model": "claude-sonnet-5-5",
+  "system_fingerprint": null,
+  "notes": null,
   "toolchain": {
    "python": "3.11.2",
    "node": "v24.24.0",
@@ -85,7 +50,7 @@
   "F. Technical writing & instruction following",
   "G. Rules, lookup & honesty"
  ],
- "n_items": 74,
+ "n_items": 92,
  "items_meta": {
   "A01": {
    "category": "A. Electrical / circuit design",
@@ -189,6 +154,24 @@
    "kind": "json",
    "tier": "hard"
   },
+  "A18": {
+   "category": "A. Electrical / circuit design",
+   "title": "Five-node network with a dependent source",
+   "kind": "json",
+   "tier": "ultra"
+  },
+  "A19": {
+   "category": "A. Electrical / circuit design",
+   "title": "Three CRCs over one frame",
+   "kind": "json",
+   "tier": "ultra"
+  },
+  "A20": {
+   "category": "A. Electrical / circuit design",
+   "title": "Oscillator with a switched charge path and a supply step",
+   "kind": "json",
+   "tier": "ultra"
+  },
   "B01": {
    "category": "B. Automotive diagnostics",
    "title": "ECT sensor voltage divider and circuit codes",
@@ -248,6 +231,18 @@
    "title": "MAF plausibility and injector pulse width",
    "kind": "json",
    "tier": "hard"
+  },
+  "B11": {
+   "category": "B. Automotive diagnostics",
+   "title": "Ravigneaux gearset ratios and element speeds",
+   "kind": "json",
+   "tier": "ultra"
+  },
+  "B12": {
+   "category": "B. Automotive diagnostics",
+   "title": "Three simultaneous faults from voltage readings",
+   "kind": "json",
+   "tier": "ultra"
   },
   "C01": {
    "category": "C. Software: write code",
@@ -345,6 +340,30 @@
    "kind": "code",
    "tier": "hard"
   },
+  "C17": {
+   "category": "C. Software: write code",
+   "title": "Spreadsheet engine with cycles (Python)",
+   "kind": "code",
+   "tier": "ultra"
+  },
+  "C18": {
+   "category": "C. Software: write code",
+   "title": "Recurring schedule expansion (TypeScript)",
+   "kind": "code",
+   "tier": "ultra"
+  },
+  "C19": {
+   "category": "C. Software: write code",
+   "title": "Aligned memory pool with resize (C++)",
+   "kind": "code",
+   "tier": "ultra"
+  },
+  "C20": {
+   "category": "C. Software: write code",
+   "title": "Last-in first-out stock costing (SQL)",
+   "kind": "code",
+   "tier": "ultra"
+  },
   "D01": {
    "category": "D. Software: find the bug",
    "title": "Async loop that never waits (JavaScript)",
@@ -398,6 +417,24 @@
    "title": "Moving-average filter (C++)",
    "kind": "code",
    "tier": "hard"
+  },
+  "D10": {
+   "category": "D. Software: find the bug",
+   "title": "Async cache with races (TypeScript)",
+   "kind": "code",
+   "tier": "ultra"
+  },
+  "D11": {
+   "category": "D. Software: find the bug",
+   "title": "Streaming CSV parser (Python)",
+   "kind": "code",
+   "tier": "ultra"
+  },
+  "D12": {
+   "category": "D. Software: find the bug",
+   "title": "Serial packet decoder that loses sync (C++)",
+   "kind": "code",
+   "tier": "ultra"
   },
   "E01": {
    "category": "E. Business math",
@@ -453,6 +490,18 @@
    "kind": "json",
    "tier": "hard"
   },
+  "E10": {
+   "category": "E. Business math",
+   "title": "Loan schedule with a rate change and a missed payment",
+   "kind": "json",
+   "tier": "ultra"
+  },
+  "E11": {
+   "category": "E. Business math",
+   "title": "Most profitable order under constraints",
+   "kind": "json",
+   "tier": "ultra"
+  },
   "F01": {
    "category": "F. Technical writing & instruction following",
    "title": "Strict JSON record from prose",
@@ -495,6 +544,18 @@
    "kind": "text",
    "tier": "hard"
   },
+  "F08": {
+   "category": "F. Technical writing & instruction following",
+   "title": "Character-exact acrostic instructions",
+   "kind": "text",
+   "tier": "ultra"
+  },
+  "F09": {
+   "category": "F. Technical writing & instruction following",
+   "title": "Shortest project schedule with shared resources",
+   "kind": "json",
+   "tier": "ultra"
+  },
   "G01": {
    "category": "G. Rules, lookup & honesty",
    "title": "Class points calculation",
@@ -530,25 +591,38 @@
    "title": "Conflicting service information",
    "kind": "json",
    "tier": "hard"
+  },
+  "G07": {
+   "category": "G. Rules, lookup & honesty",
+   "title": "Championship standings under a full rulebook",
+   "kind": "json",
+   "tier": "ultra"
+  },
+  "G08": {
+   "category": "G. Rules, lookup & honesty",
+   "title": "True, false or cannot be determined",
+   "kind": "json",
+   "tier": "ultra"
   }
  },
  "runs": [
   {
    "run": 1,
-   "overall": 98.89761084614025,
-   "balanced": 98.65844485942524,
+   "overall": 96.57190635451505,
+   "balanced": 96.44411144411144,
    "categories": {
-    "A. Electrical / circuit design": 100.0,
+    "A. Electrical / circuit design": 95.0,
     "B. Automotive diagnostics": 100.0,
     "C. Software: write code": 100.0,
-    "D. Software: find the bug": 95.06172839506172,
-    "E. Business math": 96.52777777777777,
-    "F. Technical writing & instruction following": 100.0,
-    "G. Rules, lookup & honesty": 99.01960784313725
+    "D. Software: find the bug": 100.0,
+    "E. Business math": 81.81818181818181,
+    "F. Technical writing & instruction following": 98.2905982905983,
+    "G. Rules, lookup & honesty": 100.0
    },
    "tiers": {
     "core": 100.0,
-    "hard": 96.11539060068473
+    "hard": 99.26739926739927,
+    "ultra": 83.33333333333333
    },
    "items": {
     "A01": 1.0,
@@ -568,6 +642,9 @@
     "A15": 1.0,
     "A16": 1.0,
     "A17": 1.0,
+    "A18": 1.0,
+    "A19": 0.0,
+    "A20": 1.0,
     "B01": 1.0,
     "B02": 1.0,
     "B03": 1.0,
@@ -578,6 +655,8 @@
     "B08": 1.0,
     "B09": 1.0,
     "B10": 1.0,
+    "B11": 1.0,
+    "B12": 1.0,
     "C01": 1.0,
     "C02": 1.0,
     "C03": 1.0,
@@ -594,15 +673,22 @@
     "C14": 1.0,
     "C15": 1.0,
     "C16": 1.0,
+    "C17": 1.0,
+    "C18": 1.0,
+    "C19": 1.0,
+    "C20": 1.0,
     "D01": 1.0,
     "D02": 1.0,
     "D03": 1.0,
     "D04": 1.0,
     "D05": 1.0,
     "D06": 1.0,
-    "D07": 0.5555555555555556,
+    "D07": 1.0,
     "D08": 1.0,
     "D09": 1.0,
+    "D10": 1.0,
+    "D11": 1.0,
+    "D12": 1.0,
     "E01": 1.0,
     "E02": 1.0,
     "E03": 1.0,
@@ -610,50 +696,57 @@
     "E05": 1.0,
     "E06": 1.0,
     "E07": 1.0,
-    "E08": 0.6875,
+    "E08": 1.0,
     "E09": 1.0,
+    "E10": 0.0,
+    "E11": 0.0,
     "F01": 1.0,
     "F02": 1.0,
     "F03": 1.0,
     "F04": 1.0,
     "F05": 1.0,
     "F06": 1.0,
-    "F07": 1.0,
+    "F07": 0.8461538461538461,
+    "F08": 1.0,
+    "F09": 1.0,
     "G01": 1.0,
     "G02": 1.0,
     "G03": 1.0,
     "G04": 1.0,
-    "G05": 0.9411764705882353,
-    "G06": 1.0
+    "G05": 1.0,
+    "G06": 1.0,
+    "G07": 1.0,
+    "G08": 1.0
    },
-   "prompt_tokens": 27347,
-   "completion_tokens": 176388,
-   "reasoning_tokens": 148680,
-   "request_time_s": 1436.649,
-   "wall_clock_s": 416.39007556496654,
-   "tok_per_s": 122.77737986105167,
+   "prompt_tokens": 102923,
+   "completion_tokens": 119650,
+   "reasoning_tokens": 77333,
+   "request_time_s": 824.4749999999999,
+   "wall_clock_s": 234.80072397598997,
+   "tok_per_s": 145.12265381000032,
    "errors": 0,
    "truncated": 0,
    "no_answer": 0,
    "empty": 0,
-   "median_latency_s": 9.036
+   "median_latency_s": 4.663
   },
   {
    "run": 2,
-   "overall": 96.57384657384655,
-   "balanced": 96.89154618076188,
+   "overall": 95.2434039390561,
+   "balanced": 94.8063048063048,
    "categories": {
-    "A. Electrical / circuit design": 94.11764705882354,
-    "B. Automotive diagnostics": 93.33333333333334,
-    "C. Software: write code": 99.43181818181817,
-    "D. Software: find the bug": 95.06172839506172,
-    "E. Business math": 96.2962962962963,
-    "F. Technical writing & instruction following": 100.0,
+    "A. Electrical / circuit design": 93.88888888888889,
+    "B. Automotive diagnostics": 91.66666666666667,
+    "C. Software: write code": 100.0,
+    "D. Software: find the bug": 100.0,
+    "E. Business math": 90.9090909090909,
+    "F. Technical writing & instruction following": 87.17948717948717,
     "G. Rules, lookup & honesty": 100.0
    },
    "tiers": {
-    "core": 99.68553459119497,
-    "hard": 88.72053872053873
+    "core": 100.0,
+    "hard": 98.20919820919822,
+    "ultra": 77.77777777777777
    },
    "items": {
     "A01": 1.0,
@@ -671,18 +764,23 @@
     "A13": 1.0,
     "A14": 1.0,
     "A15": 1.0,
-    "A16": 0.0,
+    "A16": 0.7777777777777778,
     "A17": 1.0,
+    "A18": 1.0,
+    "A19": 0.0,
+    "A20": 1.0,
     "B01": 1.0,
     "B02": 1.0,
     "B03": 1.0,
-    "B04": 0.8333333333333334,
+    "B04": 1.0,
     "B05": 1.0,
     "B06": 1.0,
     "B07": 1.0,
     "B08": 1.0,
     "B09": 1.0,
-    "B10": 0.5,
+    "B10": 1.0,
+    "B11": 0.0,
+    "B12": 1.0,
     "C01": 1.0,
     "C02": 1.0,
     "C03": 1.0,
@@ -696,27 +794,160 @@
     "C11": 1.0,
     "C12": 1.0,
     "C13": 1.0,
-    "C14": 0.9090909090909091,
+    "C14": 1.0,
     "C15": 1.0,
     "C16": 1.0,
+    "C17": 1.0,
+    "C18": 1.0,
+    "C19": 1.0,
+    "C20": 1.0,
     "D01": 1.0,
     "D02": 1.0,
     "D03": 1.0,
     "D04": 1.0,
     "D05": 1.0,
     "D06": 1.0,
-    "D07": 0.5555555555555556,
+    "D07": 1.0,
     "D08": 1.0,
     "D09": 1.0,
+    "D10": 1.0,
+    "D11": 1.0,
+    "D12": 1.0,
     "E01": 1.0,
     "E02": 1.0,
     "E03": 1.0,
     "E04": 1.0,
     "E05": 1.0,
     "E06": 1.0,
-    "E07": 0.6666666666666666,
+    "E07": 1.0,
     "E08": 1.0,
     "E09": 1.0,
+    "E10": 0.0,
+    "E11": 1.0,
+    "F01": 1.0,
+    "F02": 1.0,
+    "F03": 1.0,
+    "F04": 1.0,
+    "F05": 1.0,
+    "F06": 1.0,
+    "F07": 0.8461538461538461,
+    "F08": 0.0,
+    "F09": 1.0,
+    "G01": 1.0,
+    "G02": 1.0,
+    "G03": 1.0,
+    "G04": 1.0,
+    "G05": 1.0,
+    "G06": 1.0,
+    "G07": 1.0,
+    "G08": 1.0
+   },
+   "prompt_tokens": 102916,
+   "completion_tokens": 113170,
+   "reasoning_tokens": 71158,
+   "request_time_s": 887.441,
+   "wall_clock_s": 253.83244975999696,
+   "tok_per_s": 127.52397060762348,
+   "errors": 0,
+   "truncated": 0,
+   "no_answer": 0,
+   "empty": 0,
+   "median_latency_s": 6.101
+  },
+  {
+   "run": 3,
+   "overall": 96.73913043478261,
+   "balanced": 97.27272727272727,
+   "categories": {
+    "A. Electrical / circuit design": 90.0,
+    "B. Automotive diagnostics": 100.0,
+    "C. Software: write code": 100.0,
+    "D. Software: find the bug": 100.0,
+    "E. Business math": 90.9090909090909,
+    "F. Technical writing & instruction following": 100.0,
+    "G. Rules, lookup & honesty": 100.0
+   },
+   "tiers": {
+    "core": 100.0,
+    "hard": 100.0,
+    "ultra": 83.33333333333333
+   },
+   "items": {
+    "A01": 1.0,
+    "A02": 1.0,
+    "A03": 1.0,
+    "A04": 1.0,
+    "A05": 1.0,
+    "A06": 1.0,
+    "A07": 1.0,
+    "A08": 1.0,
+    "A09": 1.0,
+    "A10": 1.0,
+    "A11": 1.0,
+    "A12": 1.0,
+    "A13": 1.0,
+    "A14": 1.0,
+    "A15": 1.0,
+    "A16": 1.0,
+    "A17": 1.0,
+    "A18": 0.0,
+    "A19": 0.0,
+    "A20": 1.0,
+    "B01": 1.0,
+    "B02": 1.0,
+    "B03": 1.0,
+    "B04": 1.0,
+    "B05": 1.0,
+    "B06": 1.0,
+    "B07": 1.0,
+    "B08": 1.0,
+    "B09": 1.0,
+    "B10": 1.0,
+    "B11": 1.0,
+    "B12": 1.0,
+    "C01": 1.0,
+    "C02": 1.0,
+    "C03": 1.0,
+    "C04": 1.0,
+    "C05": 1.0,
+    "C06": 1.0,
+    "C07": 1.0,
+    "C08": 1.0,
+    "C09": 1.0,
+    "C10": 1.0,
+    "C11": 1.0,
+    "C12": 1.0,
+    "C13": 1.0,
+    "C14": 1.0,
+    "C15": 1.0,
+    "C16": 1.0,
+    "C17": 1.0,
+    "C18": 1.0,
+    "C19": 1.0,
+    "C20": 1.0,
+    "D01": 1.0,
+    "D02": 1.0,
+    "D03": 1.0,
+    "D04": 1.0,
+    "D05": 1.0,
+    "D06": 1.0,
+    "D07": 1.0,
+    "D08": 1.0,
+    "D09": 1.0,
+    "D10": 1.0,
+    "D11": 1.0,
+    "D12": 1.0,
+    "E01": 1.0,
+    "E02": 1.0,
+    "E03": 1.0,
+    "E04": 1.0,
+    "E05": 1.0,
+    "E06": 1.0,
+    "E07": 1.0,
+    "E08": 1.0,
+    "E09": 1.0,
+    "E10": 0.0,
+    "E11": 1.0,
     "F01": 1.0,
     "F02": 1.0,
     "F03": 1.0,
@@ -724,712 +955,963 @@
     "F05": 1.0,
     "F06": 1.0,
     "F07": 1.0,
+    "F08": 1.0,
+    "F09": 1.0,
     "G01": 1.0,
     "G02": 1.0,
     "G03": 1.0,
     "G04": 1.0,
     "G05": 1.0,
-    "G06": 1.0
+    "G06": 1.0,
+    "G07": 1.0,
+    "G08": 1.0
    },
-   "prompt_tokens": 27347,
-   "completion_tokens": 230580,
-   "reasoning_tokens": 202059,
-   "request_time_s": 1944.197,
-   "wall_clock_s": 488.8947260440327,
-   "tok_per_s": 118.5990925816674,
+   "prompt_tokens": 102924,
+   "completion_tokens": 116926,
+   "reasoning_tokens": 75253,
+   "request_time_s": 926.384,
+   "wall_clock_s": 264.8852061429643,
+   "tok_per_s": 126.21763761032142,
    "errors": 0,
-   "truncated": 1,
-   "no_answer": 1,
+   "truncated": 0,
+   "no_answer": 0,
    "empty": 0,
-   "median_latency_s": 11.2555
+   "median_latency_s": 6.3625
   }
  ],
  "overall": {
-  "median": 97.7357287099934,
+  "mean": 96.18481357611792,
   "runs": [
-   98.89761084614025,
-   96.57384657384655
+   96.57190635451505,
+   95.2434039390561,
+   96.73913043478261
   ],
-  "min": 96.57384657384655,
-  "max": 98.89761084614025
+  "min": 95.2434039390561,
+  "max": 96.73913043478261
  },
  "balanced": {
-  "median": 97.77499552009357,
+  "mean": 96.17438117438117,
   "runs": [
-   98.65844485942524,
-   96.89154618076188
+   96.44411144411144,
+   94.8063048063048,
+   97.27272727272727
   ],
-  "min": 96.89154618076188,
-  "max": 98.65844485942524
+  "min": 94.8063048063048,
+  "max": 97.27272727272727
  },
  "per_category": {
   "A. Electrical / circuit design": {
-   "median": 97.05882352941177,
+   "mean": 92.96296296296298,
    "runs": [
-    100.0,
-    94.11764705882354
+    95.0,
+    93.88888888888889,
+    90.0
    ],
-   "min": 94.11764705882354,
-   "max": 100.0
+   "min": 90.0,
+   "max": 95.0
   },
   "B. Automotive diagnostics": {
-   "median": 96.66666666666667,
+   "mean": 97.22222222222223,
    "runs": [
     100.0,
-    93.33333333333334
+    91.66666666666667,
+    100.0
    ],
-   "min": 93.33333333333334,
+   "min": 91.66666666666667,
    "max": 100.0
   },
   "C. Software: write code": {
-   "median": 99.7159090909091,
+   "mean": 100.0,
    "runs": [
     100.0,
-    99.43181818181817
-   ],
-   "min": 99.43181818181817,
-   "max": 100.0
-  },
-  "D. Software: find the bug": {
-   "median": 95.06172839506172,
-   "runs": [
-    95.06172839506172,
-    95.06172839506172
-   ],
-   "min": 95.06172839506172,
-   "max": 95.06172839506172
-  },
-  "E. Business math": {
-   "median": 96.41203703703704,
-   "runs": [
-    96.52777777777777,
-    96.2962962962963
-   ],
-   "min": 96.2962962962963,
-   "max": 96.52777777777777
-  },
-  "F. Technical writing & instruction following": {
-   "median": 100.0,
-   "runs": [
     100.0,
     100.0
    ],
    "min": 100.0,
    "max": 100.0
   },
-  "G. Rules, lookup & honesty": {
-   "median": 99.50980392156862,
+  "D. Software: find the bug": {
+   "mean": 100.0,
    "runs": [
-    99.01960784313725,
+    100.0,
+    100.0,
     100.0
    ],
-   "min": 99.01960784313725,
+   "min": 100.0,
+   "max": 100.0
+  },
+  "E. Business math": {
+   "mean": 87.87878787878788,
+   "runs": [
+    81.81818181818181,
+    90.9090909090909,
+    90.9090909090909
+   ],
+   "min": 81.81818181818181,
+   "max": 90.9090909090909
+  },
+  "F. Technical writing & instruction following": {
+   "mean": 95.15669515669515,
+   "runs": [
+    98.2905982905983,
+    87.17948717948717,
+    100.0
+   ],
+   "min": 87.17948717948717,
+   "max": 100.0
+  },
+  "G. Rules, lookup & honesty": {
+   "mean": 100.0,
+   "runs": [
+    100.0,
+    100.0,
+    100.0
+   ],
+   "min": 100.0,
    "max": 100.0
   }
  },
  "tiers": [
   "core",
-  "hard"
+  "hard",
+  "ultra"
  ],
  "per_tier": {
   "core": {
-   "median": 99.84276729559748,
+   "mean": 100.0,
    "runs": [
     100.0,
-    99.68553459119497
+    100.0,
+    100.0
    ],
-   "min": 99.68553459119497,
+   "min": 100.0,
    "max": 100.0
   },
   "hard": {
-   "median": 92.41796466061173,
+   "mean": 99.15886582553249,
    "runs": [
-    96.11539060068473,
-    88.72053872053873
+    99.26739926739927,
+    98.20919820919822,
+    100.0
    ],
-   "min": 88.72053872053873,
-   "max": 96.11539060068473
+   "min": 98.20919820919822,
+   "max": 100.0
+  },
+  "ultra": {
+   "mean": 81.48148148148148,
+   "runs": [
+    83.33333333333333,
+    77.77777777777777,
+    83.33333333333333
+   ],
+   "min": 77.77777777777777,
+   "max": 83.33333333333333
   }
  },
  "items": {
   "A01": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "A02": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "A03": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "A04": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "A05": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "A06": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "A07": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "A08": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "A09": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "A10": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "A11": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "A12": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "A13": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "A14": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "A15": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "A16": {
-   "median": 0.5,
+   "mean": 0.9259259259259259,
    "runs": [
+    1.0,
+    0.7777777777777778,
+    1.0
+   ]
+  },
+  "A17": {
+   "mean": 1.0,
+   "runs": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "A18": {
+   "mean": 0.6666666666666666,
+   "runs": [
+    1.0,
     1.0,
     0.0
    ]
   },
-  "A17": {
-   "median": 1.0,
+  "A19": {
+   "mean": 0.0,
    "runs": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "A20": {
+   "mean": 1.0,
+   "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "B01": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "B02": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "B03": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "B04": {
-   "median": 0.9166666666666667,
+   "mean": 1.0,
    "runs": [
     1.0,
-    0.8333333333333334
+    1.0,
+    1.0
    ]
   },
   "B05": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "B06": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "B07": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "B08": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "B09": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "B10": {
-   "median": 0.75,
+   "mean": 1.0,
    "runs": [
     1.0,
-    0.5
+    1.0,
+    1.0
+   ]
+  },
+  "B11": {
+   "mean": 0.6666666666666666,
+   "runs": [
+    1.0,
+    0.0,
+    1.0
+   ]
+  },
+  "B12": {
+   "mean": 1.0,
+   "runs": [
+    1.0,
+    1.0,
+    1.0
    ]
   },
   "C01": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "C02": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "C03": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "C04": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "C05": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "C06": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "C07": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "C08": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "C09": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "C10": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "C11": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "C12": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "C13": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "C14": {
-   "median": 0.9545454545454546,
+   "mean": 1.0,
    "runs": [
     1.0,
-    0.9090909090909091
+    1.0,
+    1.0
    ]
   },
   "C15": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "C16": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "C17": {
+   "mean": 1.0,
+   "runs": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "C18": {
+   "mean": 1.0,
+   "runs": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "C19": {
+   "mean": 1.0,
+   "runs": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "C20": {
+   "mean": 1.0,
+   "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "D01": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "D02": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "D03": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "D04": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "D05": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "D06": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "D07": {
-   "median": 0.5555555555555556,
+   "mean": 1.0,
    "runs": [
-    0.5555555555555556,
-    0.5555555555555556
+    1.0,
+    1.0,
+    1.0
    ]
   },
   "D08": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "D09": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "D10": {
+   "mean": 1.0,
+   "runs": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "D11": {
+   "mean": 1.0,
+   "runs": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "D12": {
+   "mean": 1.0,
+   "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "E01": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "E02": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "E03": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "E04": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "E05": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "E06": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "E07": {
-   "median": 0.8333333333333333,
+   "mean": 1.0,
    "runs": [
     1.0,
-    0.6666666666666666
+    1.0,
+    1.0
    ]
   },
   "E08": {
-   "median": 0.84375,
+   "mean": 1.0,
    "runs": [
-    0.6875,
+    1.0,
+    1.0,
     1.0
    ]
   },
   "E09": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "E10": {
+   "mean": 0.0,
+   "runs": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "E11": {
+   "mean": 0.6666666666666666,
+   "runs": [
+    0.0,
     1.0,
     1.0
    ]
   },
   "F01": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "F02": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "F03": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "F04": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "F05": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "F06": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "F07": {
-   "median": 1.0,
+   "mean": 0.8974358974358975,
    "runs": [
+    0.8461538461538461,
+    0.8461538461538461,
+    1.0
+   ]
+  },
+  "F08": {
+   "mean": 0.6666666666666666,
+   "runs": [
+    1.0,
+    0.0,
+    1.0
+   ]
+  },
+  "F09": {
+   "mean": 1.0,
+   "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "G01": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "G02": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "G03": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "G04": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
     1.0,
     1.0
    ]
   },
   "G05": {
-   "median": 0.9705882352941176,
+   "mean": 1.0,
    "runs": [
-    0.9411764705882353,
+    1.0,
+    1.0,
     1.0
    ]
   },
   "G06": {
-   "median": 1.0,
+   "mean": 1.0,
    "runs": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "G07": {
+   "mean": 1.0,
+   "runs": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "G08": {
+   "mean": 1.0,
+   "runs": [
+    1.0,
     1.0,
     1.0
    ]
   }
  },
- "stable_items": 67,
+ "stable_items": 86,
  "usage": {
   "prompt_tokens": {
-   "median": 27347.0,
+   "mean": 102921.0,
    "runs": [
-    27347,
-    27347
+    102923,
+    102916,
+    102924
    ],
-   "min": 27347,
-   "max": 27347
+   "min": 102916,
+   "max": 102924
   },
   "completion_tokens": {
-   "median": 203484.0,
+   "mean": 116582.0,
    "runs": [
-    176388,
-    230580
+    119650,
+    113170,
+    116926
    ],
-   "min": 176388,
-   "max": 230580
+   "min": 113170,
+   "max": 119650
   },
   "reasoning_tokens": {
-   "median": 175369.5,
+   "mean": 74581.33333333333,
    "runs": [
-    148680,
-    202059
+    77333,
+    71158,
+    75253
    ],
-   "min": 148680,
-   "max": 202059
+   "min": 71158,
+   "max": 77333
   },
   "request_time_s": {
-   "median": 1690.4229999999998,
+   "mean": 879.4333333333334,
    "runs": [
-    1436.649,
-    1944.197
+    824.4749999999999,
+    887.441,
+    926.384
    ],
-   "min": 1436.649,
-   "max": 1944.197
+   "min": 824.4749999999999,
+   "max": 926.384
   },
   "wall_clock_s": {
-   "median": 452.64240080449963,
+   "mean": 251.17279329298376,
    "runs": [
-    416.39007556496654,
-    488.8947260440327
+    234.80072397598997,
+    253.83244975999696,
+    264.8852061429643
    ],
-   "min": 416.39007556496654,
-   "max": 488.8947260440327
+   "min": 234.80072397598997,
+   "max": 264.8852061429643
   },
   "tok_per_s": {
-   "median": 120.68823622135955,
+   "mean": 132.95475400931505,
    "runs": [
-    122.77737986105167,
-    118.5990925816674
+    145.12265381000032,
+    127.52397060762348,
+    126.21763761032142
    ],
-   "min": 118.5990925816674,
-   "max": 122.77737986105167
+   "min": 126.21763761032142,
+   "max": 145.12265381000032
   },
   "errors": {
-   "median": 0.0,
+   "mean": 0.0,
    "runs": [
+    0,
     0,
     0
    ],
@@ -1437,26 +1919,29 @@
    "max": 0
   },
   "truncated": {
-   "median": 0.5,
+   "mean": 0.0,
    "runs": [
     0,
-    1
+    0,
+    0
    ],
    "min": 0,
-   "max": 1
+   "max": 0
   },
   "no_answer": {
-   "median": 0.5,
+   "mean": 0.0,
    "runs": [
     0,
-    1
+    0,
+    0
    ],
    "min": 0,
-   "max": 1
+   "max": 0
   },
   "empty": {
-   "median": 0.0,
+   "mean": 0.0,
    "runs": [
+    0,
     0,
     0
    ],
@@ -1464,133 +1949,119 @@
    "max": 0
   },
   "median_latency_s": {
-   "median": 10.14575,
+   "mean": 5.708833333333334,
    "runs": [
-    9.036,
-    11.2555
+    4.663,
+    6.101,
+    6.3625
    ],
-   "min": 9.036,
-   "max": 11.2555
+   "min": 4.663,
+   "max": 6.3625
   }
  },
- "incomplete": [
-  {
-   "run": 2,
-   "id": "A16",
-   "status": "no_answer",
-   "completion_tokens": 32768
-  }
- ],
+ "incomplete": [],
  "missed": {
   "A16": [
    [
     "code_at_80c int 3633",
     1
-   ],
+   ]
+  ],
+  "A18": [
    [
-    "r_at_80c_ohms num 1270.3202348436205 \u00b11.0 or \u00b10.1%",
+    "dependent_source_ma num 1.2237449606948285 \u00b10.002 or \u00b10.4%",
     1
    ],
    [
-    "r_ntc_ohms num 5082.8729281767955 \u00b11.0 or \u00b10.1%",
+    "supply_power_mw num 268.08921427142116 \u00b10.002 or \u00b10.4%",
     1
    ],
    [
-    "self_heat_error_c num 0.1815 \u00b10.001 or \u00b10.1%",
+    "v1 num 12.829616072024118 \u00b10.002 or \u00b10.4%",
     1
    ],
    [
-    "self_heat_power_mw num 0.27225 \u00b10.001 or \u00b10.1%",
+    "v2 num 7.030435326607608 \u00b10.002 or \u00b10.4%",
     1
    ],
    [
-    "temp_c num 41.04884974563316 \u00b10.05 or \u00b10.1%",
+    "v3 num 5.850169152956118 \u00b10.002 or \u00b10.4%",
     1
    ],
    [
-    "v_at_code num 2.1879120879120877 \u00b10.001 or \u00b10.1%",
+    "v4 num 4.582945405217951 \u00b10.002 or \u00b10.4%",
+    1
+   ],
+   [
+    "v5 num 3.827270762152275 \u00b10.002 or \u00b10.4%",
     1
    ]
   ],
-  "B04": [
+  "A19": [
    [
-    "next_step enum 'LOADED_VOLTAGE_DROP_BY_SEGMENT'",
-    1
+    "crc16_ccitt enum '9319'",
+    3
    ]
   ],
-  "B10": [
+  "B11": [
    [
-    "fuel_flow_gps num 0.9659863945578231 \u00b10.001 or \u00b10.1%",
+    "input_rpm_4th num 1914.2156862745096 \u00b10.002 or \u00b10.4%",
     1
    ],
    [
-    "fuel_per_cylinder_event_mg num 11.591836734693878 \u00b10.05 or \u00b10.1%",
+    "ratio_4th num 0.6875 \u00b10.002 or \u00b10.4%",
     1
    ],
    [
-    "injector_duty_pct num 7.832322118036404 \u00b10.05 or \u00b10.1%",
+    "s1_rpm_4th num 4306.985294117647 \u00b10.002 or \u00b10.4%",
+    1
+   ]
+  ],
+  "E10": [
+   [
+    "balance_after_month_16 num 27785.34 \u00b10.004",
+    3
+   ],
+   [
+    "second_payment num 1391.76 \u00b10.004",
+    3
+   ],
+   [
+    "first_payment num 1510.84 \u00b10.004",
+    1
+   ]
+  ],
+  "E11": [
+   [
+    "goods_cost num 1326.4 \u00b10.004",
     1
    ],
    [
-    "injector_pulse_width_ms num 3.7595146166574738 \u00b10.005 or \u00b10.1%",
+    "profit num 905.4 \u00b10.004",
+    1
+   ],
+   [
+    "units.P1 int 0",
+    1
+   ],
+   [
+    "units.P2 int 10",
+    1
+   ],
+   [
+    "units.P5 int 64",
     1
    ]
   ],
-  "C14": [
+  "F07": [
    [
-    "multi_frame",
-    1
-   ]
-  ],
-  "D07": [
-   [
-    "ambiguous_time_uses_first_occurrence",
+    "first letters spell FUSES",
     2
-   ],
-   [
-    "fall_back_is_longer",
-    2
-   ],
-   [
-    "multi_day_counts_days",
-    2
-   ],
-   [
-    "spring_forward_is_shorter",
-    2
    ]
   ],
-  "E07": [
+  "F08": [
    [
-    "avg_cogs num 2039.6009615384617 \u00b10.01",
-    1
-   ],
-   [
-    "cogs_difference num 10.399038461538339 \u00b10.01",
-    1
-   ]
-  ],
-  "E08": [
-   [
-    "gp_pct num 37.37 \u00b10.01",
-    1
-   ],
-   [
-    "lines[line=L2].unit_retail num 12.99 \u00b10.001",
-    1
-   ],
-   [
-    "total_retail num 1826.83 \u00b10.01",
-    1
-   ]
-  ],
-  "G05": [
-   [
-    "cars.22.penalty_s num 20 \u00b10.001",
-    1
-   ],
-   [
-    "cars.8.penalty_s num 15 \u00b10.001",
+    "the letter s never appears",
     1
    ]
   ]

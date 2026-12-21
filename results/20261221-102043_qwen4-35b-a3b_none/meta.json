@@ -1,10 +1,10 @@
 {
- "label": "20261220-191701_qwen4-35b-a3b_high",
+ "label": "20261221-102043_qwen4-35b-a3b_none",
  "model": "qwen4-35b-a3b",
  "model_info": {
   "id": "qwen4-35b-a3b",
   "object": "model",
-  "created": 1797797072,
+  "created": 1797859974,
   "owned_by": "radiance",
   "max_model_len": 200000,
   "capabilities": {
@@ -48,13 +48,14 @@
   "restores": 0,
   "loads": 1,
   "unloads": 0,
-  "load_seconds": 60.8974907
+  "load_seconds": 63.8405534
  },
- "effort": "high",
- "n_runs": 2,
- "notes": "validation run (concurrency 4)",
+ "provider": null,
+ "effort": "none",
+ "n_runs": 3,
+ "notes": "davetha IQ4R radiance model on Brilliance 0.4.1",
  "settings": {
-  "max_tokens": 32768,
+  "max_tokens": 65536,
   "temperature": 0.0,
   "seed": 42,
   "timeout": 1800,
@@ -62,7 +63,12 @@
   "extra_body": null
  },
  "only": null,
- "suite_hash": "a04fa3c3e0edbbe3",
+ "tiers": [
+  "core",
+  "hard",
+  "ultra"
+ ],
+ "suite_hash": "98f24da963015514",
  "grader": "lqg-1.0",
  "toolchain": {
   "python": "3.11.2",
@@ -70,20 +76,25 @@
   "g++": "g++ (Debian 12.2.0-14+deb12u1) 12.2.0",
   "sandbox": "bubblewrap"
  },
- "started": "2026-12-20 19:17:01",
+ "started": "2026-12-21 10:20:43",
  "run_timing": [
   {
    "run": 1,
-   "wall_clock_s": 416.39007556496654,
+   "wall_clock_s": 267.51684312999714,
    "segments": 1
   },
   {
    "run": 2,
-   "wall_clock_s": 488.8947260440327,
+   "wall_clock_s": 205.75461146299494,
+   "segments": 1
+  },
+  {
+   "run": 3,
+   "wall_clock_s": 92.28445084200939,
    "segments": 1
   }
  ],
  "served_model": "qwen4-35b-a3b",
  "system_fingerprint": "radiance-2.6.0",
- "finished": "2026-12-20 19:32:06"
+ "finished": "2026-12-21 10:30:08"
 }
