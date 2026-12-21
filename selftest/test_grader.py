@@ -312,6 +312,26 @@ class TestAveraging(unittest.TestCase):
             self.assertIn("310", text)
             self.assertNotIn("median", text.lower())
 
+    def test_leaderboard_heat_map(self):
+        from lqg import report, visual
+        row = report.leaderboard_rows([("m", self.make())])[0]
+        self.assertAlmostEqual(row["categories"]["A. X"], 100 / 3)
+        rows = [dict(row, categories={"A. X": v}) for v in (89.96, 89.94, 0.0, None)]
+        svg = visual.leaderboard_card_svg(rows)
+        fills = [visual.HEAT[0][1], visual.HEAT[1][1], visual.HEAT[-1][1]]
+        for f in fills:  # one legend swatch and one cell each; colour follows the displayed (rounded) score
+            self.assertEqual(svg.count(f'fill="{f}"'), 2)
+        self.assertIn("## Score by category", report.render_leaderboard(rows))
+
+    def test_leaderboard_shows_notes_in_full(self):
+        import re
+        from lqg import report, visual
+        row = report.leaderboard_rows([("m", self.make())])[0]
+        note = " ".join(f"word{i}" for i in range(60)) + " " + "x" * 200
+        svg = visual.leaderboard_card_svg([dict(row, notes=note), dict(row, notes="")])
+        text = "".join(re.findall(r">([^<]*)</text>", svg)).replace(" ", "")
+        self.assertIn(note.replace(" ", ""), text)
+
     def test_summaries_saved_with_medians_are_averaged_too(self):
         from lqg.report import avg
         self.assertAlmostEqual(avg({"median": 0.0, "runs": [0.0, 11.1, 0.0]}), 3.7)

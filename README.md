@@ -102,7 +102,7 @@ python3 run.py leaderboard                # asks which results to include
 python3 run.py leaderboard --select all   # every graded result
 ```
 
-This writes `comparisons/leaderboard_<timestamp>.md` with a matching `.png`/`.svg`: models ranked by overall score, with the model name, score, output tokens and time for each. There is no limit on the number of rows.
+This writes `comparisons/leaderboard_<timestamp>.md` with a matching `.png`/`.svg`: models ranked by overall score, with the model name, score, output tokens and time for each, then a heat map of every model's average score in each category (fixed 10-point colour bands, so colours mean the same on every card). Notes are shown in full; all rows grow together to fit the longest one. There is no limit on the number of rows.
 
 Separate sessions of the same model become one row showing the average and every run's score. They are combined only if the model, reasoning level, notes, request settings, concurrency, suite and grader version all match, so put anything that differs (such as the quantization) in the notes.
 

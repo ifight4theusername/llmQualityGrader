@@ -359,6 +359,8 @@ def leaderboard_rows(sums):
             "suite": m.get("suite_hash"), "grader": m.get("grader"), "n_items": ss[0]["n_items"],
             "sessions": len(ss), "n_runs": len(runs), "scores": scores, "score": avg({"runs": scores}),
             "tiers": {t: avg({"runs": [(r.get("tiers") or {}).get(t) for r in runs]}) for t in TIERS},
+            "categories": {c: avg({"runs": [(r.get("categories") or {}).get(c) for r in runs]})
+                           for c in sorted({c for r in runs for c in (r.get("categories") or {})})},
             "tokens": avg({"runs": [r["completion_tokens"] for r in runs]}),
             "time_s": avg({"runs": [r["wall_clock_s"] for r in runs]}),
             "errors": sum(r.get("errors") or 0 for r in runs), "truncated": sum(r.get("truncated") or 0 for r in runs)})
@@ -366,6 +368,10 @@ def leaderboard_rows(sums):
     for r in rows:  # equal displayed scores share a rank
         r["rank"] = 1 + sum(1 for o in rows if round(o["score"], 1) > round(r["score"], 1))
     return rows
+
+
+def leaderboard_categories(rows):
+    return sorted({c for r in rows for c, v in r["categories"].items() if v is not None})
 
 
 def leaderboard_warnings(rows):
@@ -390,6 +396,15 @@ def render_leaderboard(rows):
                    f"{' · '.join(map(fmt_pct, r['scores']))} | {fmt_pct(r['tiers']['core'])} | {fmt_pct(r['tiers']['hard'])} | {fmt_pct(r['tiers']['ultra'])} | "
                    f"{fmt_int(r['tokens'])} | {fmt_dur(r['time_s'])} | {n} | {r['n_items']} | {r['concurrency']} | "
                    f"{r['errors']} | {r['truncated']} | {md_cell(r['notes'])} |")
+    cats = leaderboard_categories(rows)
+    if cats:
+        out += ["", "## Score by category", "", "Average over all runs, 0–100. **Bold** = best in the category.", "",
+                "| Rank | Model | Effort | " + " | ".join(cats) + " |", "|---:|---|---|" + "---:|" * len(cats)]
+        best = {c: max(round(r["categories"][c], 1) for r in rows if r["categories"].get(c) is not None) for c in cats}
+        for r in rows:
+            vals = [r["categories"].get(c) for c in cats]
+            out.append(f"| {r['rank']} | {md_cell(r['model'])} | {r['effort']} | " + " | ".join(
+                f"**{fmt_pct(v)}**" if v is not None and round(v, 1) == best[c] else fmt_pct(v) for c, v in zip(cats, vals)) + " |")
     return "\n".join(out) + "\n"
 
 

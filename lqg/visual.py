@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 from xml.sax.saxutils import escape
 
-from lqg.report import COUNT_KEYS, avg, fmt_dur, fmt_int, fmt_pct, leaderboard_warnings, tier_of, total, TIERS
+from lqg.report import COUNT_KEYS, avg, fmt_dur, fmt_int, fmt_pct, leaderboard_categories, leaderboard_warnings, tier_of, total, TIERS
 
 # Default categorical palette (validated order, light surface). Assigned in fixed order.
 SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
@@ -94,7 +94,7 @@ def _tile(x, y, w, label, value, sub, h=104):
            _t(x + 16, y + 26, label, 13, INK2),
            _t(x + 16, y + 66, value, 32, INK, 700)]
     if sub:
-        out.append(_t(x + 16, y + 90, _fit(sub, 11, w - 32), 12, INK2))  # mostly digits and dots: narrower than _tw assumes
+        out.append(_t(x + 16, y + 90, _fit(sub, 11, w - 28), 12, INK2))  # mostly digits and dots: narrower than _tw assumes
     return out
 
 
@@ -258,8 +258,56 @@ def comparison_card_svg(sums):
 
 
 # ------------------------------------------------------------------ leaderboard
+# Heat map bands: (lowest score, fill, text colour, legend). Fixed, so a colour means the same on every card.
+HEAT = [(90, "#0f4a96", SURFACE, "90–100"), (80, "#2370cd", SURFACE, "80–90"), (70, "#519ced", INK, "70–80"),
+        (60, "#84b9f3", INK, "60–70"), (50, "#b6d5f8", INK, "50–60"), (0, "#e6f1fe", INK, "under 50")]
+
+
+def _wrap(s, size, width):
+    """Split into lines that fit; a single word longer than a line is broken, never dropped."""
+    lines, most = [""], max(1, int(width / (size * 0.5)))
+    for w in (w[i:i + most] for w in s.split() for i in range(0, len(w), most)):
+        if lines[-1] and _tw(lines[-1] + " " + w, size) > width:
+            lines.append("")
+        lines[-1] = (lines[-1] + " " + w).strip()
+    return lines
+
+
+def _heatmap(rows, cats, y):
+    """Model × category grid, rows in leaderboard order. Returns (elements, bottom)."""
+    out = [_t(PAD, y, "Score by category (0–100)", 17, INK, 600),
+           _t(PAD, y + 22, "Average of runs · darker = higher", 13, INK2)]
+    x = W - PAD
+    for _, fill, _, lab in HEAT:  # legend, right-aligned: low to high
+        x -= _tw(lab, 12) + 6
+        out.append(_t(x, y + 22, lab, 12, INK2))
+        x -= 20
+        out.append(f'<rect x="{x:.1f}" y="{y + 11:.1f}" width="14" height="14" rx="3" fill="{fill}" stroke="{GRID}"/>')
+        x -= 14
+    x0, gap, cell_h = PAD + 290, 2, 40
+    cw = (W - PAD - x0) / len(cats)
+    heads = [_wrap(c, 12, cw - 10) for c in cats]
+    deep = max(map(len, heads))
+    top = y + 48 + 15 * deep
+    for j, lines in enumerate(heads):
+        for n, line in enumerate(lines):
+            out.append(_t(x0 + (j + 0.5) * cw, top - 10 - 15 * (len(lines) - 1 - n), line, 12, INK2, anchor="middle"))
+    for k, r in enumerate(rows):
+        ry = top + k * cell_h
+        cy = ry + cell_h / 2
+        out.append(_t(PAD, cy + 5, r["rank"], 14, INK, 700))
+        out.append(_t(PAD + 40, cy - 1, _fit(r["model"], 14, 240), 14, INK, 600))
+        out.append(_t(PAD + 40, cy + 14, _fit(r["effort"], 11, 240), 11, INK2))
+        for j, c in enumerate(cats):
+            v = r["categories"].get(c)
+            fill, ink = (TILE, INK2) if v is None else next((f, i) for lo, f, i, _ in HEAT if round(v, 1) >= lo)
+            out.append(f'<rect x="{x0 + j * cw + gap / 2:.1f}" y="{ry + gap / 2:.1f}" width="{cw - gap:.1f}" height="{cell_h - gap}" rx="4" fill="{fill}"/>')
+            out.append(_t(x0 + (j + 0.5) * cw, cy + 5, fmt_pct(v), 14, ink, 600, "middle"))
+    return out, top + cell_h * len(rows)
+
+
 def leaderboard_card_svg(rows):
-    """One row per model configuration: name, score bar with a dot per run, tokens, time."""
+    """One row per model configuration: name, score bar with a dot per run, tokens, time; then a category heat map."""
     body = _header("LLM Quality Grader leaderboard",
                    "Bar = average score (0–100) · dot = each run (tied runs are stacked) · tokens (reasoning included) and time: average per run")
     x0, x1, xs, xtok, xtime = PAD + 410, PAD + 700, PAD + 850, PAD + 980, W - PAD
@@ -267,7 +315,9 @@ def leaderboard_card_svg(rows):
     for x, lab, anchor in ((PAD, "#", "start"), (PAD + 40, "Model", "start"), (xs, "Score", "end"),
                            (xtok, "Output tokens", "end"), (xtime, "Time", "end")):
         body.append(_t(x, y, lab, 13, INK2, anchor=anchor))
-    top, row_h, bar_h = y + 14, 56, 20
+    notes = [_wrap(r["notes"], 12, 350) if r["notes"].strip() else [] for r in rows]
+    # every row is as tall as the longest note needs, so notes show in full and rows stay uniform
+    top, row_h, bar_h = y + 14, 56 + 16 * max(map(len, notes), default=0), 20
     bottom = top + row_h * len(rows)
     body += _axis(x0, x1, top, bottom)
     for k, r in enumerate(rows):
@@ -276,7 +326,8 @@ def leaderboard_card_svg(rows):
         if k:
             body.append(f'<line x1="{PAD}" y1="{ry}" x2="{W - PAD}" y2="{ry}" stroke="{GRID}"/>')
         body.append(_t(PAD, cy + 5, r["rank"], 16, INK, 700))
-        body.append(_t(PAD + 40, cy - 3, _fit(r["model"], 16, 350), 16, INK, 600))
+        ty = cy - 3 - 8 * len(notes[k])
+        body.append(_t(PAD + 40, ty, _fit(r["model"], 16, 350), 16, INK, 600))
         info = [r["effort"], f"{r['n_runs']} run{'s' if r['n_runs'] != 1 else ''}"]
         if r["errors"]:
             info.append(f"{r['errors']} errors")
@@ -284,12 +335,11 @@ def leaderboard_card_svg(rows):
             info.append(f"{r['truncated']} hit limit")
         if len({o["n_items"] for o in rows}) > 1:
             info.append(f"{r['n_items']} items")
-        if r["notes"]:
-            info.append(" ".join(r["notes"].split()))
-        body.append(_t(PAD + 40, cy + 16, _fit(" · ".join(info), 12, 350), 12, INK2))
+        body.append(_t(PAD + 40, ty + 19, _fit(" · ".join(info), 12, 350), 12, INK2))
+        body += [_t(PAD + 40, ty + 35 + 16 * n, line, 12, INK2) for n, line in enumerate(notes[k])]
         body.append(_bar(x0, cy - bar_h / 2, (x1 - x0) * r["score"] / 100, bar_h, SERIES[0]))
         if r["n_runs"] > 1:
-            body += _dots([x0 + (x1 - x0) * v / 100 for v in r["scores"]], cy, row_h - 16, 4)
+            body += _dots([x0 + (x1 - x0) * v / 100 for v in r["scores"]], cy, 40, 4)
             body.append(_t(xs, cy - 1, fmt_pct(r["score"]), 17, INK, 700, "end"))
             body.append(_t(xs, cy + 16, _run_list(r["scores"], 3), 12, INK2, anchor="end"))
         else:
@@ -297,6 +347,11 @@ def leaderboard_card_svg(rows):
         body.append(_t(xtok, cy + 5, fmt_int(r["tokens"]), 15, INK, anchor="end"))
         body.append(_t(xtime, cy + 5, fmt_dur(r["time_s"]), 15, INK, anchor="end"))
     yy = bottom + 42
+    cats = leaderboard_categories(rows)
+    if cats:
+        heat, yy = _heatmap(rows, cats, bottom + 66)
+        body += heat
+        yy += 34
     for w in leaderboard_warnings(rows):
         body.append(_t(PAD, yy, "Note: " + w, 13, INK))
         yy += 20
