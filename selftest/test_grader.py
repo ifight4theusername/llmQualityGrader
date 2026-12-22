@@ -427,5 +427,49 @@ class TestQuestionUpdate(unittest.TestCase):
             self.assertEqual(run.changed_questions(meta, items), [])
 
 
+class TestRunTiming(unittest.TestCase):
+    """A run stopped part-way and resumed keeps the time it had already spent."""
+
+    def test_time_before_a_stop_is_kept(self):
+        import tempfile
+        import time
+        from unittest import mock
+        import run
+        from lqg import claude_code
+        ids = ["A01", "A03", "A04", "A05"]
+        calls = []
+
+        def fake(model, prompt, **k):
+            if prompt == "Reply with OK.":  # the login check before a run
+                return {"answer": "OK", "served_model": model}
+            calls.append(1)
+            if stop_after and len(calls) > stop_after:
+                raise KeyboardInterrupt  # the user pressing Ctrl-C mid-run
+            time.sleep(0.3)
+            iid = next(i for i in ids if run.prompt_text(BY_ID[i]) == prompt)
+            return {"answer": golden_text(BY_ID[iid]), "finish_reason": "stop", "completion_tokens": 5, "elapsed_s": 0.3}
+
+        with tempfile.TemporaryDirectory() as t, mock.patch.object(claude_code, "chat", fake):
+            stop_after = 2
+            a = run.build_parser().parse_args(["run", "--url", "claude-code", "--model", "claude-test", "--effort", "default",
+                                               "--runs", "1", "--only", ",".join(ids), "--concurrency", "1", "--max-tokens", "100",
+                                               "--notes", "", "--ntfy", "none", "--out", t, "--no-grade"])
+            with self.assertRaises(KeyboardInterrupt):
+                run.cmd_run(a)
+            d = os.path.join(t, os.listdir(t)[0])
+            with open(os.path.join(d, "meta.json")) as f:
+                first = json.load(f)["run_timing"][0]
+            self.assertEqual(first["segments"], 1)
+            self.assertGreater(first["wall_clock_s"], 0.5)  # the two answers before the stop
+
+            stop_after, calls[:] = 0, []
+            run.cmd_run(run.build_parser().parse_args(["run", "--resume", d, "--ntfy", "none", "--no-grade"]))
+            with open(os.path.join(d, "meta.json")) as f:
+                total = json.load(f)["run_timing"][0]
+            self.assertEqual(len(calls), 2)  # only the two unanswered questions
+            self.assertEqual(total["segments"], 2)
+            self.assertGreater(total["wall_clock_s"], first["wall_clock_s"] + 0.5)
+
+
 if __name__ == "__main__":
     unittest.main()

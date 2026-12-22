@@ -304,6 +304,16 @@ def run_suite(a):
             continue
         t0 = time.monotonic()
         print(f"── run {run}/{n_runs}: {len(todo)} prompt(s)")
+        # A run's time is saved after every answer, so a run that is stopped and resumed keeps the time
+        # it had already spent. Each sitting counts up to its last successful answer: time spent waiting
+        # on a server that has gone down, or after the last answer before a stop, is left out.
+        timing = None
+        if not getattr(a, "refresh", False):  # re-asked questions replace answers already timed
+            timing = next((t for t in meta["run_timing"] if t["run"] == run), None)
+            if timing is None:
+                timing = {"run": run, "wall_clock_s": 0.0, "segments": 0}
+                meta["run_timing"].append(timing)
+            before, counted = timing["wall_clock_s"], False
         with cf.ThreadPoolExecutor(a.concurrency) as ex:
             futs = [ex.submit(one, run, it) for it in todo]
             for k, fu in enumerate(cf.as_completed(futs), 1):
@@ -313,21 +323,20 @@ def run_suite(a):
                         f.write(json.dumps(privacy.scrub(r, terms), ensure_ascii=False) + "\n")
                     if not r.get("error"):
                         done[(run, r["id"])] = r
+                        if timing is not None:
+                            timing["wall_clock_s"] = before + (time.monotonic() - t0)
+                            if not counted:
+                                timing["segments"] += 1
+                                counted = True
+                    if r.get("served_model") and not meta.get("served_model"):
+                        meta["served_model"], meta["system_fingerprint"] = r.get("served_model"), r.get("system_fingerprint")
+                    write_json(os.path.join(rdir, "meta.json"), meta, terms)
                 st = f"ERROR {r['error']}" if r.get("error") else \
                     f"{r.get('finish_reason')} {r.get('completion_tokens')} tok {r.get('elapsed_s'):.1f}s"
                 why = report.limit_status(r)
                 print(f"   [{k:2}/{len(todo)}] {r['id']} {st}" + (f"  !! {report.LIMIT_TEXT[why]}" if why else ""), flush=True)
-                if r.get("served_model") and not meta.get("served_model"):
-                    meta["served_model"], meta["system_fingerprint"] = r.get("served_model"), r.get("system_fingerprint")
-        wall = time.monotonic() - t0
-        prev = next((t for t in meta["run_timing"] if t["run"] == run), None)
-        if getattr(a, "refresh", False):
-            pass  # re-asked questions replace answers already timed; a run's time stays as measured
-        elif prev:
-            prev["wall_clock_s"] += wall
-            prev["segments"] += 1
-        else:
-            meta["run_timing"].append({"run": run, "wall_clock_s": wall, "segments": 1})
+        if timing is not None and not timing["segments"]:
+            meta["run_timing"].remove(timing)  # no answer at all in this run yet: nothing to time
         write_json(os.path.join(rdir, "meta.json"), meta, terms)
 
     missing = [(r, i["id"]) for r in range(1, n_runs + 1) for i in items if (r, i["id"]) not in done]

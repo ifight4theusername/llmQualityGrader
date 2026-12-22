@@ -51,7 +51,7 @@ python3 run.py run --url llm-box.example.net --port 8000 --effort high --tier al
 - The model is auto-selected if the server serves only one. Otherwise it asks, or use `--model`.
 - Other flags: `--temperature` (default 0), `--seed`, `--extra-body '{"chat_template_kwargs":{...}}'`, `--only A01,C03`, `--api-key`.
 - **API key**: if the server needs one, pass `--api-key`, or set `LQG_API_KEY` or `OPENAI_API_KEY`. When running interactively, a server that answers 401/403 makes the tool ask for the key with hidden input. The key is sent only as a `Bearer` header, is never written to disk, and is scrubbed from outputs if a model ever echoes it.
-- An interrupted run continues with `python3 run.py run --resume results/<dir>`.
+- An interrupted run continues with `python3 run.py run --resume results/<dir>`. A run's time is saved after every answer, so a run's time is the total of its sittings, not just the last one. Each sitting counts up to its last successful answer, so time spent waiting on a server that has gone down is left out, and so is the pause between sittings.
 - After a question is reworded, `python3 run.py refresh results/<dir>` asks just the changed questions again (see [When questions change](#when-questions-change)).
 
 Each result goes to `results/<timestamp>_<model>_<effort>/`:
