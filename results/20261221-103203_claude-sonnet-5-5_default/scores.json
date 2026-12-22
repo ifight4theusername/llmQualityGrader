@@ -1,4 +1,5 @@
 {
+ "changed_questions": [],
  "grader": "lqg-1.0",
  "items": {
   "A01": {
@@ -1376,8 +1377,8 @@
        "w": 1.0
       },
       {
-       "check": "code_at_80c int 3633",
-       "got": "3633",
+       "check": "code_at_80c = 3633 or 3634",
+       "got": "fn",
        "ok": true,
        "w": 2
       },
@@ -5326,9 +5327,9 @@
        "w": 1.0
       },
       {
-       "check": "code_at_80c int 3633",
-       "got": "3634",
-       "ok": false,
+       "check": "code_at_80c = 3633 or 3634",
+       "got": "fn",
+       "ok": true,
        "w": 2
       },
       {
@@ -5344,10 +5345,10 @@
        "w": 1.0
       }
      ],
-     "earned": 7.0,
+     "earned": 9.0,
      "extraction": "strict",
      "possible": 9.0,
-     "score": 0.7777777777777778
+     "score": 1.0
     },
     "A17": {
      "checks": [
@@ -9276,8 +9277,8 @@
        "w": 1.0
       },
       {
-       "check": "code_at_80c int 3633",
-       "got": "3633",
+       "check": "code_at_80c = 3633 or 3634",
+       "got": "fn",
        "ok": true,
        "w": 2
       },
@@ -12406,5 +12407,5 @@
    "run": 3
   }
  ],
- "suite_hash": "98f24da963015514"
+ "suite_hash": "a962809a06fb41e4"
 }

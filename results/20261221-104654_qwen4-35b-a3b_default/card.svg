@@ -6,11 +6,11 @@
 <rect x="48.0" y="130" width="171" height="104" rx="10" fill="#f5f5f5"/>
 <text x="64.0" y="156.0" font-size="13" fill="#666666" font-weight="400" text-anchor="start">Overall (average)</text>
 <text x="64.0" y="196.0" font-size="32" fill="#191919" font-weight="700" text-anchor="start">89.7</text>
-<text x="64.0" y="220.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start">91.4 · 88.1 · 89.6</text>
+<text x="64.0" y="220.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start">91.4 · 88.1 · 89.8</text>
 <rect x="234.66666666666666" y="130" width="171" height="104" rx="10" fill="#f5f5f5"/>
 <text x="250.7" y="156.0" font-size="13" fill="#666666" font-weight="400" text-anchor="start">Core tier (average)</text>
-<text x="250.7" y="196.0" font-size="32" fill="#191919" font-weight="700" text-anchor="start">99.2</text>
-<text x="250.7" y="220.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start">99.9 · 98.0 · 99.6</text>
+<text x="250.7" y="196.0" font-size="32" fill="#191919" font-weight="700" text-anchor="start">99.3</text>
+<text x="250.7" y="220.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start">99.9 · 98.0 · 100.0</text>
 <rect x="421.3333333333333" y="130" width="171" height="104" rx="10" fill="#f5f5f5"/>
 <text x="437.3" y="156.0" font-size="13" fill="#666666" font-weight="400" text-anchor="start">Hard tier (average)</text>
 <text x="437.3" y="196.0" font-size="32" fill="#191919" font-weight="700" text-anchor="start">95.0</text>
@@ -25,8 +25,8 @@
 <text x="810.7" y="220.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start">21m 56s – 22m 43s</text>
 <rect x="981.3333333333333" y="130" width="171" height="104" rx="10" fill="#f5f5f5"/>
 <text x="997.3" y="156.0" font-size="13" fill="#666666" font-weight="400" text-anchor="start">Output tokens (average)</text>
-<text x="997.3" y="196.0" font-size="32" fill="#191919" font-weight="700" text-anchor="start">821,078</text>
-<text x="997.3" y="220.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start">10 hit limit · 161.5 tok…</text>
+<text x="997.3" y="196.0" font-size="32" fill="#191919" font-weight="700" text-anchor="start">819,963</text>
+<text x="997.3" y="220.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start">10 hit limit · 161.7 tok/s</text>
 <text x="48.0" y="288.0" font-size="17" fill="#191919" font-weight="600" text-anchor="start">Score by category (0–100)</text>
 <text x="48.0" y="310.0" font-size="13" fill="#666666" font-weight="400" text-anchor="start">Bar = average of runs · dot = each run (tied runs are stacked)</text>
 <line x1="408.0" y1="326.0" x2="408.0" y2="612.0" stroke="#e6e6e6" stroke-width="1"/>
@@ -49,12 +49,12 @@
 <text x="1028.5" y="357.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start">90.0 · 94.4 · 95.0</text>
 <text x="48.0" y="397.0" font-size="15" fill="#191919" font-weight="400" text-anchor="start">B. Automotive diagnostics</text>
 <text x="394.0" y="397.0" font-size="12" fill="#666666" font-weight="400" text-anchor="end">12 items</text>
-<path d="M408.0,381.0 h528.2 a4,4 0 0 1 4,4 v14.0 a4,4 0 0 1 -4,4 h-528.2 z" fill="#257de0"/>
+<path d="M408.0,381.0 h531.2 a4,4 0 0 1 4,4 v14.0 a4,4 0 0 1 -4,4 h-531.2 z" fill="#257de0"/>
 <circle cx="916.3" cy="392.0" r="5.0" fill="#191919" stroke="#ffffff" stroke-width="2.0"/>
-<circle cx="941.7" cy="392.0" r="5.0" fill="#191919" stroke="#ffffff" stroke-width="2.0"/>
+<circle cx="950.9" cy="392.0" r="5.0" fill="#191919" stroke="#ffffff" stroke-width="2.0"/>
 <circle cx="962.5" cy="392.0" r="5.0" fill="#191919" stroke="#ffffff" stroke-width="2.0"/>
-<text x="974.5" y="397.0" font-size="15" fill="#191919" font-weight="600" text-anchor="start">96.0</text>
-<text x="1028.5" y="397.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start">91.7 · 100.0 · 96.2</text>
+<text x="974.5" y="397.0" font-size="15" fill="#191919" font-weight="600" text-anchor="start">96.5</text>
+<text x="1028.5" y="397.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start">91.7 · 100.0 · 97.9</text>
 <text x="48.0" y="437.0" font-size="15" fill="#191919" font-weight="400" text-anchor="start">C. Software: write code</text>
 <text x="394.0" y="437.0" font-size="12" fill="#666666" font-weight="400" text-anchor="end">20 items</text>
 <path d="M408.0,421.0 h455.9 a4,4 0 0 1 4,4 v14.0 a4,4 0 0 1 -4,4 h-455.9 z" fill="#257de0"/>
@@ -109,5 +109,5 @@
 <text x="600.0" y="736.0" font-size="13" fill="#191919" font-weight="600" text-anchor="start">0.33</text>
 <text x="644.0" y="736.0" font-size="13" fill="#666666" font-weight="400" text-anchor="start">C19 Aligned memory pool with resize (C++) · ultra</text>
 <line x1="48" y1="772" x2="1152" y2="772" stroke="#e6e6e6"/>
-<text x="48.0" y="794.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start">LLM Quality Grader · deterministic grading, no LLM judge · grader lqg-1.0 · suite 98f24da963015514 · temperature 0.0</text>
+<text x="48.0" y="794.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start">LLM Quality Grader · deterministic grading, no LLM judge · grader lqg-1.0 · suite a962809a06fb41e4 · temperature 0.0</text>
 </svg>

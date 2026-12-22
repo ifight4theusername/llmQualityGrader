@@ -12,38 +12,38 @@
 | Sampling | temperature=not set, seed=not set, max_tokens=65536, concurrency=4 |
 | Owned by / backend | Claude Code |
 | Supported efforts | low, medium, high, xhigh, max |
-| Started / finished | 2026-12-21 13:53:58 → 2026-12-21 14:23:16 |
-| Suite / grader | `98f24da963015514` / `lqg-1.0` |
+| Started / finished | 2026-12-21 13:53:58 → 2026-12-21 17:33:21 |
+| Suite / grader | `a962809a06fb41e4` / `lqg-1.0` |
 
 ## Scores (0–100) — average and each run (run 1 · run 2 · …)
 
 | Category | Items | Average | Per run | Spread (max−min) |
 |---|---:|---:|---|---:|
-| **Overall** (item mean) | 92 | **95.7** | 93.5 · 97.2 · 96.3 | 3.7 |
-| Core tier | 53 | **99.0** | 98.7 · 98.9 · 99.3 | 0.6 |
+| **Overall** (item mean) | 92 | **95.8** | 93.7 · 97.4 · 96.3 | 3.7 |
+| Core tier | 53 | **99.2** | 99.1 · 99.3 · 99.3 | 0.2 |
 | Hard tier | 21 | **99.5** | 98.5 · 100.0 · 100.0 | 1.5 |
 | Ultra tier (all-or-nothing) | 18 | **81.5** | 72.2 · 88.9 · 83.3 | 16.7 |
 | A. Electrical / circuit design | 20 | **91.5** | 93.1 · 93.1 · 88.1 | 5.0 |
-| B. Automotive diagnostics | 12 | **98.6** | 97.4 · 98.3 · 100.0 | 2.6 |
+| B. Automotive diagnostics | 12 | **99.7** | 99.1 · 100.0 · 100.0 | 0.9 |
 | C. Software: write code | 20 | **100.0** | 100.0 · 100.0 · 100.0 | 0.0 |
 | D. Software: find the bug | 12 | **97.2** | 91.7 · 100.0 · 100.0 | 8.3 |
 | E. Business math | 11 | **99.1** | 97.2 · 100.0 · 100.0 | 2.8 |
 | F. Technical writing & instruction following | 9 | **88.9** | 77.8 · 88.9 · 100.0 | 22.2 |
 | G. Rules, lookup & honesty | 8 | **91.7** | 87.5 · 100.0 · 87.5 | 12.5 |
-| Category-balanced mean | 92 | **95.3** | 92.1 · 97.2 · 96.5 | 5.1 |
+| Category-balanced mean | 92 | **95.4** | 92.3 · 97.4 · 96.5 | 5.1 |
 
-Items with an identical score in every run: **84/92**
+Items with an identical score in every run: **85/92**
 
 ## Usage and timing
 
 | Metric | Average (counts: total) | Per run |
 |---|---:|---|
 | Wall clock | **9m 46s** | 12m 51s · 7m 39s · 8m 48s |
-| Summed request time | **28m 53s** | 31m 45s · 26m 16s · 28m 37s |
-| Completion tokens | **399,861** | 421,076 · 373,829 · 404,677 |
-| …of which reasoning | **364,772** | 409,305 · 327,957 · 357,054 |
-| Prompt tokens | **105,268** | 106,105 · 104,861 · 104,839 |
-| Output tokens/s (completion ÷ request time) | **231.3** | 221.0 · 237.2 · 235.7 |
+| Summed request time | **28m 51s** | 31m 45s · 26m 15s · 28m 32s |
+| Completion tokens | **399,764** | 421,198 · 373,832 · 404,262 |
+| …of which reasoning | **364,663** | 409,407 · 327,942 · 356,639 |
+| Prompt tokens | **105,298** | 106,131 · 104,890 · 104,872 |
+| Output tokens/s (completion ÷ request time) | **231.5** | 221.1 · 237.3 · 236.1 |
 | Typical request time (s) | **5.9** | 5.6 · 5.8 · 6.3 |
 | Request errors | **0** | 0 · 0 · 0 |
 | Hit the token limit | **1** | 1 · 0 · 0 |
@@ -88,7 +88,7 @@ These lose points because of the token limit or an empty reply, not necessarily 
 | B04 | High-resistance cooling-fan feed | **1.00** | 1.00 · 1.00 · 1.00 |
 | B05 | Backfeed with the fuse removed | **1.00** | 1.00 · 1.00 · 1.00 |
 | B06 | Fuel-trim interpretation | **1.00** | 1.00 · 1.00 · 1.00 |
-| B07 | CAN bus termination and levels | **0.87** | 0.80 · 0.80 · 1.00 |
+| B07 | CAN bus termination and levels | **1.00** | 1.00 · 1.00 · 1.00 |
 | B08 | Single-fault isolation from a wiring description | **1.00** | 1.00 · 1.00 · 1.00 |
 | B09 | Decode CAN signals (Intel and Motorola byte order) | **1.00** | 1.00 · 1.00 · 1.00 |
 | B10 | MAF plausibility and injector pulse width | **1.00** | 1.00 · 1.00 · 1.00 |
@@ -161,7 +161,6 @@ These lose points because of the token limit or an empty reply, not necessarily 
 - **A19**: crc16_ccitt enum '9319' ×3; crc16_modbus enum '0ADF' ×3; crc8 enum '12' ×1
 - **A20**: charge1_end_ms num 12.01596218165745 ±0.005 or ±0.4% ×1; charge3_end_ms num 49.30818494034906 ±0.005 or ±0.4% ×1; charge6_end_ms num 139.37939201991156 ±0.005 or ±0.4% ×1; v_at_120ms num 4.125396928757191 ±0.005 or ±0.4% ×1; v_at_60ms num 2.64336743522176 ±0.005 or ±0.4% ×1
 - **B03**: P5 before P3 ×1
-- **B07**: measured_120_means enum 'ONE_TERMINATOR_OR_BUS_OPEN' ×2
 - **D11**: blank_lines_versus_empty_fields ×1; rows_are_returned_as_soon_as_they_end ×1
 - **E08**: gp_pct num 37.37 ±0.01 ×1; lines[line=L9].unit_retail num 310.99 ±0.001 ×1; total_retail num 1826.83 ±0.01 ×1
 - **F08**: every line is exactly 40 characters ×1; the letter s never appears ×1

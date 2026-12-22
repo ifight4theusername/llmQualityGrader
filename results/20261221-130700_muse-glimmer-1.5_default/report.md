@@ -18,8 +18,8 @@
 | VRAM per card | 29.2 GiB × 1 card(s) |
 | System fingerprint | `radiance-2.11.0` |
 | Notes | keptn ktq v1 m500 tp1 image |
-| Started / finished | 2026-12-21 13:07:00 → 2026-12-21 14:33:59 |
-| Suite / grader | `98f24da963015514` / `lqg-1.0` |
+| Started / finished | 2026-12-21 13:07:00 → 2026-12-22 08:22:21 |
+| Suite / grader | `a962809a06fb41e4` / `lqg-1.0` |
 
 ## Scores (0–100) — average and each run (run 1 · run 2 · …)
 
@@ -45,11 +45,11 @@ Items with an identical score in every run: **84/92**
 | Metric | Average (counts: total) | Per run |
 |---|---:|---|
 | Wall clock | **29m 00s** | 29m 16s · 29m 04s · 28m 40s |
-| Summed request time | **3h 38m 54s** | 3h 43m 23s · 3h 36m 10s · 3h 37m 10s |
-| Completion tokens | **484,016** | 489,698 · 488,065 · 474,284 |
-| …of which reasoning | **459,388** | 466,406 · 462,938 · 448,821 |
-| Prompt tokens | **47,741** | 47,741 · 47,741 · 47,741 |
-| Output tokens/s (completion ÷ request time) | **36.9** | 36.5 · 37.6 · 36.4 |
+| Summed request time | **3h 38m 22s** | 3h 42m 52s · 3h 35m 33s · 3h 36m 40s |
+| Completion tokens | **483,880** | 489,577 · 487,842 · 474,221 |
+| …of which reasoning | **459,253** | 466,285 · 462,715 · 448,758 |
+| Prompt tokens | **47,762** | 47,762 · 47,762 · 47,762 |
+| Output tokens/s (completion ÷ request time) | **36.9** | 36.6 · 37.7 · 36.5 |
 | Typical request time (s) | **69.4** | 72.2 · 66.7 · 69.1 |
 | Request errors | **0** | 0 · 0 · 0 |
 | Hit the token limit | **25** | 9 · 10 · 6 |

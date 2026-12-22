@@ -21,7 +21,7 @@ Reports give overall, per-tier and per-category scores.
 
 The full prompt text and every check: [`PROMPTS.md`](PROMPTS.md) (regenerate with `python3 run.py prompts`).
 
-![Example comparison: qwen4-35b-a3b with and without reasoning, and Claude Sonnet 5.5](comparisons/qwen4_vs_sonnet.png)
+![Leaderboard: every model tested so far, with scores by category](comparisons/leaderboard.png)
 
 ## Running it
 

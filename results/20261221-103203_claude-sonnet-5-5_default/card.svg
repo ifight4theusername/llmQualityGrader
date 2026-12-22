@@ -4,16 +4,16 @@
 <text x="48.0" y="86.0" font-size="15" fill="#666666" font-weight="400" text-anchor="start">Reasoning effort: server default · 3 runs · 92 items · 2026-12-21</text>
 <rect x="48.0" y="112" width="171" height="104" rx="10" fill="#f5f5f5"/>
 <text x="64.0" y="138.0" font-size="13" fill="#666666" font-weight="400" text-anchor="start">Overall (average)</text>
-<text x="64.0" y="178.0" font-size="32" fill="#191919" font-weight="700" text-anchor="start">96.2</text>
-<text x="64.0" y="202.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start">96.6 · 95.2 · 96.7</text>
+<text x="64.0" y="178.0" font-size="32" fill="#191919" font-weight="700" text-anchor="start">96.3</text>
+<text x="64.0" y="202.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start">96.6 · 95.5 · 96.7</text>
 <rect x="234.66666666666666" y="112" width="171" height="104" rx="10" fill="#f5f5f5"/>
 <text x="250.7" y="138.0" font-size="13" fill="#666666" font-weight="400" text-anchor="start">Core tier (average)</text>
 <text x="250.7" y="178.0" font-size="32" fill="#191919" font-weight="700" text-anchor="start">100.0</text>
 <text x="250.7" y="202.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start">100.0 · 100.0 · 100.0</text>
 <rect x="421.3333333333333" y="112" width="171" height="104" rx="10" fill="#f5f5f5"/>
 <text x="437.3" y="138.0" font-size="13" fill="#666666" font-weight="400" text-anchor="start">Hard tier (average)</text>
-<text x="437.3" y="178.0" font-size="32" fill="#191919" font-weight="700" text-anchor="start">99.2</text>
-<text x="437.3" y="202.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start">99.3 · 98.2 · 100.0</text>
+<text x="437.3" y="178.0" font-size="32" fill="#191919" font-weight="700" text-anchor="start">99.5</text>
+<text x="437.3" y="202.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start">99.3 · 99.3 · 100.0</text>
 <rect x="608.0" y="112" width="171" height="104" rx="10" fill="#f5f5f5"/>
 <text x="624.0" y="138.0" font-size="13" fill="#666666" font-weight="400" text-anchor="start">Ultra tier (average)</text>
 <text x="624.0" y="178.0" font-size="32" fill="#191919" font-weight="700" text-anchor="start">81.5</text>
@@ -25,7 +25,7 @@
 <rect x="981.3333333333333" y="112" width="171" height="104" rx="10" fill="#f5f5f5"/>
 <text x="997.3" y="138.0" font-size="13" fill="#666666" font-weight="400" text-anchor="start">Output tokens (average)</text>
 <text x="997.3" y="178.0" font-size="32" fill="#191919" font-weight="700" text-anchor="start">116,582</text>
-<text x="997.3" y="202.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start">0 hit limit · 133.0 tok/s</text>
+<text x="997.3" y="202.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start">0 hit limit · 133.1 tok/s</text>
 <text x="48.0" y="270.0" font-size="17" fill="#191919" font-weight="600" text-anchor="start">Score by category (0–100)</text>
 <text x="48.0" y="292.0" font-size="13" fill="#666666" font-weight="400" text-anchor="start">Bar = average of runs · dot = each run (tied runs are stacked)</text>
 <line x1="408.0" y1="308.0" x2="408.0" y2="594.0" stroke="#e6e6e6" stroke-width="1"/>
@@ -40,12 +40,12 @@
 <text x="949.5" y="612.0" font-size="12" fill="#666666" font-weight="400" text-anchor="middle">100</text>
 <text x="48.0" y="339.0" font-size="15" fill="#191919" font-weight="400" text-anchor="start">A. Electrical / circuit design</text>
 <text x="394.0" y="339.0" font-size="12" fill="#666666" font-weight="400" text-anchor="end">20 items</text>
-<path d="M408.0,323.0 h499.4 a4,4 0 0 1 4,4 v14.0 a4,4 0 0 1 -4,4 h-499.4 z" fill="#257de0"/>
+<path d="M408.0,323.0 h501.4 a4,4 0 0 1 4,4 v14.0 a4,4 0 0 1 -4,4 h-501.4 z" fill="#257de0"/>
 <circle cx="895.4" cy="334.0" r="5.0" fill="#191919" stroke="#ffffff" stroke-width="2.0"/>
-<circle cx="916.4" cy="329.0" r="5.0" fill="#191919" stroke="#ffffff" stroke-width="2.0"/>
+<circle cx="922.4" cy="329.0" r="5.0" fill="#191919" stroke="#ffffff" stroke-width="2.0"/>
 <circle cx="922.4" cy="339.0" r="5.0" fill="#191919" stroke="#ffffff" stroke-width="2.0"/>
-<text x="961.5" y="339.0" font-size="15" fill="#191919" font-weight="600" text-anchor="start">93.0</text>
-<text x="1015.5" y="339.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start">95.0 · 93.9 · 90.0</text>
+<text x="961.5" y="339.0" font-size="15" fill="#191919" font-weight="600" text-anchor="start">93.3</text>
+<text x="1015.5" y="339.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start">95.0 · 95.0 · 90.0</text>
 <text x="48.0" y="379.0" font-size="15" fill="#191919" font-weight="400" text-anchor="start">B. Automotive diagnostics</text>
 <text x="394.0" y="379.0" font-size="12" fill="#666666" font-weight="400" text-anchor="end">12 items</text>
 <path d="M408.0,363.0 h522.5 a4,4 0 0 1 4,4 v14.0 a4,4 0 0 1 -4,4 h-522.5 z" fill="#257de0"/>
@@ -108,5 +108,5 @@
 <text x="600.0" y="718.0" font-size="13" fill="#191919" font-weight="600" text-anchor="start">0.67</text>
 <text x="644.0" y="718.0" font-size="13" fill="#666666" font-weight="400" text-anchor="start">F08 Character-exact acrostic instructions · ultra</text>
 <line x1="48" y1="754" x2="1152" y2="754" stroke="#e6e6e6"/>
-<text x="48.0" y="776.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start">LLM Quality Grader · deterministic grading, no LLM judge · grader lqg-1.0 · suite 98f24da963015514 · via Claude Code</text>
+<text x="48.0" y="776.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start">LLM Quality Grader · deterministic grading, no LLM judge · grader lqg-1.0 · suite a962809a06fb41e4 · via Claude Code</text>
 </svg>

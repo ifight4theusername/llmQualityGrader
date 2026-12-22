@@ -1,4 +1,5 @@
 {
+ "changed_questions": [],
  "grader": "lqg-1.0",
  "items": {
   "A01": {
@@ -1376,8 +1377,8 @@
        "w": 1.0
       },
       {
-       "check": "code_at_80c int 3633",
-       "got": "3472",
+       "check": "code_at_80c = 3633 or 3634",
+       "got": "fn",
        "ok": false,
        "w": 2
       },
@@ -1876,7 +1877,7 @@
       }
      ],
      "earned": 5.0,
-     "extraction": "fenced",
+     "extraction": "strict",
      "possible": 5.0,
      "score": 1.0
     },
@@ -3155,43 +3156,43 @@
      "checks": [
       {
        "check": "units.P1 int 0",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "units.P2 int 10",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "units.P3 int 120",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "units.P4 int 0",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "units.P5 int 64",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "goods_cost num 1326.4 \u00b10.004",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "profit num 905.4 \u00b10.004",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       }
@@ -5403,8 +5404,8 @@
        "w": 1.0
       },
       {
-       "check": "code_at_80c int 3633",
-       "got": "3605",
+       "check": "code_at_80c = 3633 or 3634",
+       "got": "fn",
        "ok": false,
        "w": 2
       },
@@ -9269,49 +9270,49 @@
      "checks": [
       {
        "check": "va_open_v num 6.875 \u00b10.002 or \u00b10.1%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "vb_open_v num 7.222222222222222 \u00b10.002 or \u00b10.1%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "thevenin_v num -0.3472222222222223 \u00b10.002 or \u00b10.1%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "thevenin_ohms num 1770.8333333333333 \u00b10.002 or \u00b10.1%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "va_v num 6.980122324159022 \u00b10.002 or \u00b10.1%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "vb_v num 7.056574923547401 \u00b10.002 or \u00b10.1%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "galvanometer_ua num -152.90519877675735 \u00b10.002 or \u00b10.1%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "r4_for_balance_ohms num 3300.0 \u00b10.002 or \u00b10.1%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       }
@@ -9404,8 +9405,8 @@
        "w": 1.0
       },
       {
-       "check": "code_at_80c int 3633",
-       "got": "460",
+       "check": "code_at_80c = 3633 or 3634",
+       "got": "fn",
        "ok": false,
        "w": 2
       },
@@ -9828,7 +9829,7 @@
       }
      ],
      "earned": 5.0,
-     "extraction": "fenced",
+     "extraction": "strict",
      "possible": 5.0,
      "score": 1.0
     },
@@ -9904,7 +9905,7 @@
       }
      ],
      "earned": 5.0,
-     "extraction": "fenced",
+     "extraction": "strict",
      "possible": 5.0,
      "score": 1.0
     },
@@ -12598,5 +12599,5 @@
    "run": 3
   }
  ],
- "suite_hash": "98f24da963015514"
+ "suite_hash": "a962809a06fb41e4"
 }

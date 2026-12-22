@@ -1,4 +1,5 @@
 {
+ "changed_questions": [],
  "grader": "lqg-1.0",
  "items": {
   "A01": {
@@ -1376,8 +1377,8 @@
        "w": 1.0
       },
       {
-       "check": "code_at_80c int 3633",
-       "got": "3633",
+       "check": "code_at_80c = 3633 or 3634",
+       "got": "fn",
        "ok": true,
        "w": 2
       },
@@ -1537,31 +1538,31 @@
      "checks": [
       {
        "check": "charge1_end_ms num 12.01596218165745 \u00b10.005 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "charge3_end_ms num 49.30818494034906 \u00b10.005 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "v_at_60ms num 2.64336743522176 \u00b10.005 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "charge6_end_ms num 139.37939201991156 \u00b10.005 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "v_at_120ms num 4.125396928757191 \u00b10.005 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       }
@@ -2067,37 +2068,37 @@
      "checks": [
       {
        "check": "faults[component=G2].fault enum 'HIGH_RESISTANCE'",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "faults[component=L1].fault enum 'SHORTED_TURNS'",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "faults[component=W2].fault enum 'HIGH_RESISTANCE'",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "faults len 3",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "l1_current_a num 3.9978338987431328 \u00b10.03 or \u00b11%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "g2_power_w num 9.268290658290734 \u00b10.05 or \u00b11.5%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       }
@@ -3662,49 +3663,49 @@
      "checks": [
       {
        "check": "exactly 5 lines",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "first letters spell BRAKE",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "every line is exactly 40 characters",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "every line has exactly 7 words",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "only letters, single spaces and a final period",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "the letter s never appears",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "no word is used twice",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "contains caliper, rotor and fluid",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       }
@@ -5335,8 +5336,8 @@
        "w": 1.0
       },
       {
-       "check": "code_at_80c int 3633",
-       "got": "3633",
+       "check": "code_at_80c = 3633 or 3634",
+       "got": "fn",
        "ok": true,
        "w": 2
       },
@@ -5469,19 +5470,19 @@
      "checks": [
       {
        "check": "crc8 enum '12'",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "crc16_ccitt enum '9319'",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "crc16_modbus enum '0ADF'",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       }
@@ -7635,49 +7636,49 @@
      "checks": [
       {
        "check": "exactly 5 lines",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "first letters spell BRAKE",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "every line is exactly 40 characters",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "every line has exactly 7 words",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "only letters, single spaces and a final period",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "the letter s never appears",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "no word is used twice",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "contains caliper, rotor and fluid",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       }
@@ -7692,13 +7693,13 @@
      "checks": [
       {
        "check": "schedule is valid and has the minimum finish time",
-       "got": "fn",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 3
       },
       {
        "check": "reported makespan is right",
-       "got": "fn",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       }
@@ -9308,8 +9309,8 @@
        "w": 1.0
       },
       {
-       "check": "code_at_80c int 3633",
-       "got": "3633",
+       "check": "code_at_80c = 3633 or 3634",
+       "got": "fn",
        "ok": true,
        "w": 2
       },
@@ -9720,8 +9721,8 @@
       },
       {
        "check": "next_step enum 'PULL_OTHER_FUSES_ONE_AT_A_TIME'",
-       "got": "'IGNORE_READING'",
-       "ok": false,
+       "got": "'PULL_OTHER_FUSES_ONE_AT_A_TIME'",
+       "ok": true,
        "w": 1.0
       },
       {
@@ -9731,10 +9732,10 @@
        "w": 1.0
       }
      ],
-     "earned": 4.0,
+     "earned": 5.0,
      "extraction": "strict",
      "possible": 5.0,
-     "score": 0.8
+     "score": 1.0
     },
     "B06": {
      "checks": [
@@ -11606,49 +11607,49 @@
      "checks": [
       {
        "check": "exactly 5 lines",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "first letters spell BRAKE",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "every line is exactly 40 characters",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "every line has exactly 7 words",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "only letters, single spaces and a final period",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "the letter s never appears",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "no word is used twice",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "contains caliper, rotor and fluid",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       }
@@ -12459,5 +12460,5 @@
    "run": 3
   }
  ],
- "suite_hash": "98f24da963015514"
+ "suite_hash": "a962809a06fb41e4"
 }

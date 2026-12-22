@@ -18,39 +18,39 @@
 | VRAM per card | 29.8 GiB × 1 card(s) |
 | System fingerprint | `radiance-2.6.0` |
 | Notes | davetha IQ4R radiance image on Brilliance 0.4.1 |
-| Started / finished | 2026-12-21 10:46:54 → 2026-12-21 11:53:40 |
-| Suite / grader | `98f24da963015514` / `lqg-1.0` |
+| Started / finished | 2026-12-21 10:46:54 → 2026-12-22 08:18:45 |
+| Suite / grader | `a962809a06fb41e4` / `lqg-1.0` |
 
 ## Scores (0–100) — average and each run (run 1 · run 2 · …)
 
 | Category | Items | Average | Per run | Spread (max−min) |
 |---|---:|---:|---|---:|
-| **Overall** (item mean) | 92 | **89.7** | 91.4 · 88.1 · 89.6 | 3.3 |
-| Core tier | 53 | **99.2** | 99.9 · 98.0 · 99.6 | 1.9 |
+| **Overall** (item mean) | 92 | **89.7** | 91.4 · 88.1 · 89.8 | 3.3 |
+| Core tier | 53 | **99.3** | 99.9 · 98.0 · 100.0 | 2.0 |
 | Hard tier | 21 | **95.0** | 95.9 · 95.8 · 93.4 | 2.5 |
 | Ultra tier (all-or-nothing) | 18 | **55.6** | 61.1 · 50.0 · 55.6 | 11.1 |
 | A. Electrical / circuit design | 20 | **93.1** | 90.0 · 94.4 · 95.0 | 5.0 |
-| B. Automotive diagnostics | 12 | **96.0** | 91.7 · 100.0 · 96.2 | 8.3 |
+| B. Automotive diagnostics | 12 | **96.5** | 91.7 · 100.0 · 97.9 | 8.3 |
 | C. Software: write code | 20 | **82.9** | 89.2 · 79.6 · 80.0 | 9.5 |
 | D. Software: find the bug | 12 | **86.9** | 96.3 · 79.6 · 84.7 | 16.7 |
 | E. Business math | 11 | **98.0** | 100.0 · 97.0 · 97.2 | 3.0 |
 | F. Technical writing & instruction following | 9 | **84.6** | 87.2 · 77.8 · 88.9 | 11.1 |
 | G. Rules, lookup & honesty | 8 | **86.8** | 85.3 · 87.5 · 87.5 | 2.2 |
-| Category-balanced mean | 92 | **89.8** | 91.4 · 88.0 · 89.9 | 3.4 |
+| Category-balanced mean | 92 | **89.8** | 91.4 · 88.0 · 90.2 | 3.4 |
 
-Items with an identical score in every run: **72/92**
+Items with an identical score in every run: **73/92**
 
 ## Usage and timing
 
 | Metric | Average (counts: total) | Per run |
 |---|---:|---|
 | Wall clock | **22m 15s** | 22m 06s · 22m 43s · 21m 56s |
-| Summed request time | **1h 24m 42s** | 1h 24m 12s · 1h 25m 47s · 1h 24m 07s |
-| Completion tokens | **821,078** | 831,907 · 844,068 · 787,260 |
-| …of which reasoning | **777,060** | 789,000 · 799,553 · 742,628 |
-| Prompt tokens | **38,539** | 38,539 · 38,539 · 38,539 |
-| Output tokens/s (completion ÷ request time) | **161.5** | 164.7 · 164.0 · 156.0 |
-| Typical request time (s) | **10.5** | 11.1 · 9.6 · 10.8 |
+| Summed request time | **1h 24m 29s** | 1h 24m 13s · 1h 25m 46s · 1h 23m 27s |
+| Completion tokens | **819,963** | 832,160 · 844,099 · 783,629 |
+| …of which reasoning | **775,943** | 789,253 · 799,584 · 738,991 |
+| Prompt tokens | **38,563** | 38,563 · 38,563 · 38,563 |
+| Output tokens/s (completion ÷ request time) | **161.7** | 164.7 · 164.0 · 156.5 |
+| Typical request time (s) | **10.4** | 11.1 · 9.6 · 10.6 |
 | Request errors | **0** | 0 · 0 · 0 |
 | Hit the token limit | **10** | 4 · 4 · 2 |
 | …of which gave no answer (all reasoning) | **9** | 4 · 3 · 2 |
@@ -101,7 +101,7 @@ These lose points because of the token limit or an empty reply, not necessarily 
 | B02 | Shared 5 V reference pulled down | **1.00** | 1.00 · 1.00 · 1.00 |
 | B03 | Parasitic-draw procedure ordering | **1.00** | 1.00 · 1.00 · 1.00 |
 | B04 | High-resistance cooling-fan feed | **1.00** | 1.00 · 1.00 · 1.00 |
-| B05 | Backfeed with the fuse removed | **0.93** | 1.00 · 1.00 · 0.80 |
+| B05 | Backfeed with the fuse removed | **1.00** | 1.00 · 1.00 · 1.00 |
 | B06 | Fuel-trim interpretation | **1.00** | 1.00 · 1.00 · 1.00 |
 | B07 | CAN bus termination and levels | **1.00** | 1.00 · 1.00 · 1.00 |
 | B08 | Single-fault isolation from a wiring description | **1.00** | 1.00 · 1.00 · 1.00 |
@@ -175,7 +175,6 @@ These lose points because of the token limit or an empty reply, not necessarily 
 - **A16**: r_ntc_ohms num 5082.8729281767955 ±1.0 or ±0.1% ×1
 - **A19**: crc16_ccitt enum '9319' ×2; crc16_modbus enum '0ADF' ×2; crc8 enum '12' ×1
 - **A20**: charge1_end_ms num 12.01596218165745 ±0.005 or ±0.4% ×1; charge3_end_ms num 49.30818494034906 ±0.005 or ±0.4% ×1; charge6_end_ms num 139.37939201991156 ±0.005 or ±0.4% ×1; v_at_120ms num 4.125396928757191 ±0.005 or ±0.4% ×1; v_at_60ms num 2.64336743522176 ±0.005 or ±0.4% ×1
-- **B05**: next_step enum 'PULL_OTHER_FUSES_ONE_AT_A_TIME' ×1
 - **B09**: gear num 14 ±0.01 or ±0.1% ×1
 - **B12**: faults len 3 ×1; faults[component=G2].fault enum 'HIGH_RESISTANCE' ×1; faults[component=L1].fault enum 'SHORTED_TURNS' ×1; faults[component=W2].fault enum 'HIGH_RESISTANCE' ×1; g2_power_w num 9.268290658290734 ±0.05 or ±1.5% ×1; l1_current_a num 3.9978338987431328 ±0.03 or ±1% ×1
 - **C09**: [compile] ×1

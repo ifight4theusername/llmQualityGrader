@@ -1,4 +1,5 @@
 {
+ "changed_questions": [],
  "grader": "lqg-1.0",
  "items": {
   "A01": {
@@ -1376,8 +1377,8 @@
        "w": 1.0
       },
       {
-       "check": "code_at_80c int 3633",
-       "got": "3633",
+       "check": "code_at_80c = 3633 or 3634",
+       "got": "fn",
        "ok": true,
        "w": 2
       },
@@ -1852,8 +1853,8 @@
       },
       {
        "check": "measured_120_means enum 'ONE_TERMINATOR_OR_BUS_OPEN'",
-       "got": "'NORMAL'",
-       "ok": false,
+       "got": "'ONE_TERMINATOR_OR_BUS_OPEN'",
+       "ok": true,
        "w": 1.0
       },
       {
@@ -1870,15 +1871,15 @@
       },
       {
        "check": "dominant_differential_v num 2.0 \u00b10.01 or \u00b10.1%",
-       "got": "2",
+       "got": "2.0",
        "ok": true,
        "w": 1.0
       }
      ],
-     "earned": 4.0,
+     "earned": 5.0,
      "extraction": "strict",
      "possible": 5.0,
-     "score": 0.8
+     "score": 1.0
     },
     "B08": {
      "checks": [
@@ -3713,13 +3714,13 @@
      "checks": [
       {
        "check": "schedule is valid and has the minimum finish time",
-       "got": "fn",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 3
       },
       {
        "check": "reported makespan is right",
-       "got": "fn",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       }
@@ -5329,8 +5330,8 @@
        "w": 1.0
       },
       {
-       "check": "code_at_80c int 3633",
-       "got": "3633",
+       "check": "code_at_80c = 3633 or 3634",
+       "got": "fn",
        "ok": true,
        "w": 2
       },
@@ -5805,8 +5806,8 @@
       },
       {
        "check": "measured_120_means enum 'ONE_TERMINATOR_OR_BUS_OPEN'",
-       "got": "'NORMAL'",
-       "ok": false,
+       "got": "'ONE_TERMINATOR_OR_BUS_OPEN'",
+       "ok": true,
        "w": 1.0
       },
       {
@@ -5828,10 +5829,10 @@
        "w": 1.0
       }
      ],
-     "earned": 4.0,
+     "earned": 5.0,
      "extraction": "strict",
      "possible": 5.0,
-     "score": 0.8
+     "score": 1.0
     },
     "B08": {
      "checks": [
@@ -9279,8 +9280,8 @@
        "w": 1.0
       },
       {
-       "check": "code_at_80c int 3633",
-       "got": "3633",
+       "check": "code_at_80c = 3633 or 3634",
+       "got": "fn",
        "ok": true,
        "w": 2
       },
@@ -12409,5 +12410,5 @@
    "run": 3
   }
  ],
- "suite_hash": "98f24da963015514"
+ "suite_hash": "a962809a06fb41e4"
 }

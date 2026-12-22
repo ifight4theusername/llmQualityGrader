@@ -1,13 +1,13 @@
 {
  "meta": {
-  "collected_suite_hash": "98f24da963015514",
+  "collected_suite_hash": "a962809a06fb41e4",
   "label": "20261221-102043_qwen4-35b-a3b_none",
   "model": "qwen4-35b-a3b",
   "effort": "none",
   "n_runs": 3,
   "started": "2026-12-21 10:20:43",
-  "finished": "2026-12-21 10:30:08",
-  "suite_hash": "98f24da963015514",
+  "finished": "2026-12-22 08:18:25",
+  "suite_hash": "a962809a06fb41e4",
   "grader": "lqg-1.0",
   "settings": {
    "max_tokens": 65536,
@@ -754,12 +754,12 @@
     "G07": 0.0,
     "G08": 0.0
    },
-   "prompt_tokens": 38631,
-   "completion_tokens": 162868,
+   "prompt_tokens": 38655,
+   "completion_tokens": 162863,
    "reasoning_tokens": null,
-   "request_time_s": 740.5260000000001,
+   "request_time_s": 741.769,
    "wall_clock_s": 267.51684312999714,
-   "tok_per_s": 219.93555931864645,
+   "tok_per_s": 219.56026741478817,
    "errors": 0,
    "truncated": 1,
    "no_answer": 0,
@@ -878,12 +878,12 @@
     "G07": 0.0,
     "G08": 0.0
    },
-   "prompt_tokens": 38631,
+   "prompt_tokens": 38655,
    "completion_tokens": 107788,
    "reasoning_tokens": null,
-   "request_time_s": 548.1240000000001,
+   "request_time_s": 547.8800000000001,
    "wall_clock_s": 205.75461146299494,
-   "tok_per_s": 196.64893345301422,
+   "tok_per_s": 196.7365116448857,
    "errors": 0,
    "truncated": 0,
    "no_answer": 0,
@@ -1002,12 +1002,12 @@
     "G07": 0.0,
     "G08": 0.0
    },
-   "prompt_tokens": 38631,
-   "completion_tokens": 62374,
+   "prompt_tokens": 38655,
+   "completion_tokens": 62364,
    "reasoning_tokens": null,
-   "request_time_s": 341.82800000000003,
+   "request_time_s": 341.58599999999996,
    "wall_clock_s": 92.28445084200939,
-   "tok_per_s": 182.47188644581485,
+   "tok_per_s": 182.5718852646186,
    "errors": 0,
    "truncated": 0,
    "no_answer": 0,
@@ -1885,24 +1885,24 @@
  "stable_items": 67,
  "usage": {
   "prompt_tokens": {
-   "mean": 38631.0,
+   "mean": 38655.0,
    "runs": [
-    38631,
-    38631,
-    38631
+    38655,
+    38655,
+    38655
    ],
-   "min": 38631,
-   "max": 38631
+   "min": 38655,
+   "max": 38655
   },
   "completion_tokens": {
-   "mean": 111010.0,
+   "mean": 111005.0,
    "runs": [
-    162868,
+    162863,
     107788,
-    62374
+    62364
    ],
-   "min": 62374,
-   "max": 162868
+   "min": 62364,
+   "max": 162863
   },
   "reasoning_tokens": {
    "mean": null,
@@ -1915,14 +1915,14 @@
    "max": null
   },
   "request_time_s": {
-   "mean": 543.4926666666668,
+   "mean": 543.745,
    "runs": [
-    740.5260000000001,
-    548.1240000000001,
-    341.82800000000003
+    741.769,
+    547.8800000000001,
+    341.58599999999996
    ],
-   "min": 341.82800000000003,
-   "max": 740.5260000000001
+   "min": 341.58599999999996,
+   "max": 741.769
   },
   "wall_clock_s": {
    "mean": 188.5186351450005,
@@ -1935,14 +1935,14 @@
    "max": 267.51684312999714
   },
   "tok_per_s": {
-   "mean": 199.68545973915852,
+   "mean": 199.6228881080975,
    "runs": [
-    219.93555931864645,
-    196.64893345301422,
-    182.47188644581485
+    219.56026741478817,
+    196.7365116448857,
+    182.5718852646186
    ],
-   "min": 182.47188644581485,
-   "max": 219.93555931864645
+   "min": 182.5718852646186,
+   "max": 219.56026741478817
   },
   "errors": {
    "mean": 0.0,
@@ -2154,7 +2154,7 @@
   ],
   "A16": [
    [
-    "code_at_80c int 3633",
+    "code_at_80c = 3633 or 3634",
     3
    ],
    [

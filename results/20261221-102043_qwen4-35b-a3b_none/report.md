@@ -18,8 +18,8 @@
 | VRAM per card | 29.8 GiB × 1 card(s) |
 | System fingerprint | `radiance-2.6.0` |
 | Notes | davetha IQ4R radiance model on Brilliance 0.4.1 |
-| Started / finished | 2026-12-21 10:20:43 → 2026-12-21 10:30:08 |
-| Suite / grader | `98f24da963015514` / `lqg-1.0` |
+| Started / finished | 2026-12-21 10:20:43 → 2026-12-22 08:18:25 |
+| Suite / grader | `a962809a06fb41e4` / `lqg-1.0` |
 
 ## Scores (0–100) — average and each run (run 1 · run 2 · …)
 
@@ -45,11 +45,11 @@ Items with an identical score in every run: **67/92**
 | Metric | Average (counts: total) | Per run |
 |---|---:|---|
 | Wall clock | **3m 09s** | 4m 28s · 3m 26s · 1m 32s |
-| Summed request time | **9m 03s** | 12m 21s · 9m 08s · 5m 42s |
-| Completion tokens | **111,010** | 162,868 · 107,788 · 62,374 |
+| Summed request time | **9m 04s** | 12m 22s · 9m 08s · 5m 42s |
+| Completion tokens | **111,005** | 162,863 · 107,788 · 62,364 |
 | …of which reasoning | **—** | — · — · — |
-| Prompt tokens | **38,631** | 38,631 · 38,631 · 38,631 |
-| Output tokens/s (completion ÷ request time) | **199.7** | 219.9 · 196.6 · 182.5 |
+| Prompt tokens | **38,655** | 38,655 · 38,655 · 38,655 |
+| Output tokens/s (completion ÷ request time) | **199.6** | 219.6 · 196.7 · 182.6 |
 | Typical request time (s) | **2.3** | 2.2 · 2.1 · 2.6 |
 | Request errors | **0** | 0 · 0 · 0 |
 | Hit the token limit | **1** | 1 · 0 · 0 |
@@ -173,7 +173,7 @@ These lose points because of the token limit or an empty reply, not necessarily 
 - **A12**: c_for_5ms_nf num 415.2917725412687 ±0.5 or ±0.1% ×2
 - **A14**: galvanometer_ua num -152.90519877675735 ±0.002 or ±0.1% ×3; thevenin_v num -0.3472222222222223 ±0.002 or ±0.1% ×3; va_v num 6.980122324159022 ±0.002 or ±0.1% ×3; vb_v num 7.056574923547401 ±0.002 or ±0.1% ×3; r4_for_balance_ohms num 3300.0 ±0.002 or ±0.1% ×2; thevenin_ohms num 1770.8333333333333 ±0.002 or ±0.1% ×2; … +2 more
 - **A15**: g1.error_pct num -0.36014405762304796 ±0.002 or ±0.1% ×3; g1.gain num 7.323529411764706 ±0.0005 or ±0.1% ×3; g1.rf_ohms num 43000 ±0.5 or ±0.1% ×3; g1.rg_ohms num 6800 ±0.5 or ±0.1% ×3; g2.rf_ohms num 12000 ±0.5 or ±0.1% ×3; g2.rg_ohms num 5600 ±0.5 or ±0.1% ×3; … +2 more
-- **A16**: code_at_80c int 3633 ×3; r_at_80c_ohms num 1270.3202348436205 ±1.0 or ±0.1% ×2; r_ntc_ohms num 5082.8729281767955 ±1.0 or ±0.1% ×2; self_heat_error_c num 0.1815 ±0.001 or ±0.1% ×2; self_heat_power_mw num 0.27225 ±0.001 or ±0.1% ×2; temp_c num 41.04884974563316 ±0.05 or ±0.1% ×2
+- **A16**: code_at_80c = 3633 or 3634 ×3; r_at_80c_ohms num 1270.3202348436205 ±1.0 or ±0.1% ×2; r_ntc_ohms num 5082.8729281767955 ±1.0 or ±0.1% ×2; self_heat_error_c num 0.1815 ±0.001 or ±0.1% ×2; self_heat_power_mw num 0.27225 ±0.001 or ±0.1% ×2; temp_c num 41.04884974563316 ±0.05 or ±0.1% ×2
 - **A17**: ccm_boundary_load_a num 0.4398148148148148 ±0.002 or ±0.1% ×3; l_min_uh num 14.660493827160494 ±0.01 or ±0.1% ×3; output_ripple_mv num 21.057800224466895 ±0.05 or ±0.1% ×3; peak_current_a num 3.439814814814815 ±0.002 or ±0.1% ×3; ripple_a num 0.8796296296296297 ±0.002 or ±0.1% ×3; l_selected_uh num 15.0 ±0.01 or ±0.1% ×2
 - **A18**: dependent_source_ma num 1.2237449606948285 ±0.002 or ±0.4% ×3; supply_power_mw num 268.08921427142116 ±0.002 or ±0.4% ×3; v1 num 12.829616072024118 ±0.002 or ±0.4% ×3; v2 num 7.030435326607608 ±0.002 or ±0.4% ×3; v3 num 5.850169152956118 ±0.002 or ±0.4% ×3; v4 num 4.582945405217951 ±0.002 or ±0.4% ×3; … +1 more
 - **A19**: crc16_ccitt enum '9319' ×3; crc16_modbus enum '0ADF' ×3; crc8 enum '12' ×3

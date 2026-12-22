@@ -12,38 +12,38 @@
 | Sampling | temperature=not set, seed=not set, max_tokens=65536, concurrency=4 |
 | Owned by / backend | Claude Code |
 | Supported efforts | low, medium, high, xhigh, max |
-| Started / finished | 2026-12-21 10:32:03 → 2026-12-21 10:44:37 |
-| Suite / grader | `98f24da963015514` / `lqg-1.0` |
+| Started / finished | 2026-12-21 10:32:03 → 2026-12-21 17:32:51 |
+| Suite / grader | `a962809a06fb41e4` / `lqg-1.0` |
 
 ## Scores (0–100) — average and each run (run 1 · run 2 · …)
 
 | Category | Items | Average | Per run | Spread (max−min) |
 |---|---:|---:|---|---:|
-| **Overall** (item mean) | 92 | **96.2** | 96.6 · 95.2 · 96.7 | 1.5 |
+| **Overall** (item mean) | 92 | **96.3** | 96.6 · 95.5 · 96.7 | 1.3 |
 | Core tier | 53 | **100.0** | 100.0 · 100.0 · 100.0 | 0.0 |
-| Hard tier | 21 | **99.2** | 99.3 · 98.2 · 100.0 | 1.8 |
+| Hard tier | 21 | **99.5** | 99.3 · 99.3 · 100.0 | 0.7 |
 | Ultra tier (all-or-nothing) | 18 | **81.5** | 83.3 · 77.8 · 83.3 | 5.6 |
-| A. Electrical / circuit design | 20 | **93.0** | 95.0 · 93.9 · 90.0 | 5.0 |
+| A. Electrical / circuit design | 20 | **93.3** | 95.0 · 95.0 · 90.0 | 5.0 |
 | B. Automotive diagnostics | 12 | **97.2** | 100.0 · 91.7 · 100.0 | 8.3 |
 | C. Software: write code | 20 | **100.0** | 100.0 · 100.0 · 100.0 | 0.0 |
 | D. Software: find the bug | 12 | **100.0** | 100.0 · 100.0 · 100.0 | 0.0 |
 | E. Business math | 11 | **87.9** | 81.8 · 90.9 · 90.9 | 9.1 |
 | F. Technical writing & instruction following | 9 | **95.2** | 98.3 · 87.2 · 100.0 | 12.8 |
 | G. Rules, lookup & honesty | 8 | **100.0** | 100.0 · 100.0 · 100.0 | 0.0 |
-| Category-balanced mean | 92 | **96.2** | 96.4 · 94.8 · 97.3 | 2.5 |
+| Category-balanced mean | 92 | **96.2** | 96.4 · 95.0 · 97.3 | 2.3 |
 
-Items with an identical score in every run: **86/92**
+Items with an identical score in every run: **87/92**
 
 ## Usage and timing
 
 | Metric | Average (counts: total) | Per run |
 |---|---:|---|
 | Wall clock | **4m 11s** | 3m 55s · 4m 14s · 4m 25s |
-| Summed request time | **14m 39s** | 13m 44s · 14m 47s · 15m 26s |
+| Summed request time | **14m 38s** | 13m 44s · 14m 47s · 15m 23s |
 | Completion tokens | **116,582** | 119,650 · 113,170 · 116,926 |
 | …of which reasoning | **74,581** | 77,333 · 71,158 · 75,253 |
-| Prompt tokens | **102,921** | 102,923 · 102,916 · 102,924 |
-| Output tokens/s (completion ÷ request time) | **133.0** | 145.1 · 127.5 · 126.2 |
+| Prompt tokens | **102,950** | 102,951 · 102,947 · 102,953 |
+| Output tokens/s (completion ÷ request time) | **133.1** | 145.1 · 127.5 · 126.6 |
 | Typical request time (s) | **5.7** | 4.7 · 6.1 · 6.4 |
 | Request errors | **0** | 0 · 0 · 0 |
 | Hit the token limit | **0** | 0 · 0 · 0 |
@@ -69,7 +69,7 @@ Items with an identical score in every run: **86/92**
 | A13 | Wi-Fi module PCB antenna layout rules | **1.00** | 1.00 · 1.00 · 1.00 |
 | A14 | Unbalanced Wheatstone bridge | **1.00** | 1.00 · 1.00 · 1.00 |
 | A15 | Closest E24 resistor pair for a gain | **1.00** | 1.00 · 1.00 · 1.00 |
-| A16 | NTC thermistor through a divider and ADC | **0.93** | 1.00 · 0.78 · 1.00 |
+| A16 | NTC thermistor through a divider and ADC | **1.00** | 1.00 · 1.00 · 1.00 |
 | A17 | Buck converter inductor and mode check | **1.00** | 1.00 · 1.00 · 1.00 |
 | A18 | Five-node network with a dependent source | **0.67** | 1.00 · 1.00 · 0.00 |
 | A19 | Three CRCs over one frame | **0.00** | 0.00 · 0.00 · 0.00 |
@@ -149,7 +149,6 @@ Items with an identical score in every run: **86/92**
 
 ## What was missed (check or test name × number of runs it failed in)
 
-- **A16**: code_at_80c int 3633 ×1
 - **A18**: dependent_source_ma num 1.2237449606948285 ±0.002 or ±0.4% ×1; supply_power_mw num 268.08921427142116 ±0.002 or ±0.4% ×1; v1 num 12.829616072024118 ±0.002 or ±0.4% ×1; v2 num 7.030435326607608 ±0.002 or ±0.4% ×1; v3 num 5.850169152956118 ±0.002 or ±0.4% ×1; v4 num 4.582945405217951 ±0.002 or ±0.4% ×1; … +1 more
 - **A19**: crc16_ccitt enum '9319' ×3
 - **B11**: input_rpm_4th num 1914.2156862745096 ±0.002 or ±0.4% ×1; ratio_4th num 0.6875 ±0.002 or ±0.4% ×1; s1_rpm_4th num 4306.985294117647 ±0.002 or ±0.4% ×1

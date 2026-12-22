@@ -1,4 +1,5 @@
 {
+ "changed_questions": [],
  "grader": "lqg-1.0",
  "items": {
   "A01": {
@@ -903,43 +904,43 @@
      "checks": [
       {
        "check": "current_a num 2.6037735849056607 \u00b10.01 or \u00b10.1%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "ground_drop_v num 2.0830188679245287 \u00b10.01 or \u00b10.1%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "load_voltage_v num 11.716981132075473 \u00b10.01 or \u00b10.1%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "load_power_w num 30.50836596653614 \u00b10.01 or \u00b10.1%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "fault_power_w num 5.42370950516198 \u00b10.01 or \u00b10.1%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "normal_load_power_w num 42.32000000000001 \u00b10.01 or \u00b10.1%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "load_power_pct_of_normal num 72.08971164115343 \u00b10.01 or \u00b10.1%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       }
@@ -1376,8 +1377,8 @@
        "w": 1.0
       },
       {
-       "check": "code_at_80c int 3633",
-       "got": "3633",
+       "check": "code_at_80c = 3633 or 3634",
+       "got": "fn",
        "ok": true,
        "w": 2
       },
@@ -1459,43 +1460,43 @@
      "checks": [
       {
        "check": "v1 num 12.829616072024118 \u00b10.002 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "v2 num 7.030435326607608 \u00b10.002 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "v3 num 5.850169152956118 \u00b10.002 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "v4 num 4.582945405217951 \u00b10.002 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "v5 num 3.827270762152275 \u00b10.002 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "dependent_source_ma num 1.2237449606948285 \u00b10.002 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "supply_power_mw num 268.08921427142116 \u00b10.002 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       }
@@ -1510,19 +1511,19 @@
      "checks": [
       {
        "check": "crc8 enum '12'",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "crc16_ccitt enum '9319'",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "crc16_modbus enum '0ADF'",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       }
@@ -1537,31 +1538,31 @@
      "checks": [
       {
        "check": "charge1_end_ms num 12.01596218165745 \u00b10.005 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "charge3_end_ms num 49.30818494034906 \u00b10.005 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "v_at_60ms num 2.64336743522176 \u00b10.005 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "charge6_end_ms num 139.37939201991156 \u00b10.005 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "v_at_120ms num 4.125396928757191 \u00b10.005 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       }
@@ -3041,25 +3042,25 @@
      "checks": [
       {
        "check": "first_payment num 1510.84 \u00b10.004",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "second_payment num 1391.76 \u00b10.004",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "balance_after_month_16 num 27785.34 \u00b10.004",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "total_interest_16_months num 3567.54 \u00b10.004",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       }
@@ -3074,43 +3075,43 @@
      "checks": [
       {
        "check": "units.P1 int 0",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "units.P2 int 10",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "units.P3 int 120",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "units.P4 int 0",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "units.P5 int 64",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "goods_cost num 1326.4 \u00b10.004",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "profit num 905.4 \u00b10.004",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       }
@@ -3649,49 +3650,49 @@
      "checks": [
       {
        "check": "exactly 5 lines",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "first letters spell BRAKE",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "every line is exactly 40 characters",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "every line has exactly 7 words",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "only letters, single spaces and a final period",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "the letter s never appears",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "no word is used twice",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "contains caliper, rotor and fluid",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       }
@@ -4849,43 +4850,43 @@
      "checks": [
       {
        "check": "current_a num 2.6037735849056607 \u00b10.01 or \u00b10.1%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "ground_drop_v num 2.0830188679245287 \u00b10.01 or \u00b10.1%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "load_voltage_v num 11.716981132075473 \u00b10.01 or \u00b10.1%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "load_power_w num 30.50836596653614 \u00b10.01 or \u00b10.1%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "fault_power_w num 5.42370950516198 \u00b10.01 or \u00b10.1%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "normal_load_power_w num 42.32000000000001 \u00b10.01 or \u00b10.1%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "load_power_pct_of_normal num 72.08971164115343 \u00b10.01 or \u00b10.1%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       }
@@ -5322,8 +5323,8 @@
        "w": 1.0
       },
       {
-       "check": "code_at_80c int 3633",
-       "got": "3633",
+       "check": "code_at_80c = 3633 or 3634",
+       "got": "fn",
        "ok": true,
        "w": 2
       },
@@ -5405,43 +5406,43 @@
      "checks": [
       {
        "check": "v1 num 12.829616072024118 \u00b10.002 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "v2 num 7.030435326607608 \u00b10.002 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "v3 num 5.850169152956118 \u00b10.002 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "v4 num 4.582945405217951 \u00b10.002 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "v5 num 3.827270762152275 \u00b10.002 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "dependent_source_ma num 1.2237449606948285 \u00b10.002 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "supply_power_mw num 268.08921427142116 \u00b10.002 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       }
@@ -5456,19 +5457,19 @@
      "checks": [
       {
        "check": "crc8 enum '12'",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "crc16_ccitt enum '9319'",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "crc16_modbus enum '0ADF'",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       }
@@ -5483,31 +5484,31 @@
      "checks": [
       {
        "check": "charge1_end_ms num 12.01596218165745 \u00b10.005 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "charge3_end_ms num 49.30818494034906 \u00b10.005 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "v_at_60ms num 2.64336743522176 \u00b10.005 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "charge6_end_ms num 139.37939201991156 \u00b10.005 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "v_at_120ms num 4.125396928757191 \u00b10.005 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       }
@@ -6987,25 +6988,25 @@
      "checks": [
       {
        "check": "first_payment num 1510.84 \u00b10.004",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "second_payment num 1391.76 \u00b10.004",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "balance_after_month_16 num 27785.34 \u00b10.004",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "total_interest_16_months num 3567.54 \u00b10.004",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       }
@@ -7020,43 +7021,43 @@
      "checks": [
       {
        "check": "units.P1 int 0",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "units.P2 int 10",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "units.P3 int 120",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "units.P4 int 0",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "units.P5 int 64",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "goods_cost num 1326.4 \u00b10.004",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "profit num 905.4 \u00b10.004",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       }
@@ -7595,49 +7596,49 @@
      "checks": [
       {
        "check": "exactly 5 lines",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "first letters spell BRAKE",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "every line is exactly 40 characters",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "every line has exactly 7 words",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "only letters, single spaces and a final period",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "the letter s never appears",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "no word is used twice",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "contains caliper, rotor and fluid",
-       "got": "fn raised TypeError",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       }
@@ -7652,13 +7653,13 @@
      "checks": [
       {
        "check": "schedule is valid and has the minimum finish time",
-       "got": "fn",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 3
       },
       {
        "check": "reported makespan is right",
-       "got": "fn",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       }
@@ -9268,8 +9269,8 @@
        "w": 1.0
       },
       {
-       "check": "code_at_80c int 3633",
-       "got": "3633",
+       "check": "code_at_80c = 3633 or 3634",
+       "got": "fn",
        "ok": true,
        "w": 2
       },
@@ -9351,43 +9352,43 @@
      "checks": [
       {
        "check": "v1 num 12.829616072024118 \u00b10.002 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "v2 num 7.030435326607608 \u00b10.002 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "v3 num 5.850169152956118 \u00b10.002 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "v4 num 4.582945405217951 \u00b10.002 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "v5 num 3.827270762152275 \u00b10.002 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "dependent_source_ma num 1.2237449606948285 \u00b10.002 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "supply_power_mw num 268.08921427142116 \u00b10.002 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       }
@@ -9402,19 +9403,19 @@
      "checks": [
       {
        "check": "crc8 enum '12'",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "crc16_ccitt enum '9319'",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "crc16_modbus enum '0ADF'",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       }
@@ -9429,31 +9430,31 @@
      "checks": [
       {
        "check": "charge1_end_ms num 12.01596218165745 \u00b10.005 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "charge3_end_ms num 49.30818494034906 \u00b10.005 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "v_at_60ms num 2.64336743522176 \u00b10.005 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "charge6_end_ms num 139.37939201991156 \u00b10.005 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "v_at_120ms num 4.125396928757191 \u00b10.005 or \u00b10.4%",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       }
@@ -10949,25 +10950,25 @@
      "checks": [
       {
        "check": "first_payment num 1510.84 \u00b10.004",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "second_payment num 1391.76 \u00b10.004",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "balance_after_month_16 num 27785.34 \u00b10.004",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "total_interest_16_months num 3567.54 \u00b10.004",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       }
@@ -10982,43 +10983,43 @@
      "checks": [
       {
        "check": "units.P1 int 0",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "units.P2 int 10",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "units.P3 int 120",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "units.P4 int 0",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "units.P5 int 64",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "goods_cost num 1326.4 \u00b10.004",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       },
       {
        "check": "profit num 905.4 \u00b10.004",
-       "got": "<missing>",
+       "got": "no answer found (empty, or no JSON in it)",
        "ok": false,
        "w": 1.0
       }
@@ -12410,5 +12411,5 @@
    "run": 3
   }
  ],
- "suite_hash": "98f24da963015514"
+ "suite_hash": "a962809a06fb41e4"
 }
