@@ -49,7 +49,9 @@ python3 run.py run --url llm-box.example.net --port 8000 --effort high --tier al
   - Anyone who knows an ntfy.sh topic can read it, so pick a name that is hard to guess. The topic is never written to disk.
   - Set `LQG_NTFY` to have a default topic, and `LQG_NTFY_TOKEN` if your topic needs an access token.
 - The model is auto-selected if the server serves only one. Otherwise it asks, or use `--model`.
-- Other flags: `--temperature` (default 0), `--seed`, `--extra-body '{"chat_template_kwargs":{...}}'`, `--only A01,C03`, `--api-key`.
+- **Sampling is left to the server by default**: no temperature, seed, top_p or other sampling field is sent, so each model runs with whatever its server is set to (for example a Brilliance profile's `temp`, `top-p`, `top-k`), usually the model maker's recommended settings. To choose them yourself, pass `--temperature`, `--seed`, or `--extra-body '{"top_p":0.95,"top_k":20}'`; a value in the request overrides the server's default. Results record what was sent, and the leaderboard keeps results with different settings in separate rows.
+- **What is still sent**: the question, the model name, the token limit (`--max-tokens`, so every model gets the same allowance; a server-side cap such as Brilliance's `max-tokens-cap` still cuts it shorter), and the reasoning level only if you choose one (`default` sends none).
+- Other flags: `--only A01,C03`, `--api-key`.
 - **API key**: if the server needs one, pass `--api-key`, or set `LQG_API_KEY` or `OPENAI_API_KEY` (for `claude-api`, see below). When running interactively, a server that answers 401/403 makes the tool ask for the key with hidden input. The key is sent only as a `Bearer` header, is never written to disk, and is scrubbed from outputs if a model ever echoes it.
 - An interrupted run continues with `python3 run.py run --resume results/<dir>`. A run's time is saved after every answer, so a run's time is the total of its sittings, not just the last one. Each sitting counts up to its last successful answer, so time spent waiting on a server that has gone down is left out, and so is the pause between sittings.
 - After a question is reworded, `python3 run.py refresh results/<dir>` asks just the changed questions again (see [When questions change](#when-questions-change)).
@@ -152,7 +154,7 @@ PNG rendering uses headless Chromium if installed, else `cairosvg`. If neither i
 ## Determinism
 
 - Grading is a pure function of the answer text. Re-grading the same answers gives byte-identical `scores.json` (`python3 run.py grade results/<dir>`). There are no clocks, randomness or network involved in grading.
-- Run-to-run variance therefore comes **only from the model** (sampling, batching). That is what the per-run columns and the "stable items" count measure.
+- Run-to-run variance therefore comes **only from the model** (sampling, batching). With the server's sampling defaults (usually a temperature above 0), answers differ between runs, which is why the default is 3 runs. That is what the per-run columns and the "stable items" count measure.
 - JSON is extracted leniently: a bare object, a fenced block, or the last parsable `{…}`, with `<think>` stripped. Values are checked strictly. Only F01 also requires the bare-object format.
 - "Negative" constraints (e.g. "no other numbers") earn credit only when at least half the positive checks pass, so an evasive non-answer scores 0.
 

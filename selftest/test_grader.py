@@ -604,5 +604,35 @@ class TestServices(unittest.TestCase):
                     self.assertEqual(rows[0]["token_field"], "max_completion_tokens")
 
 
+class TestServerDefaults(unittest.TestCase):
+    def test_model_server_run_sends_no_sampling_fields_by_default(self):
+        """Unless asked, nothing is sent that would override the server's sampling settings."""
+        import tempfile
+        from unittest import mock
+        import run
+        from lqg import client
+        ids = ["A01"]
+        sent = []
+
+        def fake_req(url, body=None, api_key=None, timeout=30):
+            sent.append(body)
+            return {"choices": [{"message": {"content": golden_text(BY_ID["A01"])}, "finish_reason": "stop"}], "usage": {"completion_tokens": 5}, "model": "m"}
+        with tempfile.TemporaryDirectory() as t, \
+                mock.patch.object(client, "probe", lambda c, key=None: ("http://127.0.0.1:1/v1", [{"id": "m"}])), \
+                mock.patch.object(client, "_req", fake_req):
+            run.cmd_run(run.build_parser().parse_args(["run", "--url", "127.0.0.1", "--port", "1", "--effort", "default", "--runs", "1",
+                                                       "--only", "A01", "--concurrency", "1", "--max-tokens", "100", "--notes", "",
+                                                       "--ntfy", "none", "--out", t, "--no-grade"]))
+            d = os.path.join(t, os.listdir(t)[0])
+            with open(os.path.join(d, "meta.json")) as f:
+                st = json.load(f)["settings"]
+        self.assertEqual(len(sent), 1)
+        for k in ("temperature", "seed", "top_p", "top_k", "reasoning_effort"):
+            self.assertNotIn(k, sent[0])
+        self.assertEqual(sent[0]["max_tokens"], 100)
+        self.assertIsNone(st["temperature"])
+        self.assertIsNone(st["seed"])
+
+
 if __name__ == "__main__":
     unittest.main()

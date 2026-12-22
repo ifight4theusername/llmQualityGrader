@@ -343,7 +343,7 @@ def render_comparison(sums):
 
 # ------------------------------------------------------------------ leaderboard
 def shown(v):
-    return "not set" if v is None else v
+    return "not sent" if v is None else v
 
 
 def leaderboard_rows(sums):

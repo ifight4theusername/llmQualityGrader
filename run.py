@@ -753,8 +753,10 @@ def build_parser():
                                      "Asked for interactively on HTTP 401/403")
     r.add_argument("--max-tokens", type=int, default=None,
                    help="output token limit per answer, reasoning included (default 32768, or 65536 with ultra; asked for interactively)")
-    r.add_argument("--temperature", type=float, default=0.0)
-    r.add_argument("--seed", type=int, default=42)
+    r.add_argument("--temperature", type=float, default=None,
+                   help="send this temperature with every request (default: none sent, so the server's own default applies)")
+    r.add_argument("--seed", type=int, default=None,
+                   help="send this seed with every request (default: none sent)")
     r.add_argument("--timeout", type=int, default=1800, help="per-request timeout (s)")
     r.add_argument("--concurrency", type=int, default=None,
                    help="parallel requests (default 1 = cleanest timing; asked for interactively)")

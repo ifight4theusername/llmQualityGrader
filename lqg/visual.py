@@ -180,7 +180,7 @@ def result_card_svg(S):
         yb += 36 + ((len(worst) + 1) // 2) * 24 + 10
     h = yb + 44
     body += _footer(h - 20, f"LLM Quality Grader · deterministic grading, no LLM judge · grader {m.get('grader')} · suite {m.get('suite_hash')} · "
-                            + (f"via {provider_label(m.get('provider'))}" if m.get("provider") else f"temperature {(m.get('settings') or {}).get('temperature')}"))
+                            + (f"via {provider_label(m.get('provider'))}" if m.get("provider") else (f"temperature {t}" if (t := (m.get('settings') or {}).get('temperature')) is not None else "server sampling defaults")))
     return _svg(h, body)
 
 

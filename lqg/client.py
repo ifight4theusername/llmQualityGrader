@@ -78,7 +78,7 @@ def _retry_after(e, attempt):
     return min(120.0, 5.0 * 2 ** attempt)
 
 
-def chat(base_url, model, prompt, *, effort=None, max_tokens=None, temperature=0.0, seed=None,
+def chat(base_url, model, prompt, *, effort=None, max_tokens=None, temperature=None, seed=None,
          extra_body=None, api_key=None, timeout=1800, token_field="max_tokens"):
     """token_field: OpenAI's own API wants max_completion_tokens; most local servers want max_tokens."""
     body = {"model": model, "messages": [{"role": "user", "content": prompt}]}
