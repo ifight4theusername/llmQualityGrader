@@ -184,6 +184,18 @@ def check_ready(a, provider, model, effort, base=None, token_field="max_tokens")
     return res.get("served_model") or model
 
 
+def record_sampling(meta, base, provider, a, when, answers_so_far):
+    """Save the server's default sampling settings at the start of each sitting (start, resume, refresh).
+
+    A server that offers no /props page, and every hosted service, is recorded as unknown (params None).
+    """
+    seen = client.server_sampling(base, a.api_key) if base and provider is None else None
+    entry = {"when": when, "at": time.strftime("%Y-%m-%d %H:%M:%S"), "answers_so_far": answers_so_far,
+             "engine": (seen or {}).get("engine"), "params": (seen or {}).get("params")}
+    meta.setdefault("server_sampling", []).append(entry)
+    print("server sampling defaults: " + (report.sampling_summary(entry["params"]) if entry["params"] else "not reported by the server"))
+
+
 def cmd_run(a):
     if notify.target_error(a.ntfy):
         sys.exit(f"--ntfy: {notify.target_error(a.ntfy)}")
@@ -335,6 +347,7 @@ def run_suite(a):
                 "only": [i["id"] for i in items] if a.only else None,
                 "tiers": tiers, "suite_hash": suite_hash(items), "prompt_hashes": prompt_hashes(items), "grader": GRADER_VERSION, "toolchain": toolchain_versions(tools),
                 "started": time.strftime("%Y-%m-%d %H:%M:%S"), "run_timing": []}
+        record_sampling(meta, base, provider, a, "start", 0)
         write_json(os.path.join(rdir, "meta.json"), meta, privacy.sensitive_terms([base]))
         print(f"\n{len(items)} prompts × {n_runs} run(s) · {model} · effort={effort or 'default'} · {base or 'Claude Code login'}\n→ {rdir}\n")
 
@@ -348,6 +361,9 @@ def run_suite(a):
                     r = json.loads(line)
                     if not r.get("error"):
                         done[(r["run"], r["id"])] = r
+    if a.resume:
+        record_sampling(meta, base, provider, a, "refresh" if getattr(a, "refresh", False) else "resume", len(done))
+        write_json(os.path.join(rdir, "meta.json"), meta, terms)
     lock = threading.Lock()
     limit = []  # set when a plan or credit limit is hit, or the service stops accepting requests: stop asking, keep what we have
 

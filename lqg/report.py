@@ -166,7 +166,7 @@ def summarize(meta, responses, scores):
     return {
         "meta": {k: meta.get(k) for k in ("collected_suite_hash", "label", "model", "effort", "n_runs", "started", "finished",
                                           "suite_hash", "grader", "settings", "provider", "model_info", "served_model",
-                                          "system_fingerprint", "notes", "toolchain")},
+                                          "system_fingerprint", "notes", "toolchain", "server_sampling")},
         "categories": cats,
         "n_items": len(items),
         "items_meta": items,
@@ -201,8 +201,14 @@ def model_details_rows(m):
         ("Model", f"`{m.get('model')}`" + (f" (server reports `{m['served_model']}`)" if m.get("served_model") and m.get("served_model") != m.get("model") else "")),
         ("Reasoning effort", f"`{m.get('effort') or 'server default'}`"),
         ("Runs", str(m.get("n_runs"))),
-        ("Sampling", f"temperature={shown(s.get('temperature'))}, seed={shown(s.get('seed'))}, max_tokens={s.get('max_tokens')}, concurrency={s.get('concurrency')}"),
+        ("Sampling", sampling_line(m)),
+        ("Request limits", f"max_tokens={s.get('max_tokens')}, concurrency={s.get('concurrency')}"),
     ]
+    sittings = m.get("server_sampling") or []
+    if len({json.dumps(e.get("params"), sort_keys=True) for e in sittings}) > 1:
+        for e in sittings:
+            rows.append((f"Server defaults at {e.get('when')} ({e.get('at')}, {e.get('answers_so_far')} answers saved)",
+                         sampling_summary(e["params"]) if e.get("params") else "not reported"))
     if s.get("extra_body"):
         rows.append(("Extra request body", f"`{json.dumps(s['extra_body'])}`"))
     for k, label in (("owned_by", "Owned by / backend"), ("max_model_len", "Context length"),
@@ -341,6 +347,66 @@ def render_comparison(sums):
     return "\n".join(out) + "\n"
 
 
+# ------------------------------------------------------------------ server sampling
+# Values that change nothing: left out of summaries so only settings that matter show.
+NEUTRAL = {"min_p": 0, "typical_p": 1, "top_n_sigma": -1, "presence_penalty": 0, "frequency_penalty": 0,
+           "repeat_penalty": 1, "dry_multiplier": 0, "xtc_probability": 0, "mirostat": 0, "seed": -1, "n_predict": -1}
+SHORT = {"temperature": "temp", "presence_penalty": "presence", "frequency_penalty": "frequency",
+         "repeat_penalty": "repeat", "dry_multiplier": "dry", "xtc_probability": "xtc", "n_predict": "server max tokens"}
+
+
+def sampling_summary(params, sent=None):
+    """'temp 1.0 · top_k 20 · top_p 0.95', marking values the grader sent itself (which override the server)."""
+    sent = {k: v for k, v in (sent or {}).items() if v is not None}
+    merged = dict(params or {}, **sent)
+    parts = []
+    for k, v in merged.items():
+        if k == "repeat_last_n" or (k not in sent and NEUTRAL.get(k) == v):
+            continue
+        parts.append(f"{SHORT.get(k, k)} {v}" + (" (sent)" if k in sent else ""))
+    return " · ".join(parts) or "all neutral"
+
+
+def sent_sampling(m):
+    s = m.get("settings") or {}
+    sent = {"temperature": s.get("temperature"), "seed": s.get("seed")}
+    sent.update({k: v for k, v in (s.get("extra_body") or {}).items() if k in SAMPLING_FIELDS})
+    return sent
+
+
+SAMPLING_FIELDS = ("temperature", "top_k", "top_p", "min_p", "typical_p", "top_n_sigma", "presence_penalty",
+                   "frequency_penalty", "repeat_penalty", "dry_multiplier", "xtc_probability", "mirostat", "seed")
+
+
+def server_params(m):
+    """The distinct server defaults seen across the run's sittings, oldest first (None entries = not reported)."""
+    out = []
+    for e in m.get("server_sampling") or []:
+        if e.get("params") not in out:
+            out.append(e.get("params"))
+    return out
+
+
+def sampling_line(m, short=False):
+    """What sampling the answers used, for reports and cards."""
+    if m.get("provider"):
+        return f"via {provider_label(m.get('provider'))}"
+    seen = [p for p in server_params(m) if p]
+    sent = sent_sampling(m)
+    if not seen:
+        if any(v is not None for v in sent.values()):
+            return sampling_summary({}, sent)
+        return "server sampling defaults" if short else "server sampling defaults (not recorded)"
+    text = sampling_summary(seen[0], sent)
+    if len(seen) > 1:
+        text += " · server defaults changed during the run" if not short else " · changed mid-run"
+    elif any(v is not None for v in sent.values()):
+        text += "" if short else " (sent = set by the grader; the rest are the server's defaults)"
+    else:
+        text += " (server)" if short else " (server defaults)"
+    return text
+
+
 # ------------------------------------------------------------------ leaderboard
 def shown(v):
     return "not sent" if v is None else v
@@ -357,6 +423,7 @@ def leaderboard_rows(sums):
         m, st = s["meta"], s["meta"].get("settings") or {}
         key = json.dumps([m.get("model"), m.get("provider"), m.get("effort"), " ".join((m.get("notes") or "").split()),
                           [st.get(k) for k in ("max_tokens", "temperature", "seed", "extra_body", "concurrency")],
+                          server_params(m) if m.get("server_sampling") else None,
                           m.get("suite_hash"), m.get("grader"), sorted(s["items"])], sort_keys=True)
         groups.setdefault(key, []).append(s)
     rows = []

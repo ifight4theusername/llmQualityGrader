@@ -615,6 +615,8 @@ class TestServerDefaults(unittest.TestCase):
         sent = []
 
         def fake_req(url, body=None, api_key=None, timeout=30):
+            if body is None:  # the /props read, not a question
+                raise OSError("no props")
             sent.append(body)
             return {"choices": [{"message": {"content": golden_text(BY_ID["A01"])}, "finish_reason": "stop"}], "usage": {"completion_tokens": 5}, "model": "m"}
         with tempfile.TemporaryDirectory() as t, \
@@ -632,6 +634,59 @@ class TestServerDefaults(unittest.TestCase):
         self.assertEqual(sent[0]["max_tokens"], 100)
         self.assertIsNone(st["temperature"])
         self.assertIsNone(st["seed"])
+
+
+class TestServerSampling(unittest.TestCase):
+    def test_sampling_recorded_at_start_and_on_resume(self):
+        """The server's default sampling is saved when a run starts and again when it resumes."""
+        import tempfile
+        from unittest import mock
+        import run
+        from lqg import client, report
+        props = {"temperature": 1.0, "top_k": 20, "top_p": 0.949999988079071, "min_p": 0.0, "repeat_penalty": 1.0}
+        calls = {"n": 0}
+
+        def fake_req(url, body=None, api_key=None, timeout=30):
+            if url.endswith("/props"):
+                return {"build_info": "test-engine 1", "default_generation_settings": {"params": dict(props)}}
+            calls["n"] += 1
+            if 2 <= calls["n"] <= 4:  # the second question fails all 3 tries, as if the server went down
+                raise OSError("down")
+            return {"choices": [{"message": {"content": golden_text(BY_ID["A01"])}, "finish_reason": "stop"}],
+                    "usage": {"completion_tokens": 5}, "model": "m"}
+        with tempfile.TemporaryDirectory() as t, \
+                mock.patch.object(client, "probe", lambda c, key=None: ("http://127.0.0.1:1/v1", [{"id": "m"}])), \
+                mock.patch.object(client, "_req", fake_req), mock.patch.object(run.time, "sleep", lambda s: None), \
+                mock.patch.object(run.privacy, "save_endpoint", lambda *x: None), \
+                mock.patch.object(run.privacy, "load_endpoints", lambda: {}):
+            run.cmd_run(run.build_parser().parse_args(["run", "--url", "127.0.0.1", "--port", "1", "--effort", "default", "--runs", "1",
+                                                       "--only", "A01,A02", "--concurrency", "1", "--max-tokens", "100", "--notes", "",
+                                                       "--ntfy", "none", "--out", t, "--no-grade"]))
+            d = os.path.join(t, os.listdir(t)[0])
+            props["temperature"] = 0.7  # the profile changed while the run was stopped
+            run.cmd_run(run.build_parser().parse_args(["run", "--resume", d, "--url", "127.0.0.1", "--port", "1",
+                                                       "--ntfy", "none", "--no-grade"]))
+            with open(os.path.join(d, "meta.json")) as f:
+                m = json.load(f)
+        ss = m["server_sampling"]
+        self.assertEqual([e["when"] for e in ss], ["start", "resume"])
+        self.assertEqual(ss[0]["params"]["top_p"], 0.95)
+        self.assertEqual(ss[0]["params"]["temperature"], 1.0)
+        self.assertEqual(ss[1]["params"]["temperature"], 0.7)
+        self.assertEqual(ss[1]["answers_so_far"], 1)
+        self.assertEqual(ss[0]["engine"], "test-engine 1")
+        self.assertIn("changed during the run", report.sampling_line(m))
+        self.assertTrue(any("resume" in r[0] for r in report.model_details_rows(m)))
+
+    def test_sampling_line(self):
+        from lqg import report
+        p = {"temperature": 1.0, "top_k": 20, "top_p": 0.95, "min_p": 0.0, "presence_penalty": 1.5}
+        m = {"settings": {"temperature": None, "seed": None}, "server_sampling": [{"params": p}]}
+        self.assertEqual(report.sampling_line(m, short=True), "temp 1.0 · top_k 20 · top_p 0.95 · presence 1.5 (server)")
+        m["settings"]["temperature"] = 0
+        self.assertIn("temp 0 (sent)", report.sampling_line(m))
+        self.assertEqual(report.sampling_line({"settings": {}}, short=True), "server sampling defaults")
+        self.assertEqual(report.sampling_line({"provider": "claude-code", "settings": {}}), "via Claude Code")
 
 
 if __name__ == "__main__":

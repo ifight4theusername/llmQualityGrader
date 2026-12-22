@@ -43,6 +43,35 @@ def list_models(base_url, api_key=None, timeout=20):
     return _req(base_url + "/models", api_key=api_key, timeout=timeout).get("data", [])
 
 
+# Sampling fields a llama.cpp-style /props page reports. Radiance (Brilliance) and llama-server
+# both offer it; hosted services don't.
+SAMPLING_KEYS = ("temperature", "top_k", "top_p", "min_p", "typical_p", "top_n_sigma", "presence_penalty",
+                 "frequency_penalty", "repeat_penalty", "repeat_last_n", "dry_multiplier", "xtc_probability",
+                 "mirostat", "seed", "n_predict")
+
+
+def server_sampling(base_url, api_key=None, timeout=15):
+    """The default sampling settings the server says it applies to requests that don't set them.
+
+    Returns {"engine": ..., "params": {...}}, or None when the server offers no /props page.
+    These are the defaults at the moment of asking: a value the grader sends still wins.
+    """
+    root = base_url.rstrip("/")
+    root = root[:-3] if root.endswith("/v1") else root
+    try:
+        p = _req(root + "/props", api_key=api_key, timeout=timeout)
+    except Exception:
+        return None
+    if not isinstance(p, dict):
+        return None
+    dgs = p.get("default_generation_settings") or {}
+    params = dgs.get("params") if isinstance(dgs.get("params"), dict) else dgs
+    out = {k: (round(v, 4) if isinstance(v, float) else v) for k, v in (params or {}).items() if k in SAMPLING_KEYS}
+    if not out:
+        return None
+    return {"engine": p.get("build_info"), "params": out}
+
+
 class AuthRequired(ConnectionError):
     """The server answered but rejected the request (HTTP 401/403): an API key is needed or wrong."""
 
