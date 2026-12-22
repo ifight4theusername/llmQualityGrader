@@ -21,7 +21,7 @@ Reports give overall, per-tier and per-category scores.
 
 The full prompt text and every check: [`PROMPTS.md`](PROMPTS.md) (regenerate with `python3 run.py prompts`).
 
-![Leaderboard: every model tested so far, with scores by category](comparisons/leaderboard.png)
+![Leaderboard: Claude models through Claude Code, with scores by category. Earlier local runs at temperature 0 are archived in archive/temp0](comparisons/leaderboard.png)
 
 ## Running it
 
