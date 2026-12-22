@@ -50,7 +50,7 @@ python3 run.py run --url llm-box.example.net --port 8000 --effort high --tier al
   - Set `LQG_NTFY` to have a default topic, and `LQG_NTFY_TOKEN` if your topic needs an access token.
 - The model is auto-selected if the server serves only one. Otherwise it asks, or use `--model`.
 - Other flags: `--temperature` (default 0), `--seed`, `--extra-body '{"chat_template_kwargs":{...}}'`, `--only A01,C03`, `--api-key`.
-- **API key**: if the server needs one, pass `--api-key`, or set `LQG_API_KEY` or `OPENAI_API_KEY`. When running interactively, a server that answers 401/403 makes the tool ask for the key with hidden input. The key is sent only as a `Bearer` header, is never written to disk, and is scrubbed from outputs if a model ever echoes it.
+- **API key**: if the server needs one, pass `--api-key`, or set `LQG_API_KEY` or `OPENAI_API_KEY` (for `claude-api`, see below). When running interactively, a server that answers 401/403 makes the tool ask for the key with hidden input. The key is sent only as a `Bearer` header, is never written to disk, and is scrubbed from outputs if a model ever echoes it.
 - An interrupted run continues with `python3 run.py run --resume results/<dir>`. A run's time is saved after every answer, so a run's time is the total of its sittings, not just the last one. Each sitting counts up to its last successful answer, so time spent waiting on a server that has gone down is left out, and so is the pause between sittings.
 - After a question is reworded, `python3 run.py refresh results/<dir>` asks just the changed questions again (see [When questions change](#when-questions-change)).
 
@@ -78,6 +78,34 @@ Or enter `claude-code` when asked for the server. Models: `sonnet`, `opus`, `hai
 - Every question is a fresh session with no tools, project files, settings or memory. Claude Code still adds a few hundred tokens of its own instructions, so results are marked "Claude Code" and are never pooled with others.
 - Temperature and seed can't be set, so expect some variation between runs. API keys in the environment are ignored.
 - The model can see the account's email address, so it is removed from everything that is saved.
+
+## Testing hosted models: Claude API, OpenAI API, Codex
+
+Enter one of these instead of a server address (or pass it as `--url`):
+
+| `--url` | What it uses | Pays from | Needs |
+|---|---|---|---|
+| `claude-code` | Claude Code, signed in (above) | your Claude plan | `claude` installed and signed in |
+| `claude-api` | Anthropic's Messages API | your Anthropic Console account, per token | `pip install anthropic`, then `ant auth login`, or `ANTHROPIC_API_KEY`, or `--api-key` |
+| `openai` | OpenAI's API | your OpenAI API account, per token | `OPENAI_API_KEY` or `--api-key` (asked for if missing) |
+| `codex` | the Codex command, signed in with ChatGPT | your ChatGPT plan | `npm install -g @openai/codex`, then `codex login` |
+
+```bash
+python3 run.py run --url claude-api --model claude-opus-5-5 --effort high --runs 3
+python3 run.py run --url openai --model <model> --effort high --runs 3
+python3 run.py run --url codex --model <model> --effort high --runs 3
+```
+
+- **Model**: the Claude API and OpenAI list their models to choose from (chat models only, for OpenAI). For Codex, type a model name, or leave it blank for Codex's default; the result is then recorded as `codex-default`.
+- **Check before the run**: one tiny request with the chosen model and reasoning level. A wrong key, a missing login, or a reasoning level the model refuses stops it before any question is asked.
+- **Reasoning level**: `default` sends none. Claude API: `none`, `low` to `max` (`none` turns thinking off where the model allows it; Claude Opus 5.5 doesn't). OpenAI: `none` to `xhigh`. Codex: `minimal` to `xhigh`.
+- **Temperature and seed are not sent** to any of these: current Claude models and OpenAI's reasoning models refuse them, and Codex can't set them. Expect some variation between runs.
+- **Rate limits** are waited out and retried. **Running out of credit** or a plan limit pauses the run without grading; continue with `--resume` once it's sorted out.
+- **Refusals** (the Claude API's `refusal` stop) score 0 and are listed in the report as "the model declined to answer". The grader doesn't switch to another model when Claude declines, so every answer in a result comes from the model named.
+- **Claude API**: thinking is adaptive with summarized reasoning, so the report can show it. Answers are streamed, so long ones aren't cut off by connection timeouts.
+- **OpenAI**: OpenAI returns no reasoning text, only how many tokens it used. Its reasoning models need `max_completion_tokens` instead of `max_tokens`; the grader sends that automatically.
+- **Codex** is an agent, so its tools are switched off: no shell, web search, browser, apps or helpers, a read-only sandbox, an empty folder, and your Codex config and rules ignored. If the model calls a tool anyway, that answer is rejected and asked again, never graded. Codex adds its own instructions to every question and can't set the output token limit. The signed-in account's email is removed from everything saved.
+- Results from each of these are labelled with where the answers came from and are never pooled with other results, including results for the same model by another route.
 
 ## Comparing results
 

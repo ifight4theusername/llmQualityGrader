@@ -50,6 +50,14 @@ def total(a):
     return sum(v or 0 for v in a["runs"])
 
 
+PROVIDER_LABELS = {"claude-code": "Claude Code", "claude-api": "Claude API", "codex": "Codex", "openai": "OpenAI API"}
+
+
+def provider_label(name):
+    """How a result's provider is shown; None for a model server."""
+    return PROVIDER_LABELS.get(name, name) if name else None
+
+
 def limit_status(resp):
     """Why a response has no usable answer or an incomplete one; None when it finished normally.
 
@@ -60,6 +68,8 @@ def limit_status(resp):
     if resp.get("error"):
         return None
     has_answer = bool(strip_reasoning(resp.get("answer") or "").strip())
+    if resp.get("finish_reason") == "refusal":
+        return "refusal"
     if resp.get("finish_reason") == "length":
         return "cut_off" if has_answer else "no_answer"
     return None if has_answer else "empty"
@@ -67,7 +77,8 @@ def limit_status(resp):
 
 LIMIT_TEXT = {"no_answer": "token limit reached while still reasoning, no answer written",
               "cut_off": "token limit reached partway through the answer",
-              "empty": "model stopped without writing an answer"}
+              "empty": "model stopped without writing an answer",
+              "refusal": "the model declined to answer"}
 
 
 def md_cell(x):
@@ -354,7 +365,7 @@ def leaderboard_rows(sums):
         m = ss[0]["meta"]
         scores = [r["overall"] for r in runs]
         rows.append({
-            "model": (m.get("model") or "") + (" (Claude Code)" if m.get("provider") else ""), "effort": m.get("effort") or "default", "notes": m.get("notes") or "",
+            "model": (m.get("model") or "") + (f" ({provider_label(m.get('provider'))})" if m.get("provider") else ""), "effort": m.get("effort") or "default", "notes": m.get("notes") or "",
             "concurrency": (m.get("settings") or {}).get("concurrency"),
             "suite": m.get("suite_hash"), "grader": m.get("grader"), "n_items": ss[0]["n_items"],
             "sessions": len(ss), "n_runs": len(runs), "scores": scores, "score": avg({"runs": scores}),

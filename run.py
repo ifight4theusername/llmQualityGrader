@@ -26,13 +26,41 @@ import urllib.error
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-from lqg import GRADER_VERSION, claude_code, client, notify, privacy, report, sandbox, visual  # noqa: E402
+from lqg import GRADER_VERSION, claude_api, claude_code, client, codex, notify, privacy, report, sandbox, visual  # noqa: E402
 from lqg.grade import grade_item, prompt_text  # noqa: E402
 from suite import TIERS, load, suite_hash  # noqa: E402
 from suite import history  # noqa: E402
 
 RESULTS = os.path.join(HERE, "results")
 COMMON_EFFORTS = ["none", "minimal", "low", "medium", "high", "xhigh"]
+# Services reached through a command or SDK rather than an OpenAI-compatible server
+SERVICES = {m.NAME: m for m in (claude_code, claude_api, codex)}
+OPENAI = "openai"  # OpenAI's own API: an OpenAI-compatible server with a few differences
+NOT_READY = (claude_api.NotReady, codex.NotReady)
+
+
+def target_of(url):
+    """Which service a --url names: claude-code, claude-api, codex, openai, or None for a model server."""
+    for name, m in SERVICES.items():
+        if m.is_target(url):
+            return name
+    return OPENAI if client.is_openai(url) else None
+
+
+def resolve_key(a, provider):
+    """The Claude API reads ANTHROPIC_API_KEY (or an `ant auth login` profile) itself; everything else
+    takes --api-key, LQG_API_KEY or OPENAI_API_KEY."""
+    if a.api_key is None and provider != claude_api.NAME:
+        a.api_key = os.environ.get("LQG_API_KEY") or os.environ.get("OPENAI_API_KEY")
+    privacy.add_secret(a.api_key)
+
+
+def openai_models(models):
+    """OpenAI lists every model it has; keep the ones that answer chat questions."""
+    skip = ("audio", "realtime", "tts", "transcribe", "image", "embedding", "search", "moderation", "dall-e", "whisper", "davinci", "babbage")
+    keep = [m for m in models if str(m.get("id", "")).startswith(("gpt-", "o1", "o3", "o4", "chatgpt"))
+            and not any(s in m["id"] for s in skip)]
+    return sorted(keep, key=lambda m: m["id"]) or models
 
 
 def connect(url, port, a):
@@ -110,21 +138,50 @@ def slug(s):
 
 
 # ------------------------------------------------------------------ run
-def pick_claude(a):
-    """Choose a Claude model and make one tiny request: proves the login works and gives the exact model name."""
+def pick_from(ids, what="Model"):
+    for n, i in enumerate(ids, 1):
+        print(f"  {n}. {i}")
+    pick = ask(f"{what} number", "1", lambda x: None if x.isdigit() and 1 <= int(x) <= len(ids) else "pick a listed number")
+    return ids[int(pick) - 1]
+
+
+def pick_service_model(a, provider):
+    """Choose the model for a service (Claude Code, Claude API, Codex)."""
     if a.extra_body:
-        sys.exit("--extra-body does not work with claude-code")
-    model = a.model
-    if not model:
-        for n, i in enumerate(claude_code.MODELS, 1):
-            print(f"  {n}. {i}")
-        pick = ask("Model number", "1", lambda x: None if x.isdigit() and 1 <= int(x) <= len(claude_code.MODELS) else "pick a listed number")
-        model = claude_code.MODELS[int(pick) - 1]
-    print("checking the Claude Code login …", flush=True)
+        sys.exit(f"--extra-body does not work with {provider}")
+    if a.model:
+        return a.model
+    if provider == claude_code.NAME:
+        return pick_from(claude_code.MODELS)
+    if provider == claude_api.NAME:
+        try:
+            return pick_from(claude_api.list_models(a.api_key))
+        except (claude_api.NotReady, claude_code.PlanLimit, OSError) as e:
+            sys.exit(f"The Claude API is not ready: {e}")
+    return ask(f"Model name (blank = Codex's default)", "") or codex.DEFAULT_MODEL
+
+
+def check_ready(a, provider, model, effort, base=None, token_field="max_tokens"):
+    """One tiny request with the chosen settings: proves the login or key works, that the model accepts
+    the reasoning level, and gives the exact model name."""
+    label = report.provider_label(provider) or "the server"
+    print(f"checking {label} with {model} …", flush=True)
     try:
-        return claude_code.chat(model, "Reply with OK.", effort="low", timeout=120)["served_model"] or model
-    except (OSError, claude_code.PlanLimit) as e:
-        sys.exit(f"Claude Code is not ready: {e}\nTo sign in, start `claude` and enter /login.")
+        if provider == OPENAI:
+            res = client.chat(base, model, "Reply with OK.", effort=effort, max_tokens=512, temperature=None,
+                              api_key=a.api_key, timeout=120, token_field=token_field)
+        elif provider == claude_api.NAME:
+            res = claude_api.chat(model, "Reply with OK.", effort=effort, max_tokens=512, api_key=a.api_key, timeout=120)
+        elif provider == claude_code.NAME:
+            res = claude_code.chat(model, "Reply with OK.", effort=effort or "low", timeout=120)
+        else:
+            res = codex.chat(model, "Reply with OK.", effort=effort, timeout=300)
+    except urllib.error.HTTPError as e:
+        sys.exit(f"{label} rejected the settings: HTTP {e.code} {e.read().decode(errors='replace')[:300]}")
+    except (OSError, claude_code.PlanLimit, *NOT_READY) as e:
+        hint = {claude_code.NAME: "\nTo sign in, start `claude` and enter /login.", codex.NAME: "\nTo sign in, run `codex login`."}
+        sys.exit(f"{label} is not ready: {e}{hint.get(provider, '')}")
+    return res.get("served_model") or model
 
 
 def cmd_run(a):
@@ -176,10 +233,13 @@ def run_suite(a):
         with open(os.path.join(rdir, "meta.json")) as f:
             meta = json.load(f)
         model, effort, n_runs = meta["model"], meta["effort"], meta["n_runs"]
-        claude = meta.get("provider") == claude_code.NAME
+        provider = meta.get("provider")
+        resolve_key(a, provider)
         base = privacy.load_endpoints().get(meta["label"])
-        if claude:
+        if provider in SERVICES:
             base = None
+        elif provider == OPENAI:
+            base, _ = connect(client.OPENAI_URL, None, a)
         elif not base:
             url = a.url or ask("Model server URL or host for this result (not stored in results/)")
             port = a.port if a.port is not None else ask("Port (blank = from URL / scheme default)", "")
@@ -190,6 +250,7 @@ def run_suite(a):
         a.max_tokens, a.temperature, a.seed, a.timeout, a.concurrency = (s["max_tokens"], s["temperature"], s["seed"],
                                                                          s["timeout"], s["concurrency"])
         extra = s.get("extra_body")
+        token_field = s.get("token_field") or "max_tokens"
         if meta.get("only"):
             items = [i for i in items if i["id"] in set(meta["only"])]
         else:  # results from before the ultra tier existed asked core + hard
@@ -197,13 +258,23 @@ def run_suite(a):
         ask_ntfy(a)
         print(f"resuming {rdir}: {model} effort={effort or 'default'} runs={n_runs}")
     else:
-        url = a.url or ask("Model server URL or host (e.g. llm-box.example.net or http://127.0.0.1), "
-                           "or claude-code to test Claude with your Claude Code login")
-        claude = claude_code.is_target(url)
-        if claude:
-            a.model = pick_claude(a)
-            a.temperature = a.seed = None
-            base, models = None, [{"id": a.model, "owned_by": "Claude Code", "capabilities": {"reasoning_efforts": claude_code.EFFORTS}}]
+        url = a.url or ask("Model server URL or host (e.g. llm-box.example.net or http://127.0.0.1); or a service: "
+                           "claude-code (your Claude login), claude-api (Anthropic API key), "
+                           "codex (your ChatGPT login), openai (OpenAI API key)")
+        provider = target_of(url)
+        resolve_key(a, provider)
+        token_field = "max_tokens"
+        if provider in SERVICES:
+            mod = SERVICES[provider]
+            a.model = pick_service_model(a, provider)
+            a.temperature = a.seed = None  # these services don't let the grader set them
+            base, models = None, [{"id": a.model, "owned_by": mod.LABEL if hasattr(mod, "LABEL") else "Claude Code",
+                                   "capabilities": {"reasoning_efforts": mod.EFFORTS}}]
+        elif provider == OPENAI:
+            a.temperature = a.seed = None  # OpenAI's reasoning models refuse any temperature but the default
+            token_field = "max_completion_tokens"
+            base, models = connect(client.OPENAI_URL, None, a)
+            models = openai_models(models)
         else:
             port = a.port if a.port is not None else ask("Port (blank = from URL / scheme default)", "")
             base, models = connect(url, port, a)
@@ -222,9 +293,12 @@ def run_suite(a):
         choices = ["default"] + list(efforts)
         effort = a.effort or ask(f"Reasoning level ({' / '.join(choices)}; 'default' sends nothing)", "default",
                                  lambda x: None if x in choices else f"choose one of {choices}")
-        if claude and effort not in choices:
+        if provider in SERVICES and effort not in choices:
             sys.exit(f"--effort: choose one of {choices}")
         effort = None if effort == "default" else effort
+        if provider:
+            model = check_ready(a, provider, model, effort, base, token_field)
+            info = dict(info, id=model)
         if not a.only:
             counts = {t: sum(1 for i in items if i["tier"] == t) for t in TIERS}
             tiers = parse_tiers(a.tier or ask(
@@ -253,10 +327,11 @@ def run_suite(a):
         os.makedirs(rdir, exist_ok=True)
         if base:
             privacy.save_endpoint(os.path.basename(rdir), base)
-        meta = {"label": os.path.basename(rdir), "model": model, "model_info": info, "provider": claude_code.NAME if claude else None,
+        meta = {"label": os.path.basename(rdir), "model": model, "model_info": info, "provider": provider,
                 "effort": effort, "n_runs": n_runs, "notes": notes,
                 "settings": {"max_tokens": a.max_tokens, "temperature": a.temperature, "seed": a.seed,
-                             "timeout": a.timeout, "concurrency": a.concurrency, "extra_body": extra},
+                             "timeout": a.timeout, "concurrency": a.concurrency, "extra_body": extra,
+                             **({"token_field": token_field} if token_field != "max_tokens" else {})},
                 "only": [i["id"] for i in items] if a.only else None,
                 "tiers": tiers, "suite_hash": suite_hash(items), "prompt_hashes": prompt_hashes(items), "grader": GRADER_VERSION, "toolchain": toolchain_versions(tools),
                 "started": time.strftime("%Y-%m-%d %H:%M:%S"), "run_timing": []}
@@ -274,22 +349,30 @@ def run_suite(a):
                     if not r.get("error"):
                         done[(r["run"], r["id"])] = r
     lock = threading.Lock()
-    limit = []  # set when the Claude plan's usage limit is hit: stop asking, keep what we have
+    limit = []  # set when a plan or credit limit is hit, or the service stops accepting requests: stop asking, keep what we have
 
     def one(run, it):
         last = None
         if limit:
-            return {"run": run, "id": it["id"], "answer": "", "error": "not asked: usage limit reached"}
+            return {"run": run, "id": it["id"], "answer": "", "error": "not asked: the run was stopped"}
         for attempt in range(3):
             try:
-                res = claude_code.chat(model, prompt_text(it), effort=effort, max_tokens=a.max_tokens,
-                                       timeout=a.timeout) if claude else client.chat(base, model, prompt_text(it), effort=effort, max_tokens=a.max_tokens,
-                                  temperature=a.temperature, seed=a.seed, extra_body=extra, api_key=a.api_key,
-                                  timeout=a.timeout)
+                if provider == claude_api.NAME:
+                    res = claude_api.chat(model, prompt_text(it), effort=effort, max_tokens=a.max_tokens, api_key=a.api_key, timeout=a.timeout)
+                elif provider in SERVICES:
+                    res = SERVICES[provider].chat(model, prompt_text(it), effort=effort, max_tokens=a.max_tokens, timeout=a.timeout)
+                else:
+                    res = client.chat(base, model, prompt_text(it), effort=effort, max_tokens=a.max_tokens,
+                                      temperature=a.temperature, seed=a.seed, extra_body=extra, api_key=a.api_key,
+                                      timeout=a.timeout, token_field=token_field)
                 return {"run": run, "id": it["id"], **res, "error": None}
             except claude_code.PlanLimit as e:
-                limit.append(str(e))
+                limit.append(f"usage or credit limit reached: {e}")
                 last = f"usage limit reached: {e}"
+                break
+            except NOT_READY as e:  # e.g. the key was revoked: asking again won't help
+                limit.append(str(e))
+                last = str(e)
                 break
             except (urllib.error.URLError, OSError, ValueError, KeyError) as e:
                 last = f"{type(e).__name__}: {e}"
@@ -343,8 +426,8 @@ def run_suite(a):
     meta["finished"] = time.strftime("%Y-%m-%d %H:%M:%S")
     write_json(os.path.join(rdir, "meta.json"), meta, terms)
     if limit:  # a score with most answers missing would mislead, so do not grade yet
-        text = f"{len(done)} of {n_runs * len(items)} answers saved. Your Claude plan's usage limit was reached: {limit[0]}"
-        print(f"\n{text}\nNot graded yet. When the limit resets, continue with: python3 run.py run --resume {rdir}")
+        text = f"{len(done)} of {n_runs * len(items)} answers saved. Stopped early: {limit[0]}"
+        print(f"\n{text}\nNot graded yet. Once that is sorted out, continue with: python3 run.py run --resume {rdir}")
         return f"Paused: {model} ({effort or 'default'})", privacy.scrub_text(text, terms), False
     if missing:
         print(f"\n{len(missing)} request(s) failed after retries; they score 0. Resume with: python3 run.py run --resume {rdir}")
@@ -659,14 +742,15 @@ def build_parser():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd")
     r = sub.add_parser("run", help="query a model and grade (default)")
-    r.add_argument("--url", help="server URL or host; scheme optional (https tried first); or claude-code for Claude through your Claude Code login")
+    r.add_argument("--url", help="server URL or host; scheme optional (https tried first); or a service: claude-code (your Claude login), "
+                                 "claude-api (Anthropic API key), codex (your ChatGPT login), openai (OpenAI API key)")
     r.add_argument("--port", help="port (overrides any port in --url)")
     r.add_argument("--effort", help="reasoning level, or 'default' to send none")
     r.add_argument("--runs", type=int, help="number of full passes over the suite")
     r.add_argument("--model", help="model id (default: the only model served, else ask)")
-    r.add_argument("--api-key", default=os.environ.get("LQG_API_KEY") or os.environ.get("OPENAI_API_KEY"),
-                   help="bearer token if the server needs one (or set LQG_API_KEY / OPENAI_API_KEY); "
-                        "asked for interactively on HTTP 401/403; never written to disk")
+    r.add_argument("--api-key", help="API key if the server or service needs one; never written to disk. Defaults: "
+                                     "LQG_API_KEY or OPENAI_API_KEY; for claude-api, ANTHROPIC_API_KEY or an `ant auth login` profile. "
+                                     "Asked for interactively on HTTP 401/403")
     r.add_argument("--max-tokens", type=int, default=None,
                    help="output token limit per answer, reasoning included (default 32768, or 65536 with ultra; asked for interactively)")
     r.add_argument("--temperature", type=float, default=0.0)
@@ -705,7 +789,7 @@ def build_parser():
     f.add_argument("result_dirs", nargs="+")
     f.add_argument("--url", help="server URL, if it isn't remembered for this result")
     f.add_argument("--port")
-    f.add_argument("--api-key", default=os.environ.get("LQG_API_KEY") or os.environ.get("OPENAI_API_KEY"))
+    f.add_argument("--api-key")
     f.add_argument("--ntfy", default="none", metavar="TOPIC", help="notify when done (default none)")
     f.add_argument("--jobs", type=int)
     f.add_argument("--unsafe-no-sandbox", action="store_true")

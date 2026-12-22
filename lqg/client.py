@@ -6,6 +6,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from lqg.claude_code import PlanLimit
+
 
 def normalize_base_url(raw: str, port: str | int | None) -> list[str]:
     """Turn user input ('host', 'host:port', 'https://host/v1', ...) into candidate base URLs ending in /v1.
@@ -61,8 +63,24 @@ def probe(candidates, api_key=None):
     raise ConnectionError("no endpoint answered:\n  " + "\n  ".join(errs))
 
 
+OPENAI_URL = "https://api.openai.com/v1"
+
+
+def is_openai(text) -> bool:
+    return (text or "").strip().lower() in ("openai", "openai-api")
+
+
+def _retry_after(e, attempt):
+    try:
+        return min(120.0, max(1.0, float(e.headers.get("retry-after") or 0)))
+    except (TypeError, ValueError, AttributeError):
+        pass
+    return min(120.0, 5.0 * 2 ** attempt)
+
+
 def chat(base_url, model, prompt, *, effort=None, max_tokens=None, temperature=0.0, seed=None,
-         extra_body=None, api_key=None, timeout=1800):
+         extra_body=None, api_key=None, timeout=1800, token_field="max_tokens"):
+    """token_field: OpenAI's own API wants max_completion_tokens; most local servers want max_tokens."""
     body = {"model": model, "messages": [{"role": "user", "content": prompt}]}
     if temperature is not None:
         body["temperature"] = temperature
@@ -71,11 +89,23 @@ def chat(base_url, model, prompt, *, effort=None, max_tokens=None, temperature=0
     if effort:
         body["reasoning_effort"] = effort
     if max_tokens:
-        body["max_tokens"] = max_tokens
+        body[token_field] = max_tokens
     if extra_body:
         body.update(extra_body)
-    t0 = time.monotonic()
-    data = _req(base_url + "/chat/completions", body, api_key, timeout)
+    for attempt in range(8):  # "too many requests": wait as the server asks (or back off), then try again
+        t0 = time.monotonic()
+        try:
+            data = _req(base_url + "/chat/completions", body, api_key, timeout)
+            break
+        except urllib.error.HTTPError as e:
+            if e.code != 429:
+                raise
+            detail = e.read().decode(errors="replace")[:400]
+            if "insufficient_quota" in detail or "billing" in detail.lower():
+                raise PlanLimit(f"the API account is out of credit or over its spending limit: {detail}") from None
+            if attempt == 7:
+                raise
+            time.sleep(_retry_after(e, attempt))
     elapsed = time.monotonic() - t0
     ch = data["choices"][0]
     msg = ch.get("message") or {}

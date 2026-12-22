@@ -471,5 +471,138 @@ class TestRunTiming(unittest.TestCase):
             self.assertGreater(total["wall_clock_s"], first["wall_clock_s"] + 0.5)
 
 
+class TestServices(unittest.TestCase):
+    """Claude API, OpenAI API and Codex: requests are built right and answers come back in the common shape."""
+
+    def test_claude_api_request(self):
+        from lqg import claude_api
+        b = claude_api.request("claude-opus-5-5", "q", "high", 65536)
+        self.assertEqual((b["thinking"]["type"], b["output_config"], b["max_tokens"]), ("adaptive", {"effort": "high"}, 65536))
+        self.assertNotIn("temperature", b)
+        self.assertNotIn("output_config", claude_api.request("claude-opus-5-5", "q", None, 100))
+        self.assertEqual(claude_api.request("claude-sonnet-5-5", "q", "none", 100)["thinking"], {"type": "between_tools"})
+        self.assertEqual(claude_api.request("claude-haiku-5-5", "q", "none", 100)["thinking"], {"type": "disabled"})
+
+    def test_claude_api_parse(self):
+        from types import SimpleNamespace as NS
+        from lqg import claude_api
+        msg = NS(content=[NS(type="thinking", thinking="hmm"), NS(type="text", text='{"a": 1}')], stop_reason="max_tokens",
+                 model="claude-opus-5-5", usage=NS(input_tokens=10, cache_creation_input_tokens=0, cache_read_input_tokens=5,
+                                                     output_tokens=99, output_tokens_details=NS(thinking_tokens=80)))
+        r = claude_api.parse(msg)
+        self.assertEqual((r["answer"], r["reasoning"], r["finish_reason"], r["prompt_tokens"], r["completion_tokens"], r["reasoning_tokens"]),
+                         ('{"a": 1}', "hmm", "length", 15, 99, 80))
+        msg.stop_reason = "refusal"
+        from lqg.report import limit_status
+        self.assertEqual(limit_status(claude_api.parse(msg)), "refusal")
+
+    def test_codex_command_switches_tools_off(self):
+        from unittest import mock
+        from lqg import codex
+        with mock.patch("shutil.which", return_value="/usr/bin/codex"):
+            cmd = codex.command("gpt-x", "high")
+            self.assertNotIn("-m", codex.command(codex.DEFAULT_MODEL, None))
+        for f in ("shell_tool", "unified_exec", "browser_use", "computer_use"):
+            self.assertIn(f, cmd)
+        self.assertIn("read-only", cmd)
+        self.assertIn("--ignore-user-config", cmd)
+        self.assertEqual(cmd[cmd.index("-m") + 1], "gpt-x")
+        self.assertIn("model_reasoning_effort=high", cmd)
+
+    def test_codex_parse(self):
+        from lqg import codex
+        from lqg.claude_code import PlanLimit
+        ev = lambda *xs: "\n".join(json.dumps(x) for x in xs)
+        done = {"type": "turn.completed", "usage": {"input_tokens": 50, "cached_input_tokens": 0, "output_tokens": 30, "reasoning_output_tokens": 20}}
+        out = ev({"type": "thread.started", "thread_id": "t"}, {"type": "item.completed", "item": {"id": "0", "type": "reasoning", "text": "think"}},
+                 {"type": "item.completed", "item": {"id": "1", "type": "agent_message", "text": "OK"}}, done)
+        r = codex.parse(out, "", "gpt-x")
+        self.assertEqual((r["answer"], r["reasoning"], r["completion_tokens"], r["reasoning_tokens"], r["served_model"]), ("OK", "think", 30, 20, "gpt-x"))
+        with self.assertRaisesRegex(OSError, "tools"):
+            codex.parse(ev({"type": "item.completed", "item": {"type": "command_execution", "command": "python3"}},
+                           {"type": "item.completed", "item": {"type": "agent_message", "text": "42"}}, done))
+        with self.assertRaises(PlanLimit):
+            codex.parse(ev({"type": "turn.failed", "error": {"message": "You've hit your usage limit."}}))
+        with self.assertRaises(codex.NotReady):
+            codex.parse("", "Error: Not logged in. Run `codex login` or set CODEX_API_KEY.")
+
+    def test_openai_token_field_and_rate_limits(self):
+        import io
+        import urllib.error
+        from unittest import mock
+        from lqg import client
+        from lqg.claude_code import PlanLimit
+        ok = {"choices": [{"message": {"content": "hi"}, "finish_reason": "stop"}], "usage": {"completion_tokens": 3}, "model": "gpt-x"}
+        busy = urllib.error.HTTPError("u", 429, "Too Many Requests", {"retry-after": "1"}, io.BytesIO(b'{"error":{"type":"rate_limit"}}'))
+        sent = []
+        replies = [busy, ok]
+
+        def fake(url, body=None, api_key=None, timeout=30):
+            sent.append(body)
+            r = replies.pop(0)
+            if isinstance(r, Exception):
+                raise r
+            return r
+        with mock.patch.object(client, "_req", fake), mock.patch.object(client.time, "sleep") as slept:
+            r = client.chat(client.OPENAI_URL, "gpt-x", "q", max_tokens=100, temperature=None, token_field="max_completion_tokens")
+        self.assertEqual(r["answer"], "hi")
+        self.assertEqual(slept.call_count, 1)
+        self.assertEqual(sent[-1]["max_completion_tokens"], 100)
+        self.assertNotIn("max_tokens", sent[-1])
+        self.assertNotIn("temperature", sent[-1])
+        broke = urllib.error.HTTPError("u", 429, "Too Many Requests", {}, io.BytesIO(b'{"error":{"code":"insufficient_quota"}}'))
+        with mock.patch.object(client, "_req", side_effect=broke), self.assertRaises(PlanLimit):
+            client.chat(client.OPENAI_URL, "gpt-x", "q")
+
+    def test_runs_through_each_service(self):
+        """A short run through each service, with the service itself faked: settings, labels and answers land right."""
+        import tempfile
+        from unittest import mock
+        import run
+        from lqg import claude_api, client, codex, report
+        ids = ["A01", "A03"]
+
+        def answer(prompt):
+            iid = next(i for i in ids if run.prompt_text(BY_ID[i]) == prompt) if prompt != "Reply with OK." else None
+            return golden_text(BY_ID[iid]) if iid else "OK"
+
+        def rec(prompt, model):
+            return {"answer": answer(prompt), "reasoning": "", "finish_reason": "stop", "prompt_tokens": 9, "completion_tokens": 5,
+                    "reasoning_tokens": None, "served_model": model, "system_fingerprint": None, "elapsed_s": 0.1}
+
+        cases = {
+            "claude-api": [mock.patch.object(claude_api, "list_models", lambda key=None: ["claude-opus-5-5"]),
+                           mock.patch.object(claude_api, "chat", lambda m, p, **k: rec(p, m))],
+            "codex": [mock.patch.object(codex, "chat", lambda m, p, **k: rec(p, m))],
+            "openai": [mock.patch.object(client, "probe", lambda c, key=None: (client.OPENAI_URL, [{"id": "gpt-x"}, {"id": "text-embedding-3"}])),
+                       mock.patch.object(client, "chat", lambda base, m, p, **k: dict(rec(p, m), token_field=k.get("token_field")))],
+        }
+        for url, patches in cases.items():
+            with self.subTest(url), tempfile.TemporaryDirectory() as t:
+                for p_ in patches:
+                    p_.start()
+                try:
+                    args = ["run", "--url", url, "--effort", "default", "--runs", "1", "--only", ",".join(ids), "--concurrency", "1",
+                            "--max-tokens", "100", "--notes", "", "--ntfy", "none", "--out", t, "--no-grade", "--api-key", "k"]
+                    if url == "codex":
+                        args += ["--model", "gpt-x"]
+                    run.cmd_run(run.build_parser().parse_args(args))
+                finally:
+                    mock.patch.stopall()
+                d = os.path.join(t, os.listdir(t)[0])
+                with open(os.path.join(d, "meta.json")) as f:
+                    meta = json.load(f)
+                with open(os.path.join(d, "responses.jsonl")) as f:
+                    rows = [json.loads(x) for x in f]
+                self.assertEqual(meta["provider"], url)
+                self.assertIsNone(meta["settings"]["temperature"])
+                self.assertEqual(sorted(r["id"] for r in rows if not r["error"]), ids)
+                self.assertTrue(report.provider_label(url))
+                if url == "openai":
+                    self.assertEqual(meta["model"], "gpt-x")
+                    self.assertEqual(meta["settings"]["token_field"], "max_completion_tokens")
+                    self.assertEqual(rows[0]["token_field"], "max_completion_tokens")
+
+
 if __name__ == "__main__":
     unittest.main()

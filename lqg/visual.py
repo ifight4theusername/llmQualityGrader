@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 from xml.sax.saxutils import escape
 
-from lqg.report import COUNT_KEYS, avg, fmt_dur, fmt_int, fmt_pct, leaderboard_categories, leaderboard_warnings, tier_of, total, TIERS
+from lqg.report import COUNT_KEYS, avg, fmt_dur, fmt_int, fmt_pct, leaderboard_categories, leaderboard_warnings, provider_label, tier_of, total, TIERS
 
 # Default categorical palette (validated order, light surface). Assigned in fixed order.
 SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
@@ -180,7 +180,7 @@ def result_card_svg(S):
         yb += 36 + ((len(worst) + 1) // 2) * 24 + 10
     h = yb + 44
     body += _footer(h - 20, f"LLM Quality Grader · deterministic grading, no LLM judge · grader {m.get('grader')} · suite {m.get('suite_hash')} · "
-                            + ("via Claude Code" if m.get("provider") else f"temperature {(m.get('settings') or {}).get('temperature')}"))
+                            + (f"via {provider_label(m.get('provider'))}" if m.get("provider") else f"temperature {(m.get('settings') or {}).get('temperature')}"))
     return _svg(h, body)
 
 
