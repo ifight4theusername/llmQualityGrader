@@ -689,5 +689,40 @@ class TestServerSampling(unittest.TestCase):
         self.assertEqual(report.sampling_line({"provider": "claude-code", "settings": {}}), "via Claude Code")
 
 
+class TestCodexModels(unittest.TestCase):
+    def test_codex_offers_a_numbered_list(self):
+        """Codex models are listed from `codex debug models`, hidden ones left out, best first."""
+        from unittest import mock
+        import run
+        from lqg import codex
+        catalog = {"models": [
+            {"slug": "gpt-b", "display_name": "GPT-B", "visibility": "list", "priority": 2,
+             "supported_reasoning_levels": [{"effort": "low"}, {"effort": "high"}]},
+            {"slug": "gpt-hidden", "display_name": "Hidden", "visibility": "hide", "priority": 0},
+            {"slug": "gpt-a", "display_name": "GPT-A", "visibility": "list", "priority": 1,
+             "supported_reasoning_levels": [{"effort": "medium"}, {"effort": "xhigh"}]}]}
+        done = mock.Mock(stdout=json.dumps(catalog), stderr="", returncode=0)
+        with mock.patch.object(codex.shutil, "which", lambda x: "/usr/bin/codex"), \
+                mock.patch.object(codex.subprocess, "run", lambda *x, **k: done):
+            self.assertEqual([m["id"] for m in codex.list_models()], ["gpt-a", "gpt-b"])
+            a = run.build_parser().parse_args(["run", "--url", "codex"])
+            with mock.patch.object(run, "ask", lambda *x, **k: "2"):
+                self.assertEqual(run.pick_service_model(a, "codex"), "gpt-b")
+            self.assertEqual(a.service_efforts, ["low", "high"])
+            with mock.patch.object(run, "ask", lambda *x, **k: "3"):
+                self.assertEqual(run.pick_service_model(a, "codex"), codex.DEFAULT_MODEL)
+
+    def test_codex_falls_back_to_typing_a_name(self):
+        from unittest import mock
+        import run
+        from lqg import codex
+        bad = mock.Mock(stdout="not json", stderr="", returncode=1)
+        with mock.patch.object(codex.shutil, "which", lambda x: "/usr/bin/codex"), \
+                mock.patch.object(codex.subprocess, "run", lambda *x, **k: bad), \
+                mock.patch.object(run, "ask", lambda *x, **k: "gpt-typed"):
+            a = run.build_parser().parse_args(["run", "--url", "codex"])
+            self.assertEqual(run.pick_service_model(a, "codex"), "gpt-typed")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -47,6 +47,32 @@ def command(model, effort):
     return cmd + ["-"]  # the question comes on stdin
 
 
+def list_models(timeout=60):
+    """The models Codex offers in its model picker, best first: [{"id", "name", "efforts", "default_effort"}].
+
+    Uses `codex debug models`, which refreshes the catalog for the signed-in account (or falls back to
+    the catalog bundled with Codex). Models Codex hides from its own picker are left out.
+    """
+    exe = shutil.which("codex")
+    if not exe:
+        raise NotReady("the `codex` command is not installed or not on PATH (npm install -g @openai/codex, then `codex login`)")
+    try:
+        p = subprocess.run([exe, "debug", "models"], capture_output=True, text=True, timeout=timeout)
+        data = json.loads(p.stdout)
+    except (subprocess.TimeoutExpired, ValueError, OSError) as e:
+        raise NotReady(f"could not read Codex's model list ({type(e).__name__})") from None
+    models = [m for m in (data.get("models") or []) if isinstance(m, dict) and m.get("slug") and m.get("visibility") == "list"]
+    models.sort(key=lambda m: (m.get("priority") is None, m.get("priority") or 0))
+    out = []
+    for m in models:
+        levels = [r.get("effort") for r in (m.get("supported_reasoning_levels") or []) if isinstance(r, dict) and r.get("effort")]
+        out.append({"id": m["slug"], "name": m.get("display_name") or m["slug"], "efforts": levels or EFFORTS,
+                    "default_effort": m.get("default_reasoning_level")})
+    if not out:
+        raise NotReady("Codex returned an empty model list")
+    return out
+
+
 def chat(model, prompt, *, effort=None, max_tokens=None, timeout=1800):
     cmd = command(model, effort)
     t0 = time.monotonic()

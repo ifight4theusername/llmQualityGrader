@@ -98,9 +98,9 @@ python3 run.py run --url openai --model <model> --effort high --runs 3
 python3 run.py run --url codex --model <model> --effort high --runs 3
 ```
 
-- **Model**: the Claude API and OpenAI list their models to choose from (chat models only, for OpenAI). For Codex, type a model name, or leave it blank for Codex's default; the result is then recorded as `codex-default`.
+- **Model**: the Claude API and OpenAI list their models to choose from (chat models only, for OpenAI). Codex lists the models in its own model picker for your account (from `codex debug models`), best first, plus a "Codex's default" choice recorded as `codex-default`. If the list can't be read, type a model name instead.
 - **Check before the run**: one tiny request with the chosen model and reasoning level. A wrong key, a missing login, or a reasoning level the model refuses stops it before any question is asked.
-- **Reasoning level**: `default` sends none. Claude API: `none`, `low` to `max` (`none` turns thinking off where the model allows it; Claude Opus 5.5 doesn't). OpenAI: `none` to `xhigh`. Codex: `minimal` to `xhigh`.
+- **Reasoning level**: `default` sends none. Claude API: `none`, `low` to `max` (`none` turns thinking off where the model allows it; Claude Opus 5.5 doesn't). OpenAI: `none` to `xhigh`. Codex: the levels the chosen model supports, as listed by Codex.
 - **Temperature and seed are not sent** to any of these: current Claude models and OpenAI's reasoning models refuse them, and Codex can't set them. Expect some variation between runs.
 - **Rate limits** are waited out and retried. **Running out of credit** or a plan limit pauses the run without grading; continue with `--resume` once it's sorted out.
 - **Refusals** (the Claude API's `refusal` stop) score 0 and are listed in the report as "the model declined to answer". The grader doesn't switch to another model when Claude declines, so every answer in a result comes from the model named.

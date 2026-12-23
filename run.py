@@ -138,9 +138,9 @@ def slug(s):
 
 
 # ------------------------------------------------------------------ run
-def pick_from(ids, what="Model"):
+def pick_from(ids, what="Model", labels=None):
     for n, i in enumerate(ids, 1):
-        print(f"  {n}. {i}")
+        print(f"  {n}. {labels[n - 1] if labels else i}")
     pick = ask(f"{what} number", "1", lambda x: None if x.isdigit() and 1 <= int(x) <= len(ids) else "pick a listed number")
     return ids[int(pick) - 1]
 
@@ -158,7 +158,16 @@ def pick_service_model(a, provider):
             return pick_from(claude_api.list_models(a.api_key))
         except (claude_api.NotReady, claude_code.PlanLimit, OSError) as e:
             sys.exit(f"The Claude API is not ready: {e}")
-    return ask(f"Model name (blank = Codex's default)", "") or codex.DEFAULT_MODEL
+    try:
+        listed = codex.list_models()
+    except codex.NotReady as e:
+        print(f"note: {e}; type the model name instead")
+        return ask("Model name (blank = Codex's default)", "") or codex.DEFAULT_MODEL
+    ids = [m["id"] for m in listed] + [codex.DEFAULT_MODEL]
+    labels = [f"{m['name']} ({m['id']})" if m["name"] != m["id"] else m["id"] for m in listed] + ["Codex's default (Codex picks)"]
+    model = pick_from(ids, labels=labels)
+    a.service_efforts = next((m["efforts"] for m in listed if m["id"] == model), None)
+    return model
 
 
 def check_ready(a, provider, model, effort, base=None, token_field="max_tokens"):
@@ -281,7 +290,7 @@ def run_suite(a):
             a.model = pick_service_model(a, provider)
             a.temperature = a.seed = None  # these services don't let the grader set them
             base, models = None, [{"id": a.model, "owned_by": mod.LABEL if hasattr(mod, "LABEL") else "Claude Code",
-                                   "capabilities": {"reasoning_efforts": mod.EFFORTS}}]
+                                   "capabilities": {"reasoning_efforts": getattr(a, "service_efforts", None) or mod.EFFORTS}}]
         elif provider == OPENAI:
             a.temperature = a.seed = None  # OpenAI's reasoning models refuse any temperature but the default
             token_field = "max_completion_tokens"
