@@ -3,7 +3,7 @@
 #include "solution.hpp"
 #undef main
 #include <array>
-#include <chrono>
+#include <ctime>
 #include <random>
 // Independent byte-by-byte model of the specification.
 struct Model {
@@ -80,8 +80,9 @@ TEST(many_gaps_stay_fast) {
   const long long k = 100000; Pool p(k * 20);  // 100,000 gaps of 4..8 bytes between live blocks
   for (long long i = 0; i < 2 * k; i++) CHECK(p.alloc(10) == i * 10);
   for (long long i = 0; i < k; i++) CHECK(p.resize(i * 20 + 10, 2 + i % 5) == i * 20 + 10);
-  auto t0 = std::chrono::steady_clock::now();
-  auto slow = [&] { return std::chrono::steady_clock::now() - t0 > std::chrono::seconds(8); };
+  // CPU time, not wall-clock time: other programs keeping the machine busy must not fail a fast answer.
+  const std::clock_t t0 = std::clock();
+  auto slow = [&] { return double(std::clock() - t0) / CLOCKS_PER_SEC > 8; };
   CHECK(p.freeBlocks() == k); CHECK(p.largestFree() == 8); long long sum = 0;
   for (long long i = 0; i < 150000 && !slow(); i++) {
     long long a = p.alloc(8); CHECK(a >= 0); sum += p.largestFree() + p.freeBytes() + p.freeBlocks(); CHECK(p.release(a));

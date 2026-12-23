@@ -9,11 +9,12 @@
 | Model | `claude-haiku-5-5` |
 | Reasoning effort | `server default` |
 | Runs | 3 |
-| Sampling | temperature=not set, seed=not set, max_tokens=65536, concurrency=4 |
+| Sampling | via Claude Code |
+| Request limits | max_tokens=65536, concurrency=4 |
 | Owned by / backend | Claude Code |
 | Supported efforts | low, medium, high, xhigh, max |
 | Started / finished | 2026-12-21 13:53:58 → 2026-12-21 17:33:21 |
-| Suite / grader | `a962809a06fb41e4` / `lqg-1.0` |
+| Suite / grader | `8762012b05760d7f` / `lqg-1.0` |
 
 ## Scores (0–100) — average and each run (run 1 · run 2 · …)
 
@@ -49,6 +50,7 @@ Items with an identical score in every run: **85/92**
 | Hit the token limit | **1** | 1 · 0 · 0 |
 | …of which gave no answer (all reasoning) | **1** | 1 · 0 · 0 |
 | Stopped without an answer | **0** | 0 · 0 · 0 |
+| Tried to call a tool | **0** | 0 · 0 · 0 |
 
 ## Missing or cut-off answers (max_tokens = 65536)
 

@@ -1,6 +1,6 @@
 # LLM Quality Grader prompt set
 
-92 items · suite `a962809a06fb41e4` · grader `lqg-1.0`
+92 items · suite `8762012b05760d7f` · grader `lqg-1.0`
 
 Each item is sent exactly as shown (JSON items get a fixed one-line format footer). Scoring is mechanical: JSON field checks, text-constraint checks, or hidden unit tests run in a sandbox.
 

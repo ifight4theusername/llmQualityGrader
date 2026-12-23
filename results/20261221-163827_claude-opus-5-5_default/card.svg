@@ -91,5 +91,5 @@
 <text x="48.0" y="670.0" font-size="13" fill="#191919" font-weight="600" text-anchor="start">0.50</text>
 <text x="92.0" y="670.0" font-size="13" fill="#666666" font-weight="400" text-anchor="start">F08 Character-exact acrostic instructions · ultra</text>
 <line x1="48" y1="706" x2="1152" y2="706" stroke="#e6e6e6"/>
-<text x="48.0" y="728.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start">LLM Quality Grader · deterministic grading, no LLM judge · grader lqg-1.0 · suite a962809a06fb41e4 · via Claude Code</text>
+<text x="48.0" y="728.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start">LLM Quality Grader · deterministic grading, no LLM judge · grader lqg-1.0 · suite 8762012b05760d7f · via Claude Code</text>
 </svg>

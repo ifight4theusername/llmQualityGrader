@@ -7,7 +7,7 @@
   "n_runs": 1,
   "started": "2026-12-21 16:20:41",
   "finished": "2026-12-21 17:33:41",
-  "suite_hash": "a962809a06fb41e4",
+  "suite_hash": "8762012b05760d7f",
   "grader": "lqg-1.0",
   "settings": {
    "max_tokens": 65536,
@@ -39,7 +39,8 @@
    "node": "v24.24.0",
    "g++": "g++ (Debian 12.2.0-14+deb12u1) 12.2.0",
    "sandbox": "bubblewrap"
-  }
+  },
+  "server_sampling": null
  },
  "categories": [
   "A. Electrical / circuit design",
@@ -728,6 +729,7 @@
    "truncated": 0,
    "no_answer": 0,
    "empty": 0,
+   "tool_calls": 0,
    "median_latency_s": 5.4695
   }
  ],
@@ -1472,6 +1474,14 @@
    "min": 0,
    "max": 0
   },
+  "tool_calls": {
+   "mean": 0.0,
+   "runs": [
+    0
+   ],
+   "min": 0,
+   "max": 0
+  },
   "median_latency_s": {
    "mean": 5.4695,
    "runs": [
@@ -1482,6 +1492,7 @@
   }
  },
  "incomplete": [],
+ "tool_attempts": [],
  "missed": {
   "F05": [
    [

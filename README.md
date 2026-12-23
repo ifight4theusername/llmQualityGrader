@@ -195,6 +195,7 @@ Question-set history:
 |---|---|
 | v1 (`98f24da963015514` with all tiers) | first release with core, hard and ultra |
 | v2 (`a962809a06fb41e4` with all tiers) | B05 now states the goal (find the source of the voltage); B07 says what the 120 Ω reading is; A16 accepts 3633 or 3634 for the ADC code, both within the allowed resistance tolerance. Results from v1 need `refresh` (B05 and B07 only). |
+| v3 (`8762012b05760d7f` with all tiers) | No question changed. C19's speed test now limits CPU time instead of clock time, so a busy machine can't fail a correct answer. Results from v2 only need `grade`. |
 
 Releasing a change: add the previous set's fingerprints to `suite/history.py` before editing any question.
 

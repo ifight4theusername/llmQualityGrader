@@ -9,11 +9,12 @@
 | Model | `claude-opus-5-5` |
 | Reasoning effort | `server default` |
 | Runs | 1 |
-| Sampling | temperature=not set, seed=not set, max_tokens=65536, concurrency=4 |
+| Sampling | via Claude Code |
+| Request limits | max_tokens=65536, concurrency=4 |
 | Owned by / backend | Claude Code |
 | Supported efforts | low, medium, high, xhigh, max |
 | Started / finished | 2026-12-21 16:20:41 → 2026-12-21 17:33:41 |
-| Suite / grader | `a962809a06fb41e4` / `lqg-1.0` |
+| Suite / grader | `8762012b05760d7f` / `lqg-1.0` |
 
 ## Scores (0–100) — average and each run (run 1 · run 2 · …)
 
@@ -49,6 +50,7 @@ Items with an identical score in every run: **92/92**
 | Hit the token limit | **0** | 0 |
 | …of which gave no answer (all reasoning) | **0** | 0 |
 | Stopped without an answer | **0** | 0 |
+| Tried to call a tool | **0** | 0 |
 
 ## Items (score 0–1)
 
