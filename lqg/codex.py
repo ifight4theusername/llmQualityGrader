@@ -84,6 +84,23 @@ def chat(model, prompt, *, effort=None, max_tokens=None, timeout=1800):
     return dict(parse(p.stdout, p.stderr, model), elapsed_s=round(time.monotonic() - t0, 3))
 
 
+def describe_tool(kind, item):
+    """'tool_call update_plan (failed): {"plan": ...}': which tool, how it ended, and the start of its input."""
+    name = item.get("tool") or item.get("name") or item.get("tool_name")
+    if item.get("server") and name:
+        name = f"{item['server']}/{name}"
+    args = next((item.get(k) for k in ("arguments", "input", "command", "query", "changes", "path") if item.get(k)), None)
+    if args is not None and not isinstance(args, str):
+        args = json.dumps(args, ensure_ascii=False)
+    text = " ".join(x for x in (kind or "unknown", name) if x)
+    if item.get("status"):
+        text += f" ({item['status']})"
+    if args:
+        args = " ".join(args.split())
+        text += ": " + (args[:120] + "…" if len(args) > 120 else args)
+    return text
+
+
 def parse(stdout, stderr="", model=None):
     """Turn `codex exec --json` events into the same record client.chat returns."""
     answer, reasoning, tools, usage, err = "", [], [], None, None
@@ -103,7 +120,7 @@ def parse(stdout, stderr="", model=None):
             elif kind == "error":
                 err = item.get("message") or err
             elif kind not in ANSWER_ITEMS:
-                tools.append(kind or "unknown")
+                tools.append(describe_tool(kind, item))
         elif t == "turn.completed":
             usage = ev.get("usage") or {}
         elif t == "turn.failed":
@@ -123,7 +140,7 @@ def parse(stdout, stderr="", model=None):
             raise NotReady("Codex is not signed in. Run `codex login`")
         raise OSError(f"codex gave no result: {tail}")
     if tools:  # an answer worked out with tools is not comparable with the other models' answers
-        raise OSError(f"the model used Codex tools ({', '.join(sorted(set(tools)))}); answer not counted")
+        raise OSError(f"the model used Codex tools: {'; '.join(dict.fromkeys(tools))}; answer not counted")
     out = usage.get("output_tokens")
     return {
         "answer": answer,
