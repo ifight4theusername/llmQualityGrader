@@ -356,6 +356,57 @@ class TestTokenLimit(unittest.TestCase):
         self.assertIsNone(ls({"answer": "", "error": "timeout"}))
 
 
+class TestToolCalls(unittest.TestCase):
+    QWEN = '<tool_call>\n<function=Bash>\n<parameter=command>\nls\n</parameter>\n</function>\n</tool_call>'
+
+    def test_detection(self):
+        from lqg.report import tool_call as tc
+        for text, name in ((self.QWEN, "Bash"), ('<tool_call>{"name": "run_python", "arguments": {}}</tool_call>', "run_python"),
+                           ('[TOOL_CALLS][{"name": "calc", "arguments": {}}]', "calc"), ('{"name": "calc", "arguments": {"x": 1}}', "calc"),
+                           ('<function_calls><invoke name="bash">', "bash"), ("<|tool_call|>", "unnamed tool"),
+                           ("<｜tool▁calls▁begin｜>", "unnamed tool"), ("<think>hm</think>" + self.QWEN, "Bash")):
+            self.assertEqual(tc({"answer": text, "finish_reason": "stop"}), name, text)
+        self.assertEqual(tc({"answer": "", "finish_reason": "tool_calls", "tool_calls": ["a", "b", "a"]}), "a, b")
+        self.assertEqual(tc({"answer": "", "finish_reason": "tool_calls"}), "unnamed tool")
+        for text in ("", "42", '{"name": "Ames", "points": 3}', "```xml\n" + self.QWEN + "\n```", "<think>" + self.QWEN + "</think>42"):
+            self.assertIsNone(tc({"answer": text, "finish_reason": "stop"}), text)
+        self.assertIsNone(tc({"answer": self.QWEN, "error": "timeout"}))
+
+    def test_no_correct_answer_is_flagged(self):
+        from lqg.extract import tool_markup
+        for iid, it in BY_ID.items():
+            self.assertIsNone(tool_markup(golden_text(it)), iid)
+
+    def test_client_keeps_calls_the_server_parsed(self):
+        from unittest import mock
+        from lqg import client
+        data = {"choices": [{"message": {"content": None, "tool_calls": [{"function": {"name": "bash", "arguments": "{}"}}]},
+                             "finish_reason": "tool_calls"}]}
+        with mock.patch.object(client, "_req", return_value=data):
+            r = client.chat("http://x/v1", "m", "hi")
+        self.assertEqual((r["answer"], r["tool_calls"]), ("", ["bash"]))
+
+    def test_shown_in_report_comparison_and_images(self):
+        from lqg import report, visual
+        items = {"A01": {"category": "A. Electrical", "tier": "core", "title": "t"}}
+        scores = {"items": items, "suite_hash": "x", "grader": "g", "runs": [{"run": n, "items": {"A01": {"score": 1.0 - n + 1}}} for n in (1, 2)]}
+        resp = [{"run": 1, "id": "A01", "answer": "ok", "finish_reason": "stop"},
+                {"run": 2, "id": "A01", "answer": self.QWEN, "finish_reason": "stop"}]
+        S = report.summarize({"model": "m", "settings": {}}, resp, scores)
+        self.assertEqual(S["usage"]["tool_calls"]["runs"], [0, 1])
+        self.assertEqual(S["tool_attempts"], [{"run": 2, "id": "A01", "tool": "Bash", "score": 0.0}])
+        self.assertIn("| A01 | 2 | Bash | 0.00 |", report.render_report(S))
+        self.assertIn("A01 run 2: Bash", report.terminal_summary(S))
+        self.assertIn("1 tool-call attempt<", visual.result_card_svg(S))
+        old = json.loads(json.dumps(S))  # a summary written before tool calls were counted
+        del old["usage"]["tool_calls"], old["tool_attempts"]
+        for r in old["runs"]:
+            del r["tool_calls"]
+        self.assertIn("| Tried to call a tool | **1** <sub>0 · 1</sub> | — |", report.render_comparison([("a", S), ("b", old)]))
+        self.assertIn("Tool calls", visual.comparison_card_svg([("a", S), ("b", old)]))
+        self.assertEqual([report.leaderboard_rows([("a", s)])[0]["tool_calls"] for s in (S, old)], [1, None])
+
+
 class TestQuestionUpdate(unittest.TestCase):
     """Rewording a question: old results can tell which answers are stale, and refresh asks only those."""
     V1 = "98f24da963015514"

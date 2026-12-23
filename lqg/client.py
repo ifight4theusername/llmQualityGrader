@@ -143,6 +143,8 @@ def chat(base_url, model, prompt, *, effort=None, max_tokens=None, temperature=N
         "answer": msg.get("content") or "",
         "reasoning": msg.get("reasoning_content") or msg.get("reasoning") or "",
         "finish_reason": ch.get("finish_reason"),
+        # No tools are ever offered; some servers still parse a call the model makes up and move it out of the answer.
+        "tool_calls": [str((c.get("function") or {}).get("name") or "unnamed tool") for c in msg.get("tool_calls") or []],
         "prompt_tokens": usage.get("prompt_tokens"),
         "completion_tokens": usage.get("completion_tokens"),
         "reasoning_tokens": (usage.get("completion_tokens_details") or {}).get("reasoning_tokens"),

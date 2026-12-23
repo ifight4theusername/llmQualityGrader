@@ -124,9 +124,10 @@ def result_card_svg(S):
     m = S["meta"]
     n = len(S["runs"])
     date = (m.get("started") or "")[:10]
+    calls = total(S["usage"]["tool_calls"])
     body = _header(_fit(m.get("model") or "model", 28, W - 2 * PAD),
                    f"Reasoning effort: {m.get('effort') or 'server default'} · {n} run{'s' if n != 1 else ''} · "
-                   f"{S['n_items']} items · {date}")
+                   f"{S['n_items']} items · {date}" + (f" · {calls} tool-call attempt{'s' if calls != 1 else ''}" if calls else ""))
     top_y = 112
     if m.get("notes"):
         body.append(_t(PAD, 112, _fit("Notes: " + m["notes"], 14, W - 2 * PAD), 14, INK))
@@ -232,10 +233,11 @@ def comparison_card_svg(sums):
             body.append(_t(x1 + 66, ty, _run_list(a["runs"]), num_size - 1, INK2))
     yb = top + group_h * len(groups) + 44
     # usage table
-    body.append(_t(PAD, yb, "Usage (average per run; errors and limit hits are totals)", 15, INK, 600))
+    body.append(_t(PAD, yb, "Usage (average per run; errors, limit hits and tool calls are totals)", 15, INK, 600))
     cols = [("Result", None), ("Wall clock", ("wall_clock_s", fmt_dur)), ("Output tokens", ("completion_tokens", fmt_int)),
-            ("Tokens/s", ("tok_per_s", fmt_pct)), ("Errors", ("errors", fmt_int)), ("Hit limit", ("truncated", fmt_int))]
-    cx = [PAD, PAD + 420, PAD + 560, PAD + 720, PAD + 840, PAD + 960]
+            ("Tokens/s", ("tok_per_s", fmt_pct)), ("Errors", ("errors", fmt_int)), ("Hit limit", ("truncated", fmt_int)),
+            ("Tool calls", ("tool_calls", fmt_int))]
+    cx = [PAD, PAD + 420, PAD + 560, PAD + 720, PAD + 820, PAD + 910, PAD + 1010]
     yy = yb + 28
     for (c, _), xx in zip(cols, cx):
         body.append(_t(xx, yy, c, 12, INK2))
@@ -246,6 +248,9 @@ def comparison_card_svg(sums):
         body.append(_t(PAD + 18, yy, _fit(f"#{n + 1} {m.get('model')} · {m.get('effort') or 'default'}", 13, 390), 13, INK))
         for (_, spec), xx in zip(cols[1:], cx[1:]):
             key, f = spec
+            if key not in s["usage"]:  # graded before this was counted
+                body.append(_t(xx, yy, "—", 13, INK))
+                continue
             body.append(_t(xx, yy, f(total(s["usage"][key]) if key in COUNT_KEYS else avg(s["usage"][key])), 13, INK))
         if m.get("notes"):
             yy += 18
@@ -333,6 +338,8 @@ def leaderboard_card_svg(rows):
             info.append(f"{r['errors']} errors")
         if r["truncated"]:
             info.append(f"{r['truncated']} hit limit")
+        if r["tool_calls"]:
+            info.append(f"{r['tool_calls']} tool call{'s' if r['tool_calls'] != 1 else ''}")
         if len({o["n_items"] for o in rows}) > 1:
             info.append(f"{r['n_items']} items")
         body.append(_t(PAD + 40, ty + 19, _fit(" · ".join(info), 12, 350), 12, INK2))

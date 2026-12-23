@@ -16,6 +16,32 @@ def strip_reasoning(text: str) -> str:
     return text.strip()
 
 
+# Ways models write a tool call as text when the server doesn't parse it: Hermes/Qwen, Llama, Mistral, DeepSeek, Kimi, GLM, Anthropic-style, Harmony.
+_TOOL_MARKUP = re.compile(r"<tool_calls?>|<function=[\w.:-]+>|<function_calls?>|<(?:\w+:)?invoke name=|<\|?[|｜]?tool[_▁]calls?\b|<｜tool▁|<\|python_tag\|>"
+                          r"|\[TOOL_CALLS\]|<\|channel\|>\w+ to=|\bto=functions\.", re.I)
+_TOOL_NAME = re.compile(r"<function=([\w.:-]+)>|invoke name=[\"']([\w.:-]+)|to=functions\.([\w.:-]+)|[\"']name[\"']\s*:\s*[\"']([\w.:-]+)", re.I)
+
+
+def tool_markup(text: str) -> str | None:
+    """The tool a written-out tool call names ("unnamed tool" if unclear); None if the answer has no tool call.
+
+    Code blocks are ignored, so an answer that shows such markup as code is not mistaken for a call.
+    """
+    text = strip_reasoning(text)
+    bare = FENCE_RE.sub("", text)
+    m = _TOOL_MARKUP.search(bare)
+    if m:
+        name = _TOOL_NAME.search(bare, m.start())
+        return next(g for g in name.groups() if g) if name else "unnamed tool"
+    try:  # the whole answer is {"name": ..., "arguments": {...}}
+        obj = json.loads(text)
+    except ValueError:
+        return None
+    if isinstance(obj, dict) and isinstance(obj.get("name"), str) and set(obj) in ({"name", "arguments"}, {"name", "parameters"}):
+        return obj["name"]
+    return None
+
+
 def fenced_blocks(text: str) -> list[tuple[str, str]]:
     """Return [(lang_lowercase, body)] for every fenced block, in order."""
     return [(m.group(1).lower(), m.group(2)) for m in FENCE_RE.finditer(text)]

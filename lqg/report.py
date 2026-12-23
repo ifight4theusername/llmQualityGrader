@@ -4,7 +4,7 @@ import os
 import statistics
 import time
 
-from lqg.extract import strip_reasoning
+from lqg.extract import strip_reasoning, tool_markup
 
 
 def med(xs):
@@ -42,7 +42,7 @@ def tier_of(item_meta):
     return item_meta.get("tier") or "core"
 
 
-COUNT_KEYS = ("errors", "truncated", "no_answer", "empty")
+COUNT_KEYS = ("errors", "truncated", "no_answer", "empty", "tool_calls")
 
 
 def total(a):
@@ -79,6 +79,15 @@ LIMIT_TEXT = {"no_answer": "token limit reached while still reasoning, no answer
               "cut_off": "token limit reached partway through the answer",
               "empty": "model stopped without writing an answer",
               "refusal": "the model declined to answer"}
+
+
+def tool_call(resp):
+    """The tool the model tried to call instead of (or as well as) answering, or None. No tools are offered, so nothing ran."""
+    if resp.get("error"):
+        return None
+    if resp.get("tool_calls"):
+        return ", ".join(dict.fromkeys(resp["tool_calls"]))
+    return tool_markup(resp.get("answer") or "") or ("unnamed tool" if resp.get("finish_reason") in ("tool_calls", "tool_use", "function_call") else None)
 
 
 def md_cell(x):
@@ -128,6 +137,7 @@ def summarize(meta, responses, scores):
             "truncated": sum(1 for x in resp if x.get("finish_reason") == "length"),
             "no_answer": sum(1 for x in resp if limit_status(x) == "no_answer"),
             "empty": sum(1 for x in resp if limit_status(x) == "empty"),
+            "tool_calls": sum(1 for x in resp if tool_call(x)),
             "median_latency_s": med([x.get("elapsed_s") for x in resp if not x.get("error")]),
         })
 
@@ -179,11 +189,14 @@ def summarize(meta, responses, scores):
         "items": item_agg,
         "stable_items": stable,
         "usage": {k: agg(k) for k in ("prompt_tokens", "completion_tokens", "reasoning_tokens", "request_time_s",
-                                      "wall_clock_s", "tok_per_s", "errors", "truncated", "no_answer", "empty", "median_latency_s")},
+                                      "wall_clock_s", "tok_per_s", "errors", "truncated", "no_answer", "empty", "tool_calls", "median_latency_s")},
         "incomplete": [{"run": x["run"], "id": x["id"], "status": limit_status(x),
                         "completion_tokens": x.get("completion_tokens")}
                        for x in sorted(responses, key=lambda x: (x["id"], x["run"]))
                        if x["id"] in items and limit_status(x)],
+        "tool_attempts": [{"run": x["run"], "id": x["id"], "tool": tool_call(x), "score": item_agg[x["id"]]["runs"][k]}
+                          for x in sorted(responses, key=lambda x: (x["id"], x["run"])) if x["id"] in items and tool_call(x)
+                          for k, r in enumerate(runs_out) if r["run"] == x["run"]],
         "missed": missed,
     }
 
@@ -261,7 +274,8 @@ def render_report(S):
                           ("median_latency_s", "Typical request time (s)", fmt_pct),
                           ("errors", "Request errors", fmt_int), ("truncated", "Hit the token limit", fmt_int),
                           ("no_answer", "…of which gave no answer (all reasoning)", fmt_int),
-                          ("empty", "Stopped without an answer", fmt_int)):
+                          ("empty", "Stopped without an answer", fmt_int),
+                          ("tool_calls", "Tried to call a tool", fmt_int)):
         a = U[key]
         out.append(f"| {label} | **{f(total(a) if key in COUNT_KEYS else avg(a))}** | {' · '.join(f(v) for v in a['runs'])} |")
     if S["incomplete"]:
@@ -271,6 +285,13 @@ def render_report(S):
                 "| Item | Run | Output tokens | What happened |", "|---|---:|---:|---|"]
         out += [f"| {x['id']} | {x['run']} | {fmt_int(x['completion_tokens'])} | {LIMIT_TEXT[x['status']]} |"
                 for x in S["incomplete"]]
+    if S["tool_attempts"]:
+        out += ["", "## Tool-call attempts", "",
+                "No tools are offered, but in these answers the model tried to call one anyway. Nothing was run, and the text was graded "
+                "like any other answer, so a low score here may mean \"tried to use a tool\" rather than \"got it wrong\".", "",
+                "| Item | Run | Tool | Score |", "|---|---:|---|---:|"]
+        out += [f"| {x['id']} | {x['run']} | {md_cell(x['tool'])} | {'—' if x['score'] is None else format(x['score'], '.2f')} |"
+                for x in S["tool_attempts"]]
     out += ["", "## Items (score 0–1)", "", "| ID | Title | Average | Per run |", "|---|---|---:|---|"]
     for i, a in S["items"].items():
         out.append(f"| {i} | {S['items_meta'][i]['title']} | **{avg(a):.2f}** | "
@@ -319,13 +340,14 @@ def render_comparison(sums):
         out.append(f"| {c} | " + " | ".join(cell(s["per_category"][c]) if c in s["per_category"] else "—" for _, s in sums) + " |")
     out.append("| Category-balanced | " + " | ".join(cell(s["balanced"]) for _, s in sums) + " |")
     out.append("| Stable items | " + " | ".join(f"{s['stable_items']}/{s['n_items']}" for _, s in sums) + " |")
-    out += ["", "## Usage and timing (average per run; error and token-limit counts are totals)", "", head, sep]
+    out += ["", "## Usage and timing (average per run; error, token-limit and tool-call counts are totals)", "", head, sep]
     for key, label, f in (("wall_clock_s", "Wall clock", fmt_dur), ("completion_tokens", "Completion tokens", fmt_int),
                           ("reasoning_tokens", "Reasoning tokens", fmt_int), ("prompt_tokens", "Prompt tokens", fmt_int),
                           ("tok_per_s", "Output tok/s", fmt_pct), ("median_latency_s", "Typical request time (s)", fmt_pct),
                           ("errors", "Errors", fmt_int), ("truncated", "Hit the token limit", fmt_int),
                           ("no_answer", "…gave no answer (all reasoning)", fmt_int),
-                          ("empty", "Stopped without an answer", fmt_int)):
+                          ("empty", "Stopped without an answer", fmt_int),
+                          ("tool_calls", "Tried to call a tool", fmt_int)):
         out.append(f"| {label} | " + " | ".join(cell(s["usage"][key], f, key in COUNT_KEYS) if key in s["usage"] else "—" for _, s in sums) + " |")
     ids = sorted({i for _, s in sums for i in s["items"]})
     out += ["", "## Items (average score 0–1; ◆ = results disagree by ≥ 0.25)", "",
@@ -441,7 +463,9 @@ def leaderboard_rows(sums):
                            for c in sorted({c for r in runs for c in (r.get("categories") or {})})},
             "tokens": avg({"runs": [r["completion_tokens"] for r in runs]}),
             "time_s": avg({"runs": [r["wall_clock_s"] for r in runs]}),
-            "errors": sum(r.get("errors") or 0 for r in runs), "truncated": sum(r.get("truncated") or 0 for r in runs)})
+            "errors": sum(r.get("errors") or 0 for r in runs), "truncated": sum(r.get("truncated") or 0 for r in runs),
+            # None: graded before tool calls were counted
+            "tool_calls": sum(r["tool_calls"] for r in runs) if all("tool_calls" in r for r in runs) else None})
     rows.sort(key=lambda r: (-r["score"], r["tokens"] or 0, r["model"] or "", r["effort"], r["notes"]))
     for r in rows:  # equal displayed scores share a rank
         r["rank"] = 1 + sum(1 for o in rows if round(o["score"], 1) > round(r["score"], 1))
@@ -466,14 +490,14 @@ def render_leaderboard(rows):
            f"Generated {time.strftime('%Y-%m-%d %H:%M')}. One row per model configuration. Scores, "
            "output tokens (reasoning included) and time are averages over all runs.", ""]
     out += [f"> **Warning:** {w}\n" for w in leaderboard_warnings(rows)]
-    out += ["| Rank | Model | Effort | Score | Each run | Core | Hard | Ultra | Output tokens | Time | Runs | Items | Concurrency | Errors | Hit token limit | Notes |",
-            "|---:|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
+    out += ["| Rank | Model | Effort | Score | Each run | Core | Hard | Ultra | Output tokens | Time | Runs | Items | Concurrency | Errors | Hit token limit | Tool calls | Notes |",
+            "|---:|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
     for r in rows:
         n = f"{r['n_runs']}" + (f" ({r['sessions']} sessions)" if r["sessions"] > 1 else "")
         out.append(f"| {r['rank']} | {md_cell(r['model'])} | {r['effort']} | **{fmt_pct(r['score'])}** | "
                    f"{' · '.join(map(fmt_pct, r['scores']))} | {fmt_pct(r['tiers']['core'])} | {fmt_pct(r['tiers']['hard'])} | {fmt_pct(r['tiers']['ultra'])} | "
                    f"{fmt_int(r['tokens'])} | {fmt_dur(r['time_s'])} | {n} | {r['n_items']} | {r['concurrency']} | "
-                   f"{r['errors']} | {r['truncated']} | {md_cell(r['notes'])} |")
+                   f"{r['errors']} | {r['truncated']} | {fmt_int(r['tool_calls'])} | {md_cell(r['notes'])} |")
     cats = leaderboard_categories(rows)
     if cats:
         out += ["", "## Score by category", "", "Average over all runs, 0–100. **Bold** = best in the category.", "",
@@ -497,13 +521,19 @@ def terminal_summary(S):
     U = S["usage"]
     lines.append(f"Wall clock {fmt_dur(avg(U['wall_clock_s']))} per run (average) · completion tokens "
                  f"{fmt_int(avg(U['completion_tokens']))} per run · {fmt_pct(avg(U['tok_per_s']))} tok/s · "
-                 f"errors {total(U['errors'])} · hit token limit {total(U['truncated'])} (all runs)")
+                 f"errors {total(U['errors'])} · hit token limit {total(U['truncated'])} · "
+                 f"tool-call attempts {total(U['tool_calls'])} (all runs)")
     if S["incomplete"]:
         lines.append("Missing or cut-off answers:")
         lines += [f"  {x['id']} run {x['run']}: {LIMIT_TEXT[x['status']]} ({fmt_int(x['completion_tokens'])} tokens)"
                   for x in S["incomplete"][:12]]
         if len(S["incomplete"]) > 12:
             lines.append(f"  … and {len(S['incomplete']) - 12} more (see report.md)")
+    if S["tool_attempts"]:
+        lines.append("Tried to call a tool (none are offered; graded as written):")
+        lines += [f"  {x['id']} run {x['run']}: {x['tool']}" for x in S["tool_attempts"][:12]]
+        if len(S["tool_attempts"]) > 12:
+            lines.append(f"  … and {len(S['tool_attempts']) - 12} more (see report.md)")
     return "\n".join(lines)
 
 

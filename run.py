@@ -442,7 +442,9 @@ def run_suite(a):
                 st = f"ERROR {r['error']}" if r.get("error") else \
                     f"{r.get('finish_reason')} {r.get('completion_tokens')} tok {r.get('elapsed_s'):.1f}s"
                 why = report.limit_status(r)
-                print(f"   [{k:2}/{len(todo)}] {r['id']} {st}" + (f"  !! {report.LIMIT_TEXT[why]}" if why else ""), flush=True)
+                tool = report.tool_call(r)
+                print(f"   [{k:2}/{len(todo)}] {r['id']} {st}" + (f"  !! {report.LIMIT_TEXT[why]}" if why else "")
+                      + (f"  !! tried to call a tool ({tool})" if tool else ""), flush=True)
         if timing is not None and not timing["segments"]:
             meta["run_timing"].remove(timing)  # no answer at all in this run yet: nothing to time
         write_json(os.path.join(rdir, "meta.json"), meta, terms)
