@@ -208,10 +208,10 @@ def comparison_card_svg(sums):
             groups.append((f"{t.capitalize()} tier", [s.get("per_tier", {}).get(t) for _, s in sums]))
     cats = sorted({c for _, s in sums for c in s["categories"]})
     groups += [(c, [s["per_category"].get(c) for _, s in sums]) for c in cats]
-    bar_h = 18 if k <= 4 else 12
+    bar_h, num_size = (18, 13) if k <= 4 else (14, 12)  # thinner bars for 5–8 results, still tall enough for the numbers
     group_h = k * (bar_h + 2) - 2 + 18
     label_w = 360
-    lists = max((_tw(_run_list(a["runs"]), 13) for _, aggs in groups for a in aggs if a), default=0) if k <= 4 else 0
+    lists = max((_tw(_run_list(a["runs"]), 13) for _, aggs in groups for a in aggs if a), default=0)
     x0, x1 = PAD + label_w, W - PAD - 66 - lists
     top = y + 34
     body += _axis(x0, x1, top - 6, top + group_h * len(groups))
@@ -227,9 +227,9 @@ def comparison_card_svg(sums):
             body.append(_bar(x0, by, (x1 - x0) * avg(a) / 100, bar_h, SERIES[n]))
             if len(a["runs"]) > 1:
                 body += _dots([x0 + (x1 - x0) * v / 100 for v in a["runs"] if v is not None], by + bar_h / 2, bar_h, 4)
-            if k <= 4:
-                body.append(_t(x1 + 12, by + bar_h - 4, fmt_pct(avg(a)), 13, INK, 600))
-                body.append(_t(x1 + 66, by + bar_h - 4, _run_list(a["runs"]), 12, INK2))
+            ty = by + bar_h / 2 + 5 - (k > 4)
+            body.append(_t(x1 + 12, ty, fmt_pct(avg(a)), num_size, INK, 600))
+            body.append(_t(x1 + 66, ty, _run_list(a["runs"]), num_size - 1, INK2))
     yb = top + group_h * len(groups) + 44
     # usage table
     body.append(_t(PAD, yb, "Usage (average per run; errors and limit hits are totals)", 15, INK, 600))
