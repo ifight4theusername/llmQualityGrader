@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="814" viewBox="0 0 1200 814" font-family="Inter, 'Helvetica Neue', 'Liberation Sans', Arial, 'DejaVu Sans', sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="48.0" y="58.0" font-size="28" fill="#191919" font-weight="700" text-anchor="start">inkling2-mini</text>
+<text x="48.0" y="86.0" font-size="15" fill="#666666" font-weight="400" text-anchor="start">Reasoning effort: server default · 1 run · 92 items · 2026-12-24</text>
+<text x="48.0" y="112.0" font-size="14" fill="#191919" font-weight="400" text-anchor="start">Notes: StillDeadcode/inkling-2-mini-iq4r-v4/tree/main reasoning set to high in profile</text>
+<rect x="48.0" y="130" width="171" height="104" rx="10" fill="#f5f5f5"/>
+<text x="64.0" y="156.0" font-size="13" fill="#666666" font-weight="400" text-anchor="start">Overall</text>
+<text x="64.0" y="196.0" font-size="32" fill="#191919" font-weight="700" text-anchor="start">93.6</text>
+<rect x="234.66666666666666" y="130" width="171" height="104" rx="10" fill="#f5f5f5"/>
+<text x="250.7" y="156.0" font-size="13" fill="#666666" font-weight="400" text-anchor="start">Core tier</text>
+<text x="250.7" y="196.0" font-size="32" fill="#191919" font-weight="700" text-anchor="start">99.3</text>
+<rect x="421.3333333333333" y="130" width="171" height="104" rx="10" fill="#f5f5f5"/>
+<text x="437.3" y="156.0" font-size="13" fill="#666666" font-weight="400" text-anchor="start">Hard tier</text>
+<text x="437.3" y="196.0" font-size="32" fill="#191919" font-weight="700" text-anchor="start">97.4</text>
+<rect x="608.0" y="130" width="171" height="104" rx="10" fill="#f5f5f5"/>
+<text x="624.0" y="156.0" font-size="13" fill="#666666" font-weight="400" text-anchor="start">Ultra tier</text>
+<text x="624.0" y="196.0" font-size="32" fill="#191919" font-weight="700" text-anchor="start">72.2</text>
+<rect x="794.6666666666666" y="130" width="171" height="104" rx="10" fill="#f5f5f5"/>
+<text x="810.7" y="156.0" font-size="13" fill="#666666" font-weight="400" text-anchor="start">Wall clock</text>
+<text x="810.7" y="196.0" font-size="32" fill="#191919" font-weight="700" text-anchor="start">1h 06m 52s</text>
+<rect x="981.3333333333333" y="130" width="171" height="104" rx="10" fill="#f5f5f5"/>
+<text x="997.3" y="156.0" font-size="13" fill="#666666" font-weight="400" text-anchor="start">Output tokens</text>
+<text x="997.3" y="196.0" font-size="32" fill="#191919" font-weight="700" text-anchor="start">1,138,966</text>
+<text x="997.3" y="220.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start">2 hit limit · 74.5 tok/s</text>
+<text x="48.0" y="288.0" font-size="17" fill="#191919" font-weight="600" text-anchor="start">Score by category (0–100)</text>
+<text x="48.0" y="310.0" font-size="13" fill="#666666" font-weight="400" text-anchor="start">One run</text>
+<line x1="408.0" y1="326.0" x2="408.0" y2="612.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="408.0" y="630.0" font-size="12" fill="#666666" font-weight="400" text-anchor="middle">0</text>
+<line x1="577.5" y1="326.0" x2="577.5" y2="612.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="577.5" y="630.0" font-size="12" fill="#666666" font-weight="400" text-anchor="middle">25</text>
+<line x1="747.0" y1="326.0" x2="747.0" y2="612.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="747.0" y="630.0" font-size="12" fill="#666666" font-weight="400" text-anchor="middle">50</text>
+<line x1="916.5" y1="326.0" x2="916.5" y2="612.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="916.5" y="630.0" font-size="12" fill="#666666" font-weight="400" text-anchor="middle">75</text>
+<line x1="1086.0" y1="326.0" x2="1086.0" y2="612.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="1086.0" y="630.0" font-size="12" fill="#666666" font-weight="400" text-anchor="middle">100</text>
+<text x="48.0" y="357.0" font-size="15" fill="#191919" font-weight="400" text-anchor="start">A. Electrical / circuit design</text>
+<text x="394.0" y="357.0" font-size="12" fill="#666666" font-weight="400" text-anchor="end">20 items</text>
+<path d="M408.0,341.0 h635.9 a4,4 0 0 1 4,4 v14.0 a4,4 0 0 1 -4,4 h-635.9 z" fill="#257de0"/>
+<text x="1098.0" y="357.0" font-size="15" fill="#191919" font-weight="600" text-anchor="start">94.4</text>
+<text x="1152.0" y="357.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start"></text>
+<text x="48.0" y="397.0" font-size="15" fill="#191919" font-weight="400" text-anchor="start">B. Automotive diagnostics</text>
+<text x="394.0" y="397.0" font-size="12" fill="#666666" font-weight="400" text-anchor="end">12 items</text>
+<path d="M408.0,381.0 h659.9 a4,4 0 0 1 4,4 v14.0 a4,4 0 0 1 -4,4 h-659.9 z" fill="#257de0"/>
+<text x="1098.0" y="397.0" font-size="15" fill="#191919" font-weight="600" text-anchor="start">97.9</text>
+<text x="1152.0" y="397.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start"></text>
+<text x="48.0" y="437.0" font-size="15" fill="#191919" font-weight="400" text-anchor="start">C. Software: write code</text>
+<text x="394.0" y="437.0" font-size="12" fill="#666666" font-weight="400" text-anchor="end">20 items</text>
+<path d="M408.0,421.0 h606.2 a4,4 0 0 1 4,4 v14.0 a4,4 0 0 1 -4,4 h-606.2 z" fill="#257de0"/>
+<text x="1098.0" y="437.0" font-size="15" fill="#191919" font-weight="600" text-anchor="start">90.0</text>
+<text x="1152.0" y="437.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start"></text>
+<text x="48.0" y="477.0" font-size="15" fill="#191919" font-weight="400" text-anchor="start">D. Software: find the bug</text>
+<text x="394.0" y="477.0" font-size="12" fill="#666666" font-weight="400" text-anchor="end">12 items</text>
+<path d="M408.0,461.0 h642.6 a4,4 0 0 1 4,4 v14.0 a4,4 0 0 1 -4,4 h-642.6 z" fill="#257de0"/>
+<text x="1098.0" y="477.0" font-size="15" fill="#191919" font-weight="600" text-anchor="start">95.4</text>
+<text x="1152.0" y="477.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start"></text>
+<text x="48.0" y="517.0" font-size="15" fill="#191919" font-weight="400" text-anchor="start">E. Business math</text>
+<text x="394.0" y="517.0" font-size="12" fill="#666666" font-weight="400" text-anchor="end">11 items</text>
+<path d="M408.0,501.0 h674.0 a4,4 0 0 1 4,4 v14.0 a4,4 0 0 1 -4,4 h-674.0 z" fill="#257de0"/>
+<text x="1098.0" y="517.0" font-size="15" fill="#191919" font-weight="600" text-anchor="start">100.0</text>
+<text x="1152.0" y="517.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start"></text>
+<text x="48.0" y="557.0" font-size="15" fill="#191919" font-weight="400" text-anchor="start">F. Technical writing &amp; instruction following</text>
+<text x="394.0" y="557.0" font-size="12" fill="#666666" font-weight="400" text-anchor="end">9 items</text>
+<path d="M408.0,541.0 h598.7 a4,4 0 0 1 4,4 v14.0 a4,4 0 0 1 -4,4 h-598.7 z" fill="#257de0"/>
+<text x="1098.0" y="557.0" font-size="15" fill="#191919" font-weight="600" text-anchor="start">88.9</text>
+<text x="1152.0" y="557.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start"></text>
+<text x="48.0" y="597.0" font-size="15" fill="#191919" font-weight="400" text-anchor="start">G. Rules, lookup &amp; honesty</text>
+<text x="394.0" y="597.0" font-size="12" fill="#666666" font-weight="400" text-anchor="end">8 items</text>
+<path d="M408.0,581.0 h589.2 a4,4 0 0 1 4,4 v14.0 a4,4 0 0 1 -4,4 h-589.2 z" fill="#257de0"/>
+<text x="1098.0" y="597.0" font-size="15" fill="#191919" font-weight="600" text-anchor="start">87.5</text>
+<text x="1152.0" y="597.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start"></text>
+<text x="48.0" y="662.0" font-size="15" fill="#191919" font-weight="600" text-anchor="start">Lowest-scoring items (average, 0–1)</text>
+<text x="48.0" y="688.0" font-size="13" fill="#191919" font-weight="600" text-anchor="start">0.00</text>
+<text x="92.0" y="688.0" font-size="13" fill="#666666" font-weight="400" text-anchor="start">A19 Three CRCs over one frame · ultra</text>
+<text x="600.0" y="688.0" font-size="13" fill="#191919" font-weight="600" text-anchor="start">0.00</text>
+<text x="644.0" y="688.0" font-size="13" fill="#666666" font-weight="400" text-anchor="start">C17 Spreadsheet engine with cycles (Python) · ultra</text>
+<text x="48.0" y="712.0" font-size="13" fill="#191919" font-weight="600" text-anchor="start">0.00</text>
+<text x="92.0" y="712.0" font-size="13" fill="#666666" font-weight="400" text-anchor="start">C20 Last-in first-out stock costing (SQL) · ultra</text>
+<text x="600.0" y="712.0" font-size="13" fill="#191919" font-weight="600" text-anchor="start">0.00</text>
+<text x="644.0" y="712.0" font-size="13" fill="#666666" font-weight="400" text-anchor="start">F08 Character-exact acrostic instructions · ultra</text>
+<text x="48.0" y="736.0" font-size="13" fill="#191919" font-weight="600" text-anchor="start">0.00</text>
+<text x="92.0" y="736.0" font-size="13" fill="#666666" font-weight="400" text-anchor="start">G07 Championship standings under a full rulebook · ultra</text>
+<text x="600.0" y="736.0" font-size="13" fill="#191919" font-weight="600" text-anchor="start">0.44</text>
+<text x="644.0" y="736.0" font-size="13" fill="#666666" font-weight="400" text-anchor="start">D07 Shift hours across DST (Python) · hard</text>
+<line x1="48" y1="772" x2="1152" y2="772" stroke="#e6e6e6"/>
+<text x="48.0" y="794.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start">LLM Quality Grader · deterministic grading, no LLM judge · grader lqg-1.0 · suite 8762012b05760d7f · temp 1.0 · top_k 0 · top_p 1.0 (server)</text>
+</svg>

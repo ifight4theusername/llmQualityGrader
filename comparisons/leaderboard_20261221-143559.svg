@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="528" viewBox="0 0 1200 528" font-family="Inter, 'Helvetica Neue', 'Liberation Sans', Arial, 'DejaVu Sans', sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="48.0" y="58.0" font-size="28" fill="#191919" font-weight="700" text-anchor="start">LLM Quality Grader leaderboard</text>
+<text x="48.0" y="86.0" font-size="15" fill="#666666" font-weight="400" text-anchor="start">Bar = average score (0–100) · dot = each run (tied runs are stacked) · tokens (reasoning included) and time: average per run</text>
+<text x="48.0" y="128.0" font-size="13" fill="#666666" font-weight="400" text-anchor="start">#</text>
+<text x="88.0" y="128.0" font-size="13" fill="#666666" font-weight="400" text-anchor="start">Model</text>
+<text x="898.0" y="128.0" font-size="13" fill="#666666" font-weight="400" text-anchor="end">Score</text>
+<text x="1028.0" y="128.0" font-size="13" fill="#666666" font-weight="400" text-anchor="end">Output tokens</text>
+<text x="1152.0" y="128.0" font-size="13" fill="#666666" font-weight="400" text-anchor="end">Time</text>
+<line x1="458.0" y1="142.0" x2="458.0" y2="422.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="458.0" y="440.0" font-size="12" fill="#666666" font-weight="400" text-anchor="middle">0</text>
+<line x1="530.5" y1="142.0" x2="530.5" y2="422.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="530.5" y="440.0" font-size="12" fill="#666666" font-weight="400" text-anchor="middle">25</text>
+<line x1="603.0" y1="142.0" x2="603.0" y2="422.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="603.0" y="440.0" font-size="12" fill="#666666" font-weight="400" text-anchor="middle">50</text>
+<line x1="675.5" y1="142.0" x2="675.5" y2="422.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="675.5" y="440.0" font-size="12" fill="#666666" font-weight="400" text-anchor="middle">75</text>
+<line x1="748.0" y1="142.0" x2="748.0" y2="422.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="748.0" y="440.0" font-size="12" fill="#666666" font-weight="400" text-anchor="middle">100</text>
+<text x="48.0" y="175.0" font-size="16" fill="#191919" font-weight="700" text-anchor="start">1</text>
+<text x="88.0" y="167.0" font-size="16" fill="#191919" font-weight="600" text-anchor="start">claude-sonnet-5-5 (Claude Code)</text>
+<text x="88.0" y="186.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start">default · 3 runs</text>
+<path d="M458.0,160.0 h274.9 a4,4 0 0 1 4,4 v12.0 a4,4 0 0 1 -4,4 h-274.9 z" fill="#257de0"/>
+<circle cx="734.2" cy="162.0" r="4.0" fill="#191919" stroke="#ffffff" stroke-width="1.6"/>
+<circle cx="738.1" cy="170.0" r="4.0" fill="#191919" stroke="#ffffff" stroke-width="1.6"/>
+<circle cx="738.5" cy="178.0" r="4.0" fill="#191919" stroke="#ffffff" stroke-width="1.6"/>
+<text x="898.0" y="169.0" font-size="17" fill="#191919" font-weight="700" text-anchor="end">96.2</text>
+<text x="898.0" y="186.0" font-size="12" fill="#666666" font-weight="400" text-anchor="end">96.6 · 95.2 · 96.7</text>
+<text x="1028.0" y="175.0" font-size="15" fill="#191919" font-weight="400" text-anchor="end">116,582</text>
+<text x="1152.0" y="175.0" font-size="15" fill="#191919" font-weight="400" text-anchor="end">4m 11s</text>
+<line x1="48" y1="198" x2="1152" y2="198" stroke="#e6e6e6"/>
+<text x="48.0" y="231.0" font-size="16" fill="#191919" font-weight="700" text-anchor="start">2</text>
+<text x="88.0" y="223.0" font-size="16" fill="#191919" font-weight="600" text-anchor="start">claude-haiku-5-5 (Claude Code)</text>
+<text x="88.0" y="242.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start">default · 3 runs · 1 hit limit</text>
+<path d="M458.0,216.0 h273.4 a4,4 0 0 1 4,4 v12.0 a4,4 0 0 1 -4,4 h-273.4 z" fill="#257de0"/>
+<circle cx="729.1" cy="226.0" r="4.0" fill="#191919" stroke="#ffffff" stroke-width="1.6"/>
+<circle cx="737.4" cy="222.0" r="4.0" fill="#191919" stroke="#ffffff" stroke-width="1.6"/>
+<circle cx="739.9" cy="230.0" r="4.0" fill="#191919" stroke="#ffffff" stroke-width="1.6"/>
+<text x="898.0" y="225.0" font-size="17" fill="#191919" font-weight="700" text-anchor="end">95.7</text>
+<text x="898.0" y="242.0" font-size="12" fill="#666666" font-weight="400" text-anchor="end">93.5 · 97.2 · 96.3</text>
+<text x="1028.0" y="231.0" font-size="15" fill="#191919" font-weight="400" text-anchor="end">399,861</text>
+<text x="1152.0" y="231.0" font-size="15" fill="#191919" font-weight="400" text-anchor="end">9m 46s</text>
+<line x1="48" y1="254" x2="1152" y2="254" stroke="#e6e6e6"/>
+<text x="48.0" y="287.0" font-size="16" fill="#191919" font-weight="700" text-anchor="start">3</text>
+<text x="88.0" y="279.0" font-size="16" fill="#191919" font-weight="600" text-anchor="start">qwen4-35b-a3b</text>
+<text x="88.0" y="298.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start">default · 3 runs · 10 hit limit · davetha IQ4R radiance i…</text>
+<path d="M458.0,272.0 h256.1 a4,4 0 0 1 4,4 v12.0 a4,4 0 0 1 -4,4 h-256.1 z" fill="#257de0"/>
+<circle cx="713.5" cy="274.0" r="4.0" fill="#191919" stroke="#ffffff" stroke-width="1.6"/>
+<circle cx="717.8" cy="282.0" r="4.0" fill="#191919" stroke="#ffffff" stroke-width="1.6"/>
+<circle cx="723.0" cy="290.0" r="4.0" fill="#191919" stroke="#ffffff" stroke-width="1.6"/>
+<text x="898.0" y="281.0" font-size="17" fill="#191919" font-weight="700" text-anchor="end">89.7</text>
+<text x="898.0" y="298.0" font-size="12" fill="#666666" font-weight="400" text-anchor="end">91.4 · 88.1 · 89.6</text>
+<text x="1028.0" y="287.0" font-size="15" fill="#191919" font-weight="400" text-anchor="end">821,078</text>
+<text x="1152.0" y="287.0" font-size="15" fill="#191919" font-weight="400" text-anchor="end">22m 15s</text>
+<line x1="48" y1="310" x2="1152" y2="310" stroke="#e6e6e6"/>
+<text x="48.0" y="343.0" font-size="16" fill="#191919" font-weight="700" text-anchor="start">4</text>
+<text x="88.0" y="335.0" font-size="16" fill="#191919" font-weight="600" text-anchor="start">muse-glimmer-1.5</text>
+<text x="88.0" y="354.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start">default · 3 runs · 25 hit limit · keptn ktq v1 m500 tp1 i…</text>
+<path d="M458.0,328.0 h255.7 a4,4 0 0 1 4,4 v12.0 a4,4 0 0 1 -4,4 h-255.7 z" fill="#257de0"/>
+<circle cx="715.8" cy="330.0" r="4.0" fill="#191919" stroke="#ffffff" stroke-width="1.6"/>
+<circle cx="717.9" cy="338.0" r="4.0" fill="#191919" stroke="#ffffff" stroke-width="1.6"/>
+<circle cx="719.3" cy="346.0" r="4.0" fill="#191919" stroke="#ffffff" stroke-width="1.6"/>
+<text x="898.0" y="337.0" font-size="17" fill="#191919" font-weight="700" text-anchor="end">89.5</text>
+<text x="898.0" y="354.0" font-size="12" fill="#666666" font-weight="400" text-anchor="end">90.1 · 88.9 · 89.6</text>
+<text x="1028.0" y="343.0" font-size="15" fill="#191919" font-weight="400" text-anchor="end">484,016</text>
+<text x="1152.0" y="343.0" font-size="15" fill="#191919" font-weight="400" text-anchor="end">29m 00s</text>
+<line x1="48" y1="366" x2="1152" y2="366" stroke="#e6e6e6"/>
+<text x="48.0" y="399.0" font-size="16" fill="#191919" font-weight="700" text-anchor="start">5</text>
+<text x="88.0" y="391.0" font-size="16" fill="#191919" font-weight="600" text-anchor="start">qwen4-35b-a3b</text>
+<text x="88.0" y="410.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start">none · 3 runs · 1 hit limit · davetha IQ4R radiance model…</text>
+<path d="M458.0,384.0 h192.4 a4,4 0 0 1 4,4 v12.0 a4,4 0 0 1 -4,4 h-192.4 z" fill="#257de0"/>
+<circle cx="649.9" cy="390.0" r="4.0" fill="#191919" stroke="#ffffff" stroke-width="1.6"/>
+<circle cx="650.5" cy="398.0" r="4.0" fill="#191919" stroke="#ffffff" stroke-width="1.6"/>
+<circle cx="662.8" cy="394.0" r="4.0" fill="#191919" stroke="#ffffff" stroke-width="1.6"/>
+<text x="898.0" y="393.0" font-size="17" fill="#191919" font-weight="700" text-anchor="end">67.7</text>
+<text x="898.0" y="410.0" font-size="12" fill="#666666" font-weight="400" text-anchor="end">66.4 · 70.6 · 66.2</text>
+<text x="1028.0" y="399.0" font-size="15" fill="#191919" font-weight="400" text-anchor="end">111,010</text>
+<text x="1152.0" y="399.0" font-size="15" fill="#191919" font-weight="400" text-anchor="end">3m 09s</text>
+<text x="48.0" y="464.0" font-size="13" fill="#191919" font-weight="400" text-anchor="start">Note: Results used different concurrency, so times are not directly comparable.</text>
+<line x1="48" y1="486" x2="1152" y2="486" stroke="#e6e6e6"/>
+<text x="48.0" y="508.0" font-size="12" fill="#666666" font-weight="400" text-anchor="start">LLM Quality Grader · deterministic grading, no LLM judge · suite 98f24da963015514</text>
+</svg>
