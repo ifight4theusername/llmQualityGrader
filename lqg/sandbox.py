@@ -112,7 +112,18 @@ def run_tests(lang: str, code: str, test_file: str, timeout: int = 60) -> dict:
                 f.write(code)
             shutil.copy(src, os.path.join(work, "test_main.mjs"))
             node = shutil.which("node")
-            cmd = [node, "--experimental-transform-types", "--no-warnings", "test_main.mjs"] if lang == "ts" \
+            # Node >= 23.6 strips TS types by default; the --experimental-transform-types
+            # flag was removed in newer Node, so only pass it on older versions.
+            ts_flags = ["--experimental-transform-types"]
+            try:
+                ver = subprocess.run([node, "--version"], capture_output=True, text=True,
+                                     timeout=10).stdout.strip().lstrip("v")
+                parts = ver.split(".")
+                if (int(parts[0]), int(parts[1] if len(parts) > 1 else 0)) >= (23, 6):
+                    ts_flags = []
+            except Exception:
+                pass
+            cmd = [node, *ts_flags, "--no-warnings", "test_main.mjs"] if lang == "ts" \
                 else [node, "--no-warnings", "test_main.mjs"]
             rc, out, err, to = _exec(cmd, work, timeout)
         elif lang == "cpp":
